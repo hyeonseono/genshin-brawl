@@ -339,6 +339,39 @@ button { font-family: inherit; }
 @keyframes lu-flash { from { opacity: .95; } to { opacity: 0; } }
 @keyframes lu-pop { 0% { transform: scale(1.12); } 100% { transform: none; } }
 @keyframes lu-shake { 0%, 100% { transform: none; } 15% { transform: translate(-9px, 4px); } 30% { transform: translate(8px, -5px); } 45% { transform: translate(-6px, 3px); } 60% { transform: translate(5px, -2px); } 80% { transform: translate(-2px, 1px); } }
+/* (V311) victory scene: slow rays and the element's emblem turning behind the art, petals of its colour falling */
+.win-fx { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.win-rays { position: absolute; left: 35%; top: 58%; width: 200cqw; height: 200cqw; margin: -100cqw 0 0 -100cqw; border-radius: 50%; opacity: .75;
+  background: repeating-conic-gradient(from 0deg, color-mix(in srgb, var(--wc) 34%, transparent) 0 5deg, transparent 5deg 15deg);
+  -webkit-mask-image: radial-gradient(circle, #000 0, transparent 45%); mask-image: radial-gradient(circle, #000 0, transparent 45%); animation: win-spin 46s linear infinite; }
+.win-emb { position: absolute; left: 35%; top: 56%; width: 44cqw; height: 44cqw; margin: -22cqw 0 0 -22cqw; opacity: .17; filter: drop-shadow(0 0 2cqw var(--wc)); animation: win-spin 70s linear infinite reverse; }
+.win-fx i { position: absolute; top: -8%; width: var(--s); height: calc(var(--s) * .62); border-radius: 70% 0 70% 0; background: color-mix(in srgb, var(--wc) 75%, #fff);
+  box-shadow: 0 0 6px var(--wc); opacity: 0; animation: win-fall var(--d) linear var(--dl) infinite; }
+@keyframes win-spin { to { transform: rotate(360deg); } }
+@keyframes win-fall { 0% { top: -8%; transform: translateX(0) rotate(0); opacity: 0; } 10% { opacity: .9; } 85% { opacity: .8; } 100% { top: 106%; transform: translateX(var(--dx)) rotate(var(--r)); opacity: 0; } }
+/* result: each number pops as it lands; the winner's art has a sheen sweeping over it */
+.res-rec dd.pop { animation: res-pop .32s cubic-bezier(.2, 1.8, .4, 1); }
+@keyframes res-pop { from { transform: scale(1.45); color: #fff; text-shadow: 0 0 8px var(--c); } }
+.res-card.won .res-art::before { content: ""; position: absolute; z-index: 2; inset: 0; pointer-events: none;
+  background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, .45) 48%, transparent 60%); background-size: 260% 100%; animation: res-sheen 2.6s ease-in-out .9s infinite; }
+@keyframes res-sheen { 0% { background-position: 130% 0; } 45%, 100% { background-position: -40% 0; } }
+/* select screen: motes of the seven elements rising behind everything, a holo shine following the pointer, a burst on picking */
+#ovSelect { isolation: isolate; }
+.sel-motes { position: absolute; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+.sel-motes i { position: absolute; bottom: -4%; width: var(--s); height: var(--s); border-radius: 50%; background: var(--c); box-shadow: 0 0 8px 2px var(--c); opacity: 0;
+  animation: sel-rise var(--d) linear var(--dl) infinite; }
+@keyframes sel-rise { 0% { bottom: -4%; transform: translateX(0); opacity: 0; } 15% { opacity: .55; } 80% { opacity: .4; } 100% { bottom: 104%; transform: translateX(var(--dx)); opacity: 0; } }
+#roster .card::after { content: ""; position: absolute; inset: 0; z-index: 3; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .2s; mix-blend-mode: color-dodge;
+  background: radial-gradient(circle at var(--mx, 50%) var(--my, 30%), rgba(255, 255, 255, .55), transparent 42%),
+    linear-gradient(125deg, transparent 20%, rgba(255, 120, 200, .28) 35%, rgba(120, 220, 255, .3) 48%, rgba(255, 240, 140, .28) 60%, transparent 75%);
+  background-size: 100% 100%, 220% 220%; background-position: 0 0, var(--mx, 50%) var(--my, 50%); }
+#roster .card:hover::after, #roster .card.peek::after, #roster .card:focus-visible::after { opacity: 1; }
+.sel-burst { position: fixed; z-index: 50; width: 0; height: 0; pointer-events: none; }
+.sel-burst b { position: absolute; left: -40px; top: -40px; width: 80px; height: 80px; border-radius: 50%; border: 3px solid var(--c); box-shadow: 0 0 18px var(--c), inset 0 0 18px var(--c); animation: sel-ring .55s ease-out both; }
+.sel-burst i { position: absolute; left: -4px; top: -4px; width: 8px; height: 8px; border-radius: 50%; background: #fff; box-shadow: 0 0 10px 3px var(--c); animation: sel-spark .65s cubic-bezier(.1, .8, .3, 1) both; }
+@keyframes sel-ring { from { transform: scale(.3); opacity: 1; } to { transform: scale(2.2); opacity: 0; } }
+@keyframes sel-spark { from { transform: none; opacity: 1; } to { transform: translate(var(--dx), var(--dy)) scale(.3); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .win-rays, .win-emb, .res-card.won .res-art::before { animation: none; } .win-fx i, .sel-motes i { display: none; } }
 /* victory scene */
 #ovWin { --wc: var(--gold); --wd: 1s; padding: 0; overflow: hidden; cursor: pointer;
   background: radial-gradient(ellipse at 34% 62%, color-mix(in srgb, var(--wc) 42%, #070a18), #04060f 74%); }
@@ -915,6 +948,7 @@ kbd { font-family: ui-monospace, Consolas, monospace; font-size: 12px; backgroun
     </div>
 
     <div class="ov" id="ovSelect" hidden>
+      <div class="sel-motes" id="selMotes" aria-hidden="true"></div>
       <div class="sel-head">
         <h2 id="selTitle">1P 캐릭터 선택</h2>
         <div class="picks" id="selPicks" aria-label="선택 현황"></div>
@@ -1064,6 +1098,7 @@ kbd { font-family: ui-monospace, Consolas, monospace; font-size: 12px; backgroun
     </div>
 
     <div class="ov" id="ovWin" hidden>
+      <div class="win-fx" id="winFx" aria-hidden="true"></div>
       <div class="win-arts" id="winArts"></div>
       <div class="win-word" aria-hidden="true">WIN</div>
       <p class="win-side" id="winSide"></p>
@@ -1934,6 +1969,7 @@ function startMatch(mapId) {
     hitstop: 0, _shk: 0, get shake() { return this._shk; }, set shake(v) { v = +v || 0; if (SHAKE_HIT > 0 || v <= this._shk) this._shk = Math.min(SHAKE_MAX, Math.max(0, v)); }, flash: 0, dark: 0, bf: null, intro: 3.4, loadWait: 8, over: false, endT: 0, winner: null, cut: null, time: 0, combo: null,
   };
   game.teams.forEach((t, i) => { for (const m of t) m.side = TEAM_SIDES && TEAM_SIDES[i] != null ? TEAM_SIDES[i] : i; });   // (V310)
+  game.tod0 = todPick(); LAMPS.length = 0;   // (V311) the hour on a daylight map
   if (game.teams.length > 2) {   // three or four on the stage: spread out along the floor, all facing the middle
     const xs = [-300, 300, -100, 100];
     game.teams.forEach((t, i) => { for (const m of t) { m.x = SPAWN_X + xs[i]; m.dir = xs[i] < 0 ? 1 : -1; } });
@@ -2867,6 +2903,7 @@ function bolt(x1, y1, x2, y2, color) {
 // The same number of particles is made whatever the graphics setting, so both sides of an online match draw the same random numbers.
 function elemHit(x, y, el, pw, ang) {
   const g = game; if (!g || fxPass) return;
+  wxReact(x, y, el, pw);   // (V311)
   const P = o => g.particles.push(Object.assign({ x, y, vx: 0, vy: 0, grav: 0, rot: vrnd(0, 6.3), vr: 0 }, o));
   const fan = (sp, spread = 1.1, up = 0.35) => {   // mostly along the launch, opened out by spread, and thrown upward by up
     const a = ang + vrnd(-spread, spread), v = sp * vrnd(0.5, 1);
@@ -7053,9 +7090,11 @@ function visTick(f, dt) {
     if (lv) spawnBurstParts(f.x, f.y - 30 * S, 'cryo', lv === 2 ? 16 : 9, S);
   }
   f.frzPrev = f.frozen;
+  if (!fxPass) burstReadyTick(f);   // (V311)
   if (!lv || fxPass) return;
   // 3a. an element stuck to them shows on the body
   const au = f.aura && f.aura.t > 0 && !f.frozen ? f.aura.el : null, rate = lv === 2 ? 1 : 0.55;
+  wearTick(f, dt, rate);   // (V311)
   if (au === 'hydro' && NATIVE_RND() < 0.32 * rate)   // dripping wet
     vPart({ k: 'drop', x: f.x + R_(-15, 15) * S, y: f.y - R_(18, 62) * S, vx: R_(-12, 12), vy: R_(10, 40), grav: 950, drag: 0.7, life: R_(0.18, 0.3), max: 0.3, size: R_(1.7, 2.8), color: NATIVE_RND() < 0.7 ? '#8fd0ff' : '#e8f6ff' });
   else if (au === 'pyro' && NATIVE_RND() < 0.4 * rate)   // embers off the hem
@@ -7283,6 +7322,289 @@ function drawWetFloor(t) {
   }
   ctx.restore();
 }
+/* ------------------------------------------------------------------ (V311) graphics pass 2
+   Looks only (NATIVE_RND / vPart / pure functions of the time), so online lockstep is never touched:
+   1. wear: from 100% damage a fighter gives off embers and smoke, from 150% they pant and sway; the HUD card cracks and flushes red
+   2. weather meets attacks: fire in rain or snow steams, wind sweeps the weather aside, lightning runs over wet ground, ice freezes puddles
+   3. time of day on the daylight maps: day, dusk or night (and a long match darkens), lamps lighting up the fighters at night
+   4. depth: the map picture slides in bands (the ground faster than the sky), near leaves and rocks sweep past in front
+   7. burst ready: a light running round the outline, and a flash the moment it fills */
+
+// ---- 3. time of day ----
+const TOD_MAPS = new Set(['mond', 'liyue', 'sumeru', 'fontaine', 'dragonspine']);
+function todPick() {   // at the start of a match: 0 day, 1 dusk, 2 night (online: from the room's seed, so everyone sees the same)
+  if (!TOD_MAPS.has(curMap.id)) return 0;
+  const u = mode === 'net' && NET.todU != null ? NET.todU : NATIVE_RND();
+  return u < 0.45 ? 0 : u < 0.8 ? 1 : 2;
+}
+function todNow() {   // 0 .. 1 (dusk) .. 2 (night); a long match slowly gets later
+  const g = game; if (!g || !atmosLv() || !TOD_MAPS.has(g.map.id)) return 0;
+  return Math.min(2, (g.tod0 || 0) + Math.max(0, (g.time || 0) - 150) / 150);
+}
+function todTint(tod, k = 1) {   // the multiply colour for this time of day (k: how strongly)
+  const a = Math.min(1, tod), b = Math.max(0, tod - 1);
+  return mixHex('#ffffff', mixHex('#ffb487', '#45549e', b), (0.62 * a + 0.2 * b) * k);
+}
+function lampK() {   // how much the lamps show: night on the daylight maps, always a little on the dark maps that have lamps
+  const g = game; if (!g || !atmosLv()) return 0;
+  return TOD_MAPS.has(g.map.id) ? clamp(todNow() - 0.6, 0, 1.4) / 1.4 : g.map.id === 'chasm' ? 0.55 : 0;
+}
+const LAMPS = [];   // filled by drawProps each frame: { x, y, gy, rgb, k }
+function regLamp(x, y, gy, rgb, k) { if (!stageBake && LAMPS.length < 24) LAMPS.push({ x, y, gy, rgb, k }); }
+function drawTodSky(t) {   // in drawBackdrop, screen space: the sky of dusk or night
+  const tod = todNow(); if (tod < 0.02) return;
+  const a = Math.min(1, tod), b = Math.max(0, tod - 1);
+  ctx.save();
+  ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = todTint(tod, 1); ctx.fillRect(0, 0, W, H);
+  ctx.globalCompositeOperation = 'lighter';
+  const dusk = a * (1 - b);
+  if (dusk > 0.02) {   // the low sun and its warm band along the horizon
+    const hz = ctx.createLinearGradient(0, H * 0.25, 0, H * 0.75);
+    hz.addColorStop(0, 'rgba(255,120,80,0)'); hz.addColorStop(0.6, 'rgba(255,140,90,' + 0.22 * dusk + ')'); hz.addColorStop(1, 'rgba(255,90,70,0)');
+    ctx.fillStyle = hz; ctx.fillRect(0, H * 0.25, W, H * 0.5);
+    ctx.globalAlpha = 0.55 * dusk; ctx.drawImage(glowSpr('#ffb070'), W * 0.78 - 170, H * 0.52 - 120, 340, 240);
+    ctx.globalAlpha = 0.9 * dusk; ctx.drawImage(glowSpr('#fff0d0'), W * 0.78 - 34, H * 0.52 - 34, 68, 68);
+  }
+  if (b > 0.02) {   // the night: the moon and stars
+    const mx = W * 0.8, my = H * 0.16;
+    ctx.globalAlpha = 0.5 * b; ctx.drawImage(glowSpr('#b8c8ff'), mx - 120, my - 120, 240, 240);
+    ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 0.95 * b; ctx.fillStyle = '#f4f6ff'; ctx.beginPath(); ctx.arc(mx, my, 17, 0, 7); ctx.fill();
+    ctx.fillStyle = 'rgba(150,160,200,.35)'; for (const [dx, dy, r] of [[-5, -4, 4], [6, 3, 3], [-2, 7, 2.4]]) { ctx.beginPath(); ctx.arc(mx + dx, my + dy, r, 0, 7); ctx.fill(); }
+    ctx.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < 34; i++) {
+      const x = hash1(i * 2.7 + 9) * W, y = hash1(i * 6.1 + 4) * H * 0.5, tw = 0.5 + 0.5 * Math.sin(t * (1.3 + hash1(i) * 2.4) + i);
+      ctx.globalAlpha = b * (0.3 + 0.6 * tw * tw); ctx.drawImage(glowSpr('#ffffff'), x - 3 - 2 * tw, y - 3 - 2 * tw, 6 + 4 * tw, 6 + 4 * tw);
+    }
+  }
+  ctx.restore();
+}
+function drawTodWorld(t) {   // right after the stage, world transform: dim the stage to the hour, then the lamps glow
+  const tod = todNow(), lk = lampK();
+  if (tod > 0.02) {
+    ctx.save(); ctx.setTransform(view.s, 0, 0, view.s, 0, 0); ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = todTint(tod, 0.55); ctx.fillRect(0, 0, W, H); ctx.restore();
+  }
+  if (lk <= 0.02 || !LAMPS.length) return;
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  for (const l of LAMPS) {
+    const fl = 0.85 + 0.15 * Math.sin(t * 9 + l.x) * Math.sin(t * 5.3 + l.y), col = 'rgb(' + l.rgb + ')', R = 150 * l.k;
+    ctx.globalAlpha = 0.42 * lk * fl; ctx.drawImage(glowSpr(col), l.x - R, l.y - R, R * 2, R * 2);
+    ctx.globalAlpha = 0.6 * lk * fl; ctx.drawImage(glowSpr('#ffffff'), l.x - 16 * l.k, l.y - 16 * l.k, 32 * l.k, 32 * l.k);
+    ctx.globalAlpha = 0.38 * lk * fl; ctx.drawImage(glowSpr(col), l.x - R * 1.3, l.gy - 18, R * 2.6, 36);   // the pool of light on the ground
+  }
+  if (TOD_MAPS.has(game.map.id) && todNow() > 1.2) {   // fireflies come out
+    const c = camNow(), b = clamp(todNow() - 1.2, 0, 0.8) / 0.8;
+    for (let i = 0; i < 14; i++) {
+      const x = c.x + (hash1(i * 3.7) - 0.5) * W / c.z + Math.sin(t * 0.6 + i) * 50, y = c.y + (hash1(i * 8.3) * 0.5) * H / c.z + Math.cos(t * 0.8 + i * 2) * 30, bl = Math.max(0, Math.sin(t * (1.1 + hash1(i)) + i * 3));
+      ctx.globalAlpha = b * (0.15 + 0.75 * bl); ctx.drawImage(glowSpr('#e6ff9a'), x - 6, y - 6, 12, 12);
+    }
+  }
+  ctx.restore();
+}
+function drawLampOnFighters(t) {   // a fighter near a lamp at night is lit on that side
+  const lk = lampK(); if (lk <= 0.02 || !LAMPS.length) return;
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  for (const f of game.fighters) {
+    if (f.dead) continue;
+    let best = null, bi = 0;
+    for (const l of LAMPS) { const I = 1 - Math.hypot(l.x - f.x, l.y - (f.y - 40)) / (260 * l.k); if (I > bi) { bi = I; best = l; } }
+    if (best) drawFighter(f, t, { tint: mixHex('#ffffff', rgbHex(best.rgb), 0.6), alpha: Math.min(0.4, 0.5 * bi * lk), overlays: false });
+  }
+  ctx.restore();
+}
+const rgbHex = s => '#' + s.split(',').map(v => (+v | 0).toString(16).padStart(2, '0')).join('');
+
+// ---- 1. wear ----
+function wearTick(f, dt, rate) {   // from visTick (looks only)
+  if (f.dead || f.pct < 100) return;
+  const S = f.def.scale, hv = f.pct >= 150, col = EL[f.def.el].color, r = (hv ? 0.5 : 0.26) * rate;
+  if (NATIVE_RND() < r) vPart({ k: 'ember', x: f.x + R_(-14, 14) * S, y: f.y - R_(18, 62) * S, vx: R_(-25, 25), vy: R_(-110, -50), grav: -60, life: R_(0.4, 0.7), max: 0.7, size: R_(1.3, 2.4), color: NATIVE_RND() < 0.6 ? col : '#ffffff' });
+  if (NATIVE_RND() < r * 0.55) vPart({ k: 'smoke', x: f.x + R_(-12, 12) * S, y: f.y - R_(26, 60) * S, vx: R_(-15, 15), vy: R_(-70, -35), life: R_(0.6, 0.9), max: 0.9, size: R_(6, 10) * S, color: '62,56,68' });
+  if (hv && f.onGround) {   // panting: a little cloud of breath now and then
+    f.breathT = (f.breathT || 0) - dt;
+    if (f.breathT <= 0) { f.breathT = R_(0.75, 1.1); for (let i = 0; i < 3; i++) vPart({ k: 'smoke', x: f.x + f.dir * 12 * S, y: f.y - 64 * S, vx: f.dir * R_(30, 70), vy: R_(-30, -8), life: 0.5, max: 0.5, size: R_(3, 5), color: '235,240,255' }); }
+  }
+}
+function wearSway(f, t) {   // the lean added to a badly hurt fighter standing still: a stagger every few seconds
+  if (REDUCED || f.pct < 150 || !f.onGround || f.act || f.hitstun > 0) return 0;
+  const w = Math.max(0, Math.sin(t * 1.3 + f.idx * 2.1));
+  return Math.pow(w, 10) * 0.1 * Math.sin(t * 7);
+}
+function hudWear(f, i, x, y, w, h, t) {   // cracks over the HUD card from 100%, more of them as it climbs; a red pulse from 150%
+  if (f.dead || f.pct < 100) return;
+  const n = f.pct >= 200 ? 3 : f.pct >= 150 ? 2 : 1;
+  ctx.save(); rr(x, y, w, h, 10); ctx.clip();
+  if (f.pct >= 150) { ctx.fillStyle = 'rgba(255,40,60,' + (0.07 + 0.07 * Math.sin(t * 6)) + ')'; ctx.fillRect(x, y, w, h); }
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  for (let c = 0; c < n; c++) {
+    const s = i * 7.3 + c * 3.1, sx = x + w * (0.25 + 0.5 * hash1(s)), sy = y + (c % 2 ? h : 0);
+    ctx.beginPath(); ctx.moveTo(sx, sy); let px = sx, py = sy;
+    for (let k = 1; k <= 5; k++) { px += (hash1(s + k * 1.7) - 0.5) * 26; py += (c % 2 ? -1 : 1) * h * 0.13; ctx.lineTo(px, py); if (k === 3) { ctx.moveTo(px, py); ctx.lineTo(px + (hash1(s + 9) - 0.5) * 30, py + (c % 2 ? -1 : 1) * 9); ctx.moveTo(px, py); } }
+    ctx.strokeStyle = 'rgba(0,0,0,.55)'; ctx.lineWidth = 2.6; ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,215,220,.55)'; ctx.lineWidth = 1; ctx.stroke();
+  }
+  ctx.restore();
+}
+
+// ---- 2. weather meets attacks ----
+function wxReact(x, y, el, pw) {   // from elemHit
+  const g = game, lv = atmosLv(); if (!g || fxPass || !lv || !el) return;
+  const id = g.map.id, wet = id === 'inazuma' || WATER_MAPS.has(id), snow = SNOW_MAPS.has(id), w = WEATHER[id], L = g.wx || (g.wx = []);
+  const P = Math.min(1.6, pw || 1);
+  if (el === 'pyro' && (wet || snow)) {   // steam hissing up
+    for (let i = 0; i < Math.round((lv > 1 ? 8 : 4) * P); i++) vPart({ k: 'smoke', x: x + R_(-20, 20), y: y + R_(-12, 12), vx: R_(-50, 50), vy: R_(-150, -70), life: R_(0.7, 1.1), max: 1.1, size: R_(9, 16), color: '232,238,246' });
+  } else if (el === 'anemo' && w && w.n) {   // the weather swept aside (drawWeather reads g.wx), and bits of it whirled off
+    L.push({ k: 'gust', x, y, t0: g.time, pw: P });
+    const leafy = w.kind === 'leaf' || w.kind === 'petal';
+    for (let i = 0; i < Math.round((lv > 1 ? 12 : 6) * P); i++) {
+      const a = R_(0, 6.283), v = R_(260, 520);
+      vPart(leafy ? { k: 'leaf', x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 80, grav: 160, drag: 0.5, vr: R_(-12, 12), ph: R_(0, 6.3), life: R_(0.6, 0.9), max: 0.9, size: R_(3, 4.5), color: w.col }
+                  : { k: 'ember', x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, grav: 0, drag: 0.6, life: R_(0.4, 0.7), max: 0.7, size: R_(1.2, 2.2), color: w.col });
+    }
+  } else if (el === 'electro' && wet) {   // lightning running over the wet ground
+    const gp = groundBelow({ x, y }); if (gp && gp.y - y < 150) L.push({ k: 'zap', x, y: gp.y, p: gp, t0: g.time, pw: P, seed: NATIVE_RND() * 99 });
+  } else if (el === 'cryo') {   // a puddle (or the wet ground) freezing over
+    const gp = groundBelow({ x, y }); if (!gp || gp.y - y > 170) return;
+    let px = null, ww = 0;
+    if (wet) { px = x; ww = 150 + 60 * P; }
+    else { const m = (g.marks || []).find(m => m.el === 'hydro' && Math.abs(m.x - x) < 150 && Math.abs(m.y - gp.y) < 4); if (m) { px = m.x; ww = m.w * 1.15; } }
+    if (px != null) L.push({ k: 'ice', x: px, y: gp.y, p: gp, w: Math.min(ww, gp.x1 - gp.x0), t0: g.time, seed: NATIVE_RND() * 99 });
+  }
+  while (L.length > 10) L.shift();
+}
+let WXP = null;   // the gusts in screen space for this frame's weather
+function wxPushList() {
+  const g = game; if (!g || !g.wx) return null;
+  const P = [];
+  for (const e of g.wx) if (e.k === 'gust') {
+    const a = g.time - e.t0; if (a < 0 || a > 1.6) continue;
+    const [sx, sy] = toScreen(e.x, e.y);
+    P.push({ sx, sy, s: 190 * e.pw * Math.sin(Math.min(1, a / 0.14) * Math.PI / 2) * (1 - a / 1.6) ** 2 });
+  }
+  return P.length ? P : null;
+}
+function wxPushAt(x, y) {   // how far the gusts push a bit of weather at (x, y): outward, and round a little
+  let dx = 0, dy = 0;
+  for (const e of WXP) { const ex = x - e.sx, ey = y - e.sy, d = Math.hypot(ex, ey) + 1, f = e.s * Math.exp(-d / 240); dx += (ex - ey * 0.6) / d * f; dy += (ey + ex * 0.6) / d * f; }
+  return [dx, dy];
+}
+function drawWxFloor(t) {   // in the world, over the ground: running lightning and ice sheets
+  const g = game, L = g.wx; if (!L || !L.length) return;
+  ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  for (let i = L.length - 1; i >= 0; i--) {
+    const e = L[i], a = g.time - e.t0;
+    if (e.k === 'zap') {
+      const dur = 0.65; if (a > dur) { L.splice(i, 1); continue; }
+      const q = 1 - a / dur, reach = (150 + 90 * e.pw) * easeOut(Math.min(1, a / 0.16)), fr = Math.floor(t * 30);
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = 0.35 * q; ctx.drawImage(glowSpr('#b47cff'), e.x - reach * 1.1, e.y - 16, reach * 2.2, 30);
+      for (const side of [-1, 1]) for (let b = 0; b < 2; b++) {
+        ctx.beginPath(); let px = e.x, py = e.y - 1; ctx.moveTo(px, py);
+        const n = Math.max(2, Math.round(reach / 16));
+        for (let k = 1; k <= n; k++) { px = e.x + side * reach * k / n; if (px < e.p.x0 || px > e.p.x1) break; py = e.y - 1 - hash1(e.seed + k * 3.1 + fr * 0.7 + b * 11 + side) * 9; ctx.lineTo(px, py); }
+        ctx.globalAlpha = 0.8 * q; ctx.strokeStyle = '#c88bff'; ctx.lineWidth = 3.2; ctx.stroke();
+        ctx.globalAlpha = 0.95 * q; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.1; ctx.stroke();
+      }
+      if (NATIVE_RND() < 0.5) { const sx = clamp(e.x + R_(-reach, reach), e.p.x0, e.p.x1); vPart({ ln: true, x: sx, y: e.y - 2, vx: R_(-60, 60), vy: R_(-260, -120), life: 0.12, max: 0.12, size: 1.4, color: '#e6c9ff' }); }
+    } else if (e.k === 'ice') {
+      const dur = 3.4; if (a > dur) { L.splice(i, 1); continue; }
+      const gr = easeOut(Math.min(1, a / 0.28)), fade = Math.min(1, (dur - a) / 0.8), hw = e.w / 2 * gr;
+      const x0 = Math.max(e.p.x0, e.x - hw), x1 = Math.min(e.p.x1, e.x + hw); if (x1 <= x0) continue;
+      ctx.globalCompositeOperation = 'source-over';
+      const gd = ctx.createLinearGradient(0, e.y - 5, 0, e.y + 7); gd.addColorStop(0, 'rgba(235,248,255,' + 0.75 * fade + ')'); gd.addColorStop(1, 'rgba(150,210,255,' + 0.35 * fade + ')');
+      ctx.fillStyle = gd; ctx.beginPath(); ctx.moveTo(x0, e.y + 6);
+      for (let k = 0; k <= 8; k++) { const x = x0 + (x1 - x0) * k / 8; ctx.lineTo(x, e.y - 3 - hash1(e.seed + k) * 5 * gr); }
+      ctx.lineTo(x1, e.y + 6); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,' + 0.8 * fade + ')'; ctx.lineWidth = 1; ctx.stroke();
+      ctx.strokeStyle = 'rgba(120,180,230,' + 0.6 * fade + ')'; ctx.beginPath();   // cracks in it
+      for (let k = 0; k < 4; k++) { const cx = x0 + (x1 - x0) * hash1(e.seed + k * 5.3); ctx.moveTo(cx, e.y - 2); ctx.lineTo(cx + (hash1(e.seed + k * 2.2) - 0.5) * 18, e.y + 4); }
+      ctx.stroke();
+      ctx.globalCompositeOperation = 'lighter';   // a glint sliding along it
+      const u = wrapX(t * 0.7 + e.seed, 1.6) / 1.6; if (u < 1) { ctx.globalAlpha = 0.7 * fade * Math.sin(u * Math.PI); ctx.drawImage(glowSpr('#ffffff'), x0 + (x1 - x0) * u - 14, e.y - 8, 28, 12); }
+      ctx.globalAlpha = 1;
+    } else if (e.k === 'gust' && a > 1.6) L.splice(i, 1);
+  }
+  ctx.restore();
+}
+
+// ---- 4. depth ----
+function drawArtBands(art, c) {   // the map picture in horizontal bands, each sliding with the camera by more the lower it is
+  const mx = (art.width - W) / 2, my = (art.height - H) / 2, N = 22, bh = art.height / N, oy = clamp((250 - c.y) * 0.06, -my, my);
+  for (let i = 0; i < N; i++) {
+    const v = (i + 0.5) / N, k = 0.025 + 0.15 * v * v, ox = clamp((480 - c.x) * k, -mx, mx), sy = i * bh;
+    ctx.drawImage(art, 0, sy, art.width, bh + 1, -mx + ox, -my + oy + sy, art.width, bh + 1);
+  }
+}
+const NEAR_KIND = { mond: ['grass', 'branch'], liyue: ['grass', 'branch'], inazuma: ['grass', 'sakura'], sumeru: ['fern', 'branch'], fontaine: ['reed', null],
+  natlan: ['rock', null], nodkrai: ['grass', 'stalac'], snezhnaya: ['drift', 'icicle'], dragonspine: ['drift', 'icicle'], chasm: ['rock', 'stalac'], oldsea: ['kelp', null] };
+const NEAR_SPR = {};
+function nearSpr(kind) {   // one silhouette, drawn once, soft (it is close to the eye, out of focus)
+  if (NEAR_SPR[kind]) return NEAR_SPR[kind];
+  const c = document.createElement('canvas'); c.width = 340; c.height = 190;
+  const x = c.getContext('2d'), top = ['branch', 'sakura', 'icicle', 'stalac'].includes(kind), B = 190;
+  x.filter = 'blur(3px)'; x.fillStyle = '#070912'; x.strokeStyle = '#070912'; x.lineCap = 'round';
+  const R = n => hash1(n * 9.7 + kind.length * 3.3);
+  switch (kind) {
+    case 'grass': case 'fern': case 'reed':
+      for (let i = 0; i < (kind === 'reed' ? 14 : 34); i++) { const bx = 20 + R(i) * 300, hgt = 60 + R(i + 40) * 110, lean = (R(i + 80) - 0.5) * 70;
+        x.lineWidth = kind === 'reed' ? 3 : 5 + R(i + 9) * 5; x.beginPath(); x.moveTo(bx, B); x.quadraticCurveTo(bx + lean * 0.3, B - hgt * 0.6, bx + lean, B - hgt); x.stroke();
+        if (kind === 'fern') for (let k = 1; k < 6; k++) { const py = B - hgt * k / 6, px = bx + lean * k / 6; x.lineWidth = 3; x.beginPath(); x.moveTo(px, py); x.lineTo(px - 16, py - 8); x.moveTo(px, py); x.lineTo(px + 16, py - 8); x.stroke(); }
+        if (kind === 'reed') { x.beginPath(); x.ellipse(bx + lean, B - hgt, 4, 14, lean / 200, 0, 7); x.fill(); } }
+      break;
+    case 'drift': x.beginPath(); x.moveTo(0, B); for (let k = 0; k <= 10; k++) x.lineTo(k * 34, B - 50 - Math.sin(k * 0.7) * 30 - R(k) * 20); x.lineTo(340, B); x.closePath(); x.fillStyle = '#c8d4ea'; x.fill(); break;
+    case 'rock': x.beginPath(); x.moveTo(10, B); for (let k = 0; k <= 8; k++) x.lineTo(10 + k * 40, B - 40 - R(k) * 90 * Math.sin(k / 8 * Math.PI)); x.lineTo(330, B); x.closePath(); x.fill(); break;
+    case 'kelp': for (let i = 0; i < 7; i++) { const bx = 30 + i * 44 + R(i) * 20, hgt = 100 + R(i + 5) * 90; x.lineWidth = 10; x.beginPath(); x.moveTo(bx, B); for (let k = 1; k <= 6; k++) x.lineTo(bx + Math.sin(k + i) * 14, B - hgt * k / 6); x.stroke(); } break;
+    case 'branch': case 'sakura': {
+      x.lineWidth = 12; x.beginPath(); x.moveTo(14, 16); x.quadraticCurveTo(150, 28, 296, 62); x.lineWidth = 9; x.stroke();
+      for (let i = 0; i < 38; i++) { const u = R(i), px = 24 + u * 270, py = 16 + 46 * u * u + 8 + R(i + 50) * 56;
+        x.fillStyle = kind === 'sakura' && i % 2 ? '#3a1c2c' : '#070912'; x.beginPath(); x.ellipse(px, py, 16, 8, R(i + 20) * 3, 0, 7); x.fill(); }
+      break;
+    }
+    case 'icicle': case 'stalac':
+      x.fillStyle = kind === 'icicle' ? '#a8bede' : '#070912'; x.fillRect(14, 0, 312, 14);
+      for (let i = 0; i < 14; i++) { const bx = 26 + i * 21 + R(i) * 6, L = 30 + R(i + 30) * (kind === 'icicle' ? 110 : 140); x.beginPath(); x.moveTo(bx - 9, 10); x.lineTo(bx + 9, 10); x.lineTo(bx + 1, 10 + L); x.closePath(); x.fill(); }
+      break;
+  }
+  c.top = top;
+  return (NEAR_SPR[kind] = c);
+}
+function drawNearLayer(t) {   // 'high': near things anchored in the world, sliding 1.5 times faster than it, at the bottom and top edges
+  const g = game, ks = NEAR_KIND[g.map.id]; if (!ks || REDUCED) return;
+  const c = camNow(), span = 1150;
+  ctx.save();
+  ks.forEach((kind, row) => {
+    if (!kind) return;
+    const spr = nearSpr(kind), w = 340 * 1.25, h = 190 * 1.25, off = row * 520;
+    const base = Math.floor((c.x * 1.5 - W) / span) - 1;
+    for (let k = base; k < base + 4; k++) {
+      const wx = k * span + off + hash1(k * 3.1 + row) * 300, sx = (wx - c.x * 1.5) * c.z + W / 2;
+      if (sx < -w || sx > W + w || hash1(k * 7.7 + row * 5) < 0.3) continue;   // some gaps
+      const flip = hash1(k * 1.9 + row) < 0.5, sw = Math.sin(t * 0.8 + k) * 0.02;
+      ctx.save(); ctx.translate(sx, spr.top ? -14 : H + 14); if (flip) ctx.scale(-1, 1); ctx.rotate(sw);
+      ctx.globalAlpha = spr.top ? 0.62 : 0.8; ctx.drawImage(spr, -w / 2, spr.top ? 0 : -h, w, h); ctx.restore();
+    }
+  });
+  ctx.restore();
+}
+
+// ---- 7. burst ready ----
+function burstReadyTick(f) {   // from visTick: the moment the gauge fills
+  if (f.energy >= 100) {
+    if (!f.rdyV && !f.dead && game) {
+      f.rdyV = true; f.rdyAt = game.time; const col = EL[f.def.el].color, S = f.def.scale;
+      fx2({ k: 'gring', x: f.x, y: f.y, R: 110 * S, col, life: 0.45 }); fx2({ k: 'airring', x: f.x, y: f.y - 40 * S, R: 70 * S, col: '#ffffff', life: 0.35 });
+      flare(f.x, f.y - 40 * S, 46, col, { life: 0.3, rays: 6 });
+      if (atmosLv()) for (let i = 0; i < 14; i++) { const a = -Math.PI / 2 + R_(-1.2, 1.2), v = R_(160, 360); vPart({ k: 'ember', x: f.x + R_(-14, 14) * S, y: f.y - R_(10, 60) * S, vx: Math.cos(a) * v * 0.5, vy: Math.sin(a) * v, grav: -60, drag: 0.4, life: R_(0.5, 0.8), max: 0.8, size: R_(1.6, 2.8), color: i % 3 ? col : '#ffffff' }); }
+    }
+  } else f.rdyV = false;
+}
+function drawBurstRim(f, t) {   // a light running round the outline (behind the body, so only its edge shows), and the white flash of the moment
+  const col = EL[f.def.el].color, a = t * 3.2 + f.idx * 1.7;
+  for (let k = 0; k < 2; k++) { const an = a + k * Math.PI, r = k ? 2 : 3;
+    drawFighter(f, t, { x: f.x + Math.cos(an) * r, y: f.y + Math.sin(an) * r * 0.7, tint: k ? col : mixHex(col, '#ffffff', 0.6), alpha: k ? 0.4 : 0.6, overlays: false }); }
+  const e = game.time - (f.rdyAt ?? -9);
+  if (e >= 0 && e < 0.35) drawFighter(f, t, { tint: '#ffffff', alpha: 0.8 * (1 - e / 0.35), sc: 1 + 0.12 * e / 0.35, overlays: false });
+}
+
 function stepVisual(f, dt) {
   const spd = Math.hypot(f.vx, f.vy);
   f.sqT = Math.max(0, (f.sqT || 0) - dt); f.hitColT = Math.max(0, (f.hitColT || 0) - dt);
@@ -7791,7 +8113,7 @@ function loadMapArt() {
     if (m.plain) continue;   // drawn, not a picture
     const im = new Image();
     im.onload = () => {
-      const c = document.createElement('canvas'); c.width = Math.round(W * 1.12); c.height = Math.round(H * 1.12);
+      const c = document.createElement('canvas'); c.width = Math.round(W * 1.2); c.height = Math.round(H * 1.2);
       const x = c.getContext('2d'), k = Math.max(c.width / im.naturalWidth, c.height / im.naturalHeight);
       x.filter = 'blur(2.2px) saturate(.72) brightness(.8)';   // pushed back behind the fight: softer, quieter colours, darker
       x.drawImage(im, (c.width - im.naturalWidth * k) / 2, (c.height - im.naturalHeight * k) / 2, im.naturalWidth * k, im.naturalHeight * k); x.filter = 'none';
@@ -7949,7 +8271,8 @@ function drawBackdrop(t) {
   const art = MAP_ART[curMap.id];
   if (art && game) {   // the picture drifts a little against the camera, so the world seems to have depth
     const mx = (art.width - W) / 2, my = (art.height - H) / 2, c = game.cam;
-    ctx.drawImage(art, -mx + clamp((480 - c.x) * 0.06, -mx, mx), -my + clamp((250 - c.y) * 0.06, -my, my));
+    if (gfx !== 'low' && !REDUCED) drawArtBands(art, c);   // (V311) the ground slides faster than the sky
+    else ctx.drawImage(art, -mx + clamp((480 - c.x) * 0.06, -mx, mx), -my + clamp((250 - c.y) * 0.06, -my, my));
   } else ctx.drawImage(bgc, 0, 0, W, H);
   if (game) { ctx.fillStyle = DAY_MAPS.has(curMap.id) ? 'rgba(10,14,34,.2)' : 'rgba(6,8,22,.1)'; ctx.fillRect(0, 0, W, H); }   // a shade darker behind the fight
   ctx.save(); ctx.globalCompositeOperation = 'lighter';
@@ -7959,6 +8282,7 @@ function drawBackdrop(t) {
     g.addColorStop(0, 'rgba(' + curMap.glow + ',.10)'); g.addColorStop(1, 'rgba(' + curMap.glow + ',0)');
     ctx.fillStyle = g; ctx.fillRect(x - 150, y - 70, 300, 140);
   }
+  if (game) drawTodSky(t);   // (V311)
   drawSkyLife(t); drawAtmosBack(t);
   ctx.fillStyle = curMap.mote;   // drifting motes: petals, embers, snow
   for (const e of embers) {
@@ -7976,13 +8300,14 @@ const DAY_MAPS = new Set(['mond', 'liyue', 'sumeru', 'fontaine', 'dragonspine', 
 function drawSkyLife(t) {
   const id = curMap.id, glowC = 'rgb(' + curMap.glow + ')';
   if (DAY_MAPS.has(id)) {
-    for (let i = 0; i < 4; i++) {   // clouds of light
+    const dk = 1 - clamp(todNow() - 0.8, 0, 1);   // (V311) gone by night
+    if (dk > 0.02) for (let i = 0; i < 4; i++) {   // clouds of light
       const sp = 7 + i * 3, x = ((t * sp + hash1(i * 4.1) * (W + 500)) % (W + 500)) - 250, y = 40 + hash1(i * 7.7) * 120;
-      ctx.globalAlpha = 0.12; ctx.drawImage(glowSpr('#ffffff'), x - 160, y - 34, 320, 68);
+      ctx.globalAlpha = 0.12 * dk; ctx.drawImage(glowSpr('#ffffff'), x - 160, y - 34, 320, 68);
     }
-    for (let i = 0; i < 3; i++) {   // sun rays, swaying slowly
+    if (dk > 0.02) for (let i = 0; i < 3; i++) {   // sun rays, swaying slowly
       const a = 0.35 + 0.06 * Math.sin(t * 0.25 + i * 2), x = 120 + i * 230 + Math.sin(t * 0.18 + i) * 30;
-      ctx.save(); ctx.translate(x, -20); ctx.rotate(a); ctx.globalAlpha = 0.07 + 0.03 * Math.sin(t * 0.5 + i);
+      ctx.save(); ctx.translate(x, -20); ctx.rotate(a); ctx.globalAlpha = (0.07 + 0.03 * Math.sin(t * 0.5 + i)) * dk;
       ctx.drawImage(glowSpr(glowC), -26, 0, 52, H * 1.1); ctx.restore();
     }
   } else {
@@ -8092,7 +8417,8 @@ function atmosCaustics(t, col, y0, a, n) {   // a net of rippling light (water s
 function atmosStreaks(t, n, col, a, vx, vy, len, w) {   // straight streaks moving across: rain, or snow blown sideways
   ctx.strokeStyle = col; ctx.lineWidth = w; ctx.globalAlpha = a; ctx.beginPath();
   const L = Math.hypot(vx, vy) || 1;
-  for (let i = 0; i < n; i++) { const x = wrapX(hash1(i * 1.7) * (W + 200) + t * vx, W + 200) - 100, y = wrapX(hash1(i * 3.1) * (H + 100) + t * vy, H + 100) - 50;
+  for (let i = 0; i < n; i++) { let x = wrapX(hash1(i * 1.7) * (W + 200) + t * vx, W + 200) - 100, y = wrapX(hash1(i * 3.1) * (H + 100) + t * vy, H + 100) - 50;
+    if (WXP) { const d = wxPushAt(x, y); x += d[0]; y += d[1]; }
     ctx.moveTo(x, y); ctx.lineTo(x - vx / L * len, y - vy / L * len); }
   ctx.stroke();
 }
@@ -8156,12 +8482,14 @@ function drawAtmosFront(t) {
   ctx.restore();
 }
 function drawWeather(t) {
+  WXP = wxPushList();   // (V311) gusts of wind attacks
   const w = WEATHER[curMap.id]; if (!w || !w.n) return;
   ctx.save(); ctx.setTransform(view.s, 0, 0, view.s, 0, 0); drawAtmosFront(t); ctx.globalCompositeOperation = 'lighter';
   for (let i = 0; i < w.n; i++) {
     const h1 = hash1(i * 1.37 + 0.5), h2 = hash1(i * 2.71 + 1.3), h3 = hash1(i * 4.13 + 2.2), sp = 0.6 + 0.8 * h3;
     let x = h1 * (W + 80) + t * w.vx * sp, y = h2 * (H + 80) + t * w.vy * sp;
     x = ((x % (W + 80)) + W + 80) % (W + 80) - 40; y = ((y % (H + 80)) + H + 80) % (H + 80) - 40;
+    if (WXP) { const d = wxPushAt(x, y); x += d[0]; y += d[1]; }
     const sw = Math.sin(t * (1 + h3) + i * 1.7);
     switch (w.kind) {
       case 'petal': case 'leaf': {   // tumbling as it drifts down
@@ -8619,6 +8947,7 @@ function drawPavilion(x, gy, k, t) {   // Liyue: a stone plinth with steps, red 
   ctx.restore();
 }
 function drawLanternPost(x, gy, k, t) {   // Liyue: a carved stone lantern post, its lamp alight
+  regLamp(x, gy - 88 * k, gy, '255,190,100', k);
   ctx.save();
   ctx.fillStyle = vgrad(gy - 96 * k, gy, '#cfc4aa', '#7f7562');
   ctx.fillRect(x - 12 * k, gy - 10 * k, 24 * k, 10 * k); ctx.fillRect(x - 5 * k, gy - 70 * k, 10 * k, 60 * k); ctx.fillRect(x - 16 * k, gy - 76 * k, 32 * k, 6 * k);
@@ -8654,6 +8983,7 @@ function drawSakura(x, gy, k, t) {   // Inazuma: a twisting cherry tree in full 
   ctx.restore();
 }
 function drawShroom(x, gy, k, t) {   // Sumeru: a tall glowing mushroom: a pale ringed stem, a broad cap shaded underneath with gills, glowing spots, drifting spores
+  regLamp(x, gy - 92 * k, gy, '120,255,200', k * 0.8);
   ctx.save();
   softGlow(x, gy - 84 * k, 70 * k, '120,255,200', 0.18 + 0.06 * Math.sin(t * 2 + x));
   ctx.fillStyle = hgrad(x - 9 * k, x + 9 * k, '#f2ead6', '#d6c8a8', '#a89a7a'); ctx.beginPath(); ctx.moveTo(x - 9 * k, gy); ctx.quadraticCurveTo(x - 5 * k, gy - 40 * k, x - 6 * k, gy - 80 * k); ctx.lineTo(x + 6 * k, gy - 80 * k); ctx.quadraticCurveTo(x + 5 * k, gy - 40 * k, x + 10 * k, gy); ctx.closePath(); ctx.fill();
@@ -8667,6 +8997,7 @@ function drawShroom(x, gy, k, t) {   // Sumeru: a tall glowing mushroom: a pale 
   ctx.restore();
 }
 function drawStreetLamp(x, gy, k, t) {   // Fontaine: a cast-iron lamp: stepped base, fluted post, a scrolled bracket, a brass-framed glass lantern burning warm
+  regLamp(x, gy - 146 * k, gy, '255,236,180', k);
   ctx.save();
   ctx.fillStyle = '#1c2a40'; ctx.fillRect(x - 12 * k, gy - 8 * k, 24 * k, 8 * k); ctx.fillRect(x - 8 * k, gy - 16 * k, 16 * k, 8 * k);
   ctx.fillStyle = hgrad(x - 4 * k, x + 4 * k, '#3a5070', '#1c2a40'); ctx.fillRect(x - 3.5 * k, gy - 126 * k, 7 * k, 112 * k);
@@ -8735,6 +9066,7 @@ function drawCrystals(x, gy, k, t, rgb) {   // a cluster of crystals, faceted an
   ctx.restore();
 }
 function drawMineLamp(x, gy, k, t) {   // The Chasm: a braced timber post with a caged lumenstone lamp swinging from its arm
+  regLamp(x + 26 * k, gy - 85 * k, gy, '150,220,255', k);
   ctx.save();
   ctx.fillStyle = hgrad(x - 5 * k, x + 5 * k, '#6a4a2e', '#3a2816'); ctx.fillRect(x - 5 * k, gy - 118 * k, 10 * k, 118 * k);
   ctx.fillRect(x - 5 * k, gy - 118 * k, 34 * k, 7 * k);
@@ -8749,6 +9081,7 @@ function drawMineLamp(x, gy, k, t) {   // The Chasm: a braced timber post with a
   ctx.restore();
 }
 function drawBrazier(x, gy, k, t) {   // Dragonspine: a stone fire bowl on a tripod, flames in layers, sparks rising, warmth around it
+  regLamp(x, gy - 60 * k, gy, '255,160,80', k * 1.2);
   ctx.save();
   softGlow(x, gy - 60 * k, 90 * k, '255,160,80', 0.28 + 0.06 * Math.sin(t * 7 + x));
   ctx.strokeStyle = '#2e2e34'; ctx.lineWidth = 4 * k; ctx.beginPath(); ctx.moveTo(x - 16 * k, gy); ctx.lineTo(x - 4 * k, gy - 40 * k); ctx.moveTo(x + 16 * k, gy); ctx.lineTo(x + 4 * k, gy - 40 * k); ctx.moveTo(x, gy); ctx.lineTo(x, gy - 40 * k); ctx.stroke();
@@ -8813,6 +9146,7 @@ function drawPine(x, gy, k) {   // Snezhnaya: a tall pine heavy with snow: five 
 }
 // Scenery standing on the main ground (and on blocks and terraces), behind the fighters. Decoration only.
 function drawProps(th, t) {
+  if (!stageBake) LAMPS.length = 0;   // (V311) the lamps below fill it again
   const M = PLATS[0], gy = M.y, U = u => M.x0 + u * (M.x1 - M.x0);
   const blocks = PLATS.filter(p => p.block), wide = blocks.filter(p => p.x1 - p.x0 >= 240), isles = PLATS.filter(p => p.solid && !p.block && p !== M);
   ctx.save(); ctx.lineCap = 'round';
@@ -9862,6 +10196,7 @@ function drawFighter(f, t, o = {}) {
     const q = Math.min(1, (WLIE - f.wLie) / 0.08, f.wLie / 0.1);
     lean = -Math.PI / 2 * easeOut(clamp(q, 0, 1)); lunge = 0;
   }
+  if (!pose) lean += wearSway(f, t);   // (V311) badly hurt: a stagger now and then
 
   ctx.save(); ctx.translate(X, Y);
   if (!plain && f.flash > 0 && game && !REDUCED) {   // shudders in place while the hit holds, settling as the flash fades
@@ -12906,6 +13241,7 @@ function drawHUD(t) {
     const still = dire < 0 && hitK <= 0;   // shaking from a hit or burning in the danger zone: drawn live
     if (still) hudLayer('card' + i, [f.idx, f.ctrl, f.def.id, f.stocks, f.maxStocks, Math.floor(f.pct), pctColor(f.pct), elReady(f.def.el), f.ctrl === 'net' ? NET.side : ''].join(), x - 4, y - 4, w + 8, h + 8, cardBase);
     else cardBase();
+    hudWear(f, i, x, y, w, h, t);   // (V311)
     const bx = x + 16, by = y + h - 15, bw = w - 32, ready = f.energy >= 100;
     ctx.fillStyle = 'rgba(255,255,255,.12)'; rr(bx, by, bw, 8, 4); ctx.fill();
     ctx.fillStyle = ready ? '#fff' : f.def.color; ctx.globalAlpha = ready ? 0.7 + 0.3 * Math.sin(t * 10) : 1;
@@ -15936,7 +16272,8 @@ function render(t) {
     ctx.translate(sh.x, sh.y); ctx.scale(z, z); ctx.translate(-sh.x, -sh.y);
   }
   if (gfxHigh()) drawStageLit(t); else drawStage(t);
-  if (g) { drawMarks(t); drawWetFloor(t); drawGroundTrace(t); drawRunes(); drawSpot(); drawClashDark(); drawGroundLights(); drawDomain(t); drawSpawnFx(t); }
+  if (g) drawTodWorld(t);   // (V311)
+  if (g) { drawMarks(t); drawWetFloor(t); drawWxFloor(t); drawGroundTrace(t); drawRunes(); drawSpot(); drawClashDark(); drawGroundLights(); drawDomain(t); drawSpawnFx(t); }
   if (g) {
     for (const f of g.fighters) {
       if (f.dead) continue;
@@ -15967,6 +16304,7 @@ function render(t) {
       const p = 0.5 + 0.5 * Math.sin(t * 5 + f.idx * 2), col = EL[f.def.el].color;
       drawFighter(f, t, { tint: col, alpha: 0.14 + 0.12 * p, sc: 1.16 + 0.04 * p, overlays: false });   // a wide halo
       drawFighter(f, t, { tint: mixHex(col, '#ffffff', 0.3), alpha: 0.32 + 0.22 * p, sc: 1.06 + 0.02 * p, overlays: false });   // and a bright edge
+      drawBurstRim(f, t);   // (V311)
     }
     ctx.restore();
     for (const c of g.pickups) {
@@ -15994,6 +16332,7 @@ function render(t) {
     for (const f of g.fighters) if (!f.dead && f.hitColT > 0 && f.flash <= 0) drawFighter(f, t, { tint: f.hitCol, alpha: 0.55 * f.hitColT / 0.35, overlays: false });
     ctx.restore();
     drawFighterLights(t);
+    drawLampOnFighters(t);   // (V311)
     for (const f of g.fighters) if (!f.dead) { drawSpin(f, t, true); if (flinsFire(f)) blueBlaze(f, t, flinsFire(f), true); }
     drawShotGlow();
     drawHits(t);
@@ -16022,7 +16361,7 @@ function render(t) {
       ctx.restore();
     }
   }
-  if (g) { if (gfxHigh()) drawForeground(t); gradeScreen(); drawImpact(t); drawChroma(t); drawShocks(); drawBurstFx(t); drawFocusLines(t); drawHitLines(t); drawCracks(); drawComboEdge(); drawGfxNote(); drawHUD(t); drawBurstTotal(); drawOverlays(t); }
+  if (g) { if (gfxHigh()) { drawForeground(t); drawNearLayer(t); } gradeScreen(); drawImpact(t); drawChroma(t); drawShocks(); drawBurstFx(t); drawFocusLines(t); drawHitLines(t); drawCracks(); drawComboEdge(); drawGfxNote(); drawHUD(t); drawBurstTotal(); drawOverlays(t); }
   if (g && g.bf) drawBlackFlash(t);
   if (g && g.slow) {   // slow motion: the edges darken and a thin letterbox slides in
     const k = clamp(g.slow.real / 0.4, 0, 1), vg = ctx.createRadialGradient(W / 2, H / 2, H * 0.35, W / 2, H / 2, W * 0.7);
@@ -16195,7 +16534,7 @@ function tapPick(c, b) {
     const d = $('selInfo').querySelector('.d-text'); if (d) d.insertAdjacentHTML('beforeend', '<div class="d-tap">한 번 더 누르면 선택합니다</div>');
     return;
   }
-  b.classList.remove('peek'); pick(c.id);
+  b.classList.remove('peek'); selBurst(b, EL[c.el].color); pick(c.id);
 }
 // Tray beside the title: one group per player, one token per party slot.
 function renderPicks() {
@@ -16869,6 +17208,47 @@ function pauseGame(on) {
 }
 // Victory scene: the winning party's illustrations, one after another, then WIN on the right. On to the result screen after a moment, or on a click / key.
 let winTimer = 0;
+/* (V311) menu looks: the victory scene's rays, emblem and petals; the result numbers counting up; the select screen's holo cards,
+   the burst when a card is picked, and motes of the seven elements drifting behind */
+function winDecor(el) {
+  const box = $('winFx'); if (!box) return;
+  let h = '<div class="win-rays"></div><img class="win-emb" alt="" src="img/el/' + el + '.png">';
+  for (let i = 0; i < 26; i++) h += '<i style="left:' + (NATIVE_RND() * 100).toFixed(1) + '%;--s:' + (6 + NATIVE_RND() * 9).toFixed(1) + 'px;--d:' + (4 + NATIVE_RND() * 4).toFixed(2) + 's;--dl:' + (-NATIVE_RND() * 8).toFixed(2) + 's;--dx:' + ((NATIVE_RND() - 0.5) * 160).toFixed(0) + 'px;--r:' + (180 + NATIVE_RND() * 540).toFixed(0) + 'deg"></i>';
+  box.innerHTML = h;
+}
+function resCount() {
+  if (REDUCED) return;
+  const t0 = performance.now();
+  document.querySelectorAll('#resStats .res-card').forEach((card, ci) => card.querySelectorAll('dd').forEach((dd, ri) => {
+    const m = /^(\d+)(\D*)$/.exec(dd.textContent); if (!m || +m[1] === 0) return;
+    const n = +m[1], suf = m[2], st = 380 + ci * 90 + ri * 70, dur = 560;
+    dd.textContent = '0' + suf;
+    const tick = now => {
+      const u = clamp((now - t0 - st) / dur, 0, 1); dd.textContent = Math.round(n * easeOut(u)) + suf;
+      if (u < 1) requestAnimationFrame(tick); else dd.classList.add('pop');
+    };
+    requestAnimationFrame(tick);
+  }));
+}
+(function selLooks() {
+  const box = $('selMotes'), cols = ['pyro', 'hydro', 'anemo', 'electro', 'dendro', 'cryo', 'geo'].map(e => EL[e].color);
+  if (box) { let h = ''; for (let i = 0; i < 28; i++) h += '<i style="left:' + (NATIVE_RND() * 100).toFixed(1) + '%;--c:' + cols[i % 7] + ';--s:' + (3 + NATIVE_RND() * 5).toFixed(1) + 'px;--d:' + (10 + NATIVE_RND() * 10).toFixed(1) + 's;--dl:' + (-NATIVE_RND() * 20).toFixed(1) + 's;--dx:' + ((NATIVE_RND() - 0.5) * 80).toFixed(0) + 'px"></i>'; box.innerHTML = h; }
+  const ro = $('roster'); if (!ro) return;
+  const tilt = e => {   // the shine follows the pointer across the card
+    const b = e.target.closest && e.target.closest('.card'); if (!b) return;
+    const r = b.getBoundingClientRect();
+    b.style.setProperty('--mx', ((e.clientX - r.left) / r.width * 100).toFixed(1) + '%'); b.style.setProperty('--my', ((e.clientY - r.top) / r.height * 100).toFixed(1) + '%');
+  };
+  ro.addEventListener('pointermove', tilt); ro.addEventListener('pointerdown', tilt);
+})();
+function selBurst(b, col) {   // a burst of the element's colour from the card just picked
+  if (REDUCED || !b) return;
+  const r = b.getBoundingClientRect(), d = document.createElement('div');
+  d.className = 'sel-burst'; d.style.cssText = 'left:' + (r.left + r.width / 2) + 'px;top:' + (r.top + r.height / 2) + 'px;--c:' + col;
+  let h = '<b></b>';
+  for (let i = 0; i < 18; i++) { const a = i / 18 * 6.283 + NATIVE_RND() * 0.3, v = 50 + NATIVE_RND() * 70; h += '<i style="--dx:' + (Math.cos(a) * v).toFixed(0) + 'px;--dy:' + (Math.sin(a) * v).toFixed(0) + 'px"></i>'; }
+  d.innerHTML = h; document.body.appendChild(d); setTimeout(() => d.remove(), 800);
+}
 function showVictory() {
   const g = game;
   if (!g || state !== 'fight') return;
@@ -16880,6 +17260,7 @@ function showVictory() {
   box.querySelectorAll('img').forEach(im => im.addEventListener('error', () => {   // no illustration: the small portrait instead
     const c2 = document.createElement('canvas'); im.replaceWith(c2); drawPortrait(c2, CHAR[c2.parentElement.dataset.id]);
   }));
+  winDecor(g.winner.def.el);   // (V311)
   const ovw = $('ovWin'), wd = team.length * 0.45 + 0.25;
   ovw.style.setProperty('--wc', EL[g.winner.def.el].color); ovw.style.setProperty('--wd', wd + 's');
   $('winSide').textContent = (mode === 'net' ? (netWon(g.winner) ? (g.fighters.length > 2 && g.winner.idx !== NET.side ? '우리 팀의' : '나의') : (g.winner.idx + 1) + 'P의') : g.fighters.length > 2 ? (g.winner.idx + 1) + 'P' : sideName(g.winner.idx)) + ' 승리';
@@ -17069,7 +17450,7 @@ function showResult() {
   if (mode === 'boss') bossResult(g);
   if (mode === 'tour') tourResult(g);
   $('btnReselect').hidden = mode === 'tour';
-  showOv('result');
+  showOv('result'); resCount();   // (V311) the numbers count up
   if (mode === 'net' && NET.room) netShowResult(); else if (mode !== 'arcade' && mode !== 'surv' && mode !== 'boss' && mode !== 'tour') $('resNet').hidden = true;
 }
 
@@ -17679,7 +18060,7 @@ function netBegin(st) {
   NET.multi = false; TEAM_SIDES = null; sel.length = 2;
   if (wiping) { setTimeout(() => netBegin(st), 120); return; }
   Object.assign(NET, { seenM: st.m, m: st.m, d: st.d, n: st.n, lastMap: st.map, phase: 'play', want: null, oppWant: null,
-    F: 0, mine: [], theirs: [], pend: [0, 0, 0, 0], cur: [0, 0, 0, 0], hs: {}, peerHs: null, desync: false, waitT: 0, peerAck: -1, rng: seededRandom(st.seed),
+    F: 0, mine: [], theirs: [], pend: [0, 0, 0, 0], cur: [0, 0, 0, 0], hs: {}, peerHs: null, desync: false, waitT: 0, peerAck: -1, rng: seededRandom(st.seed), todU: (st.seed % 997) / 997,
     snaps: {}, hostSn: null, badN: 0, fixN: 0 });
   partySize = st.n; sel[0] = st.p0.slice(); sel[1] = st.p1.slice();
   if (travElOk(st.t0)) TRAV_EL[0] = { ...st.t0 }; if (travElOk(st.t1)) TRAV_EL[1] = { ...st.t1 };
@@ -17787,7 +18168,7 @@ function netBeginMulti(st) {
   if (wiping) { setTimeout(() => netBeginMulti(st), 120); return; }
   Object.assign(NET, { seenM: st.m, m: st.m, d: st.d, n: 1, lastMap: st.map, lastSt: st, phase: 'play', want: null, oppWant: null, multi: true, gmode: st.gm, np: st.np,
     F: 0, mine: [], theirs: [], all: [], gin: [[], [], [], []], gack: [-1, -1, -1, -1], gack2: [-1, -1, -1, -1], allAck: -1, peerAck: -1, pend: [0, 0, 0, 0], cur: [0, 0, 0, 0],
-    hs: {}, peerHs: null, desync: false, waitT: 0, rng: seededRandom(st.seed), snaps: {}, hostSn: null, badN: 0, fixN: 0 });
+    hs: {}, peerHs: null, desync: false, waitT: 0, rng: seededRandom(st.seed), todU: (st.seed % 997) / 997, snaps: {}, hostSn: null, badN: 0, fixN: 0 });
   const me = NET.host ? 0 : NET.pid;
   (st.tels || []).forEach((t, i) => { if (travElOk(t)) TRAV_EL[i] = { ...TRAV_EL[i], ...t }; });
   if (st.gm === 'tag') {   // two parties of two: 1P and 3P against 2P and 4P
