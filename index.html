@@ -1024,6 +1024,15 @@ kbd { font-family: ui-monospace, Consolas, monospace; font-size: 12px; backgroun
         <span class="net-or">또는</span>
         <button class="btn primary" id="btnNetRand" type="button">랜덤 매칭</button>
       </div>
+      <div class="row" id="netModeRow" hidden>
+        <span class="hint">대전 방식</span>
+        <div class="seg" id="netModeSeg" role="group" aria-label="대전 방식">
+          <button type="button" data-gm="1v1" aria-pressed="true">1:1</button>
+          <button type="button" data-gm="tag" aria-pressed="false">2:2 태그</button>
+          <button type="button" data-gm="ffa" aria-pressed="false">난투 개인전</button>
+          <button type="button" data-gm="duo" aria-pressed="false">2:2 난투</button>
+        </div>
+      </div>
       <div class="row" id="netParty" hidden>
         <span class="hint">파티 인원</span>
         <div class="seg" id="netPartySeg" role="group" aria-label="파티 인원">
@@ -1180,6 +1189,7 @@ const lerp = (a, b, t) => a + (b - a) * t;
 const approach = (v, t, d) => v < t ? Math.min(t, v + d) : Math.max(t, v - d);
 const NATIVE_RND = Math.random;   // the browser's own: for sound and anything else that must not use up an online match's seeded random numbers
 const rnd = (a, b) => a + Math.random() * (b - a);
+const vrnd = (a, b) => a + NATIVE_RND() * (b - a);   // (V309) looks only: never the match's own random numbers
 const sgn = v => v < 0 ? -1 : 1;
 const easeOut = t => 1 - (1 - t) * (1 - t);
 const mixHex = (a, b, k) => {   // two #rrggbb colours mixed, k of the way from a to b
@@ -1596,7 +1606,7 @@ const BGM = (() => {
       const e = els[k++ % n]; e.volume = v; e.preservesPitch = false; e.playbackRate = rate; e.currentTime = 0; const p = e.play(); if (p && p.catch) p.catch(() => {});
     };
   };
-  const jit = (a = 0.08) => 1 + (Math.random() * 2 - 1) * a;
+  const jit = (a = 0.08) => 1 + (NATIVE_RND() * 2 - 1) * a;   // (V309: the browser's own numbers; online Math.random is the match's)
   const hitS = pool('audio/hit-hit.wav', 5), dmgS = pool('audio/hit-dmg.wav', 4);
   // From Pixabay: hits by weapon (a few takes of each, one picked at random and never the same twice running, at a slightly different pitch)
   const WH = { slash: 4, heavy: 3, stab: 4, arrow: 4, magic: 4, punch: 4 }, whS = {}, whLast = {}; let whAt = 0;
@@ -1691,7 +1701,7 @@ const BGM = (() => {
     hit() { hitS(jit(0.07)); }, dmg() { dmgS(jit(0.05)); },
     whit(cls, heavy) {   // a weapon hit; a charged one a little lower
       const vs = whS[cls] || whS.slash, n = performance.now(); if (n - whAt < 35) return; whAt = n;
-      let i = (Math.random() * vs.length) | 0; if (i === whLast[cls] && vs.length > 1) i = (i + 1) % vs.length; whLast[cls] = i;
+      let i = (NATIVE_RND() * vs.length) | 0; if (i === whLast[cls] && vs.length > 1) i = (i + 1) % vs.length; whLast[cls] = i;
       vs[i](heavy ? jit(0.04) * 0.88 : jit(0.08));
     },
     ko() { koA(); koB(); koCheerS(1, 1.4); },   // a character knocked out: both sounds at once, and (2026-11-19, the user) a short burst of the crowd's cheer
@@ -1718,7 +1728,7 @@ const BGM = (() => {
     fire() { const n = performance.now(); if (n - fireAt < 600) return; fireAt = n; fireS(); },
     swing(heavy) {   // a blade cutting the air; true when a recorded one played
       const n = performance.now(); if (n - swAt < 45 && !heavy) return true; swAt = n;
-      const vs = heavy ? hswS : swS; let i = (Math.random() * vs.length) | 0; if (i === swLast && vs.length > 1) i = (i + 1) % vs.length; swLast = i;
+      const vs = heavy ? hswS : swS; let i = (NATIVE_RND() * vs.length) | 0; if (i === swLast && vs.length > 1) i = (i + 1) % vs.length; swLast = i;
       vs[i](jit(0.08)); return !!AC;
     },
     jump() { const n = performance.now(); if (n - jumpAt < 60) return !!AC; jumpAt = n; jumpS(jit(0.06) * 1.15); return !!AC; },
@@ -1916,13 +1926,19 @@ function startMatch(mapId) {
     return f;
   }));
   game = {
-    mode, teams, swapCd: [0, 0], cam: { x: SPAWN_X, y: 250, z: 0.8 }, map: curMap, warn: null, side: [{ id: null, t: 0 }, { id: null, t: 0 }],
+    mode, teams, swapCd: teams.map(() => 0), cam: { x: SPAWN_X, y: 250, z: 0.8 }, map: curMap, warn: null, side: teams.map(() => ({ id: null, t: 0 })),
     ms: { t: 0, next: 5, gust: 0, dir: 1, warned: false, phase: 0, pt: 8, pad: [0, 0], cold: 0 },   // per-map hazard state
     env: { grav: curMap.grav || 1, ice: !!curMap.ice, wind: 0, water: null },
-    fighters: [teams[0][0], teams[1][0]],
+    fighters: teams.map(t => t[0]),
     hits: [], particles: [], texts: [], bolts: [], sparks: [], blasts: [], rifts: [], waves: [], marks: [], pickups: [], flares: [], runes: [], clash: [], slines: [], punch: 0, focus: { x: W / 2, y: H / 2 },
     hitstop: 0, _shk: 0, get shake() { return this._shk; }, set shake(v) { v = +v || 0; if (SHAKE_HIT > 0 || v <= this._shk) this._shk = Math.min(SHAKE_MAX, Math.max(0, v)); }, flash: 0, dark: 0, bf: null, intro: 3.4, loadWait: 8, over: false, endT: 0, winner: null, cut: null, time: 0, combo: null,
   };
+  game.teams.forEach((t, i) => { for (const m of t) m.side = TEAM_SIDES && TEAM_SIDES[i] != null ? TEAM_SIDES[i] : i; });   // (V310)
+  if (game.teams.length > 2) {   // three or four on the stage: spread out along the floor, all facing the middle
+    const xs = [-300, 300, -100, 100];
+    game.teams.forEach((t, i) => { for (const m of t) { m.x = SPAWN_X + xs[i]; m.dir = xs[i] < 0 ? 1 : -1; } });
+  }
+  if (mode === 'net' && typeof netSetupMatch === 'function') netSetupMatch(game);
   for (const team of game.teams) {   // elemental resonance: two of a party sharing an element (see RESO)
     const n = {}; for (const m of team) n[m.def.el] = (n[m.def.el] || 0) + 1;
     const el = team.length > 1 ? Object.keys(n).find(k => n[k] >= 2) : null;
@@ -1947,8 +1963,8 @@ function startMatch(mapId) {
 function puff(x, y, color, n, sp = 200, life = 0.5, size = 4, grav = 0) {
   const g = game; if (!g || fxPass) return;
   for (let i = 0; i < n; i++) {
-    const a = Math.random() * Math.PI * 2, s = Math.random() * sp;
-    g.particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: life * rnd(0.6, 1), max: life, size: size * rnd(0.6, 1.2), color, grav });
+    const a = NATIVE_RND() * Math.PI * 2, s = NATIVE_RND() * sp;
+    g.particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: life * vrnd(0.6, 1), max: life, size: size * vrnd(0.6, 1.2), color, grav });
   }
 }
 function ftext(x, y, text, color, size = 20, life = 0.9) {
@@ -1961,18 +1977,18 @@ function ftext(x, y, text, color, size = 20, life = 0.9) {
   game.texts.push({ x, y, text, color, size, life, max: life, vy: -50, vx: (NATIVE_RND() - 0.5) * 24, rot0: (NATIVE_RND() - 0.5) * 0.24 });
 }
 function spark(x, y, color, size) {
-  if (game && !fxPass) game.sparks.push({ x, y, color, size, rot: Math.random() * 3, life: 0.18 });
+  if (game && !fxPass) game.sparks.push({ x, y, color, size, rot: NATIVE_RND() * 3, life: 0.18 });
 }
 function dust(x, y, n = 4, sp = 90) {
   const g = game; if (!g || fxPass) return;
-  for (let i = 0; i < n; i++) g.particles.push({ x: x + rnd(-6, 6), y: y - 1, vx: rnd(-sp, sp), vy: rnd(-sp * 0.5, -5), life: rnd(0.25, 0.45), max: 0.45, size: rnd(2, 4), color: '#9aa2cc', grav: 0 });
+  for (let i = 0; i < n; i++) g.particles.push({ x: x + vrnd(-6, 6), y: y - 1, vx: vrnd(-sp, sp), vy: vrnd(-sp * 0.5, -5), life: vrnd(0.25, 0.45), max: 0.45, size: vrnd(2, 4), color: '#9aa2cc', grav: 0 });
 }
 // fast streaks thrown off a hit, along the way the target is sent flying
 function streaks(x, y, color, n, ang, sp = 760) {
   const g = game; if (!g || fxPass) return;
   for (let i = 0; i < n; i++) {
-    const a = ang + rnd(-0.55, 0.55), v = sp * rnd(0.45, 1.1);
-    g.particles.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: rnd(0.12, 0.24), max: 0.24, size: rnd(1.6, 3.2), color, grav: 0, ln: true });
+    const a = ang + vrnd(-0.55, 0.55), v = sp * vrnd(0.45, 1.1);
+    g.particles.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: vrnd(0.12, 0.24), max: 0.24, size: vrnd(1.6, 3.2), color, grav: 0, ln: true });
   }
 }
 // Light that costs little: a soft glow is one small ready-made image per colour, stamped and stretched where it is needed (no blur, no
@@ -2851,39 +2867,39 @@ function bolt(x1, y1, x2, y2, color) {
 // The same number of particles is made whatever the graphics setting, so both sides of an online match draw the same random numbers.
 function elemHit(x, y, el, pw, ang) {
   const g = game; if (!g || fxPass) return;
-  const P = o => g.particles.push(Object.assign({ x, y, vx: 0, vy: 0, grav: 0, rot: rnd(0, 6.3), vr: 0 }, o));
+  const P = o => g.particles.push(Object.assign({ x, y, vx: 0, vy: 0, grav: 0, rot: vrnd(0, 6.3), vr: 0 }, o));
   const fan = (sp, spread = 1.1, up = 0.35) => {   // mostly along the launch, opened out by spread, and thrown upward by up
-    const a = ang + rnd(-spread, spread), v = sp * rnd(0.5, 1);
-    return [Math.cos(a) * v, Math.sin(a) * v - sp * up * rnd(0.3, 1)];
+    const a = ang + vrnd(-spread, spread), v = sp * vrnd(0.5, 1);
+    return [Math.cos(a) * v, Math.sin(a) * v - sp * up * vrnd(0.3, 1)];
   };
   const n = c => Math.round(c * pw);
   switch (el) {
     case 'pyro':
-      for (let i = 0; i < n(9); i++) { const [vx, vy] = fan(320, 1.4); P({ k: 'ember', vx, vy, grav: -300, life: rnd(0.35, 0.7), max: 0.7, size: rnd(1.8, 3.4), color: i % 3 ? '#ffb04d' : '#fff0c0' }); }
-      for (let i = 0; i < n(3); i++) P({ k: 'smoke', x: x + rnd(-10, 10), y: y + rnd(-8, 8), vx: rnd(-40, 40), vy: rnd(-90, -40), life: rnd(0.5, 0.8), max: 0.8, size: rnd(7, 11), color: '60,40,36' });
+      for (let i = 0; i < n(9); i++) { const [vx, vy] = fan(320, 1.4); P({ k: 'ember', vx, vy, grav: -300, life: vrnd(0.35, 0.7), max: 0.7, size: vrnd(1.8, 3.4), color: i % 3 ? '#ffb04d' : '#fff0c0' }); }
+      for (let i = 0; i < n(3); i++) P({ k: 'smoke', x: x + vrnd(-10, 10), y: y + vrnd(-8, 8), vx: vrnd(-40, 40), vy: vrnd(-90, -40), life: vrnd(0.5, 0.8), max: 0.8, size: vrnd(7, 11), color: '60,40,36' });
       break;
     case 'hydro':
-      for (let i = 0; i < n(12); i++) { const [vx, vy] = fan(420, 1.3, 0.6); P({ k: 'drop', vx, vy, grav: 1300, drag: 0.7, life: rnd(0.4, 0.65), max: 0.65, size: rnd(2.2, 3.8), color: i % 4 ? '#7cc8ff' : '#e6f6ff' }); }
+      for (let i = 0; i < n(12); i++) { const [vx, vy] = fan(420, 1.3, 0.6); P({ k: 'drop', vx, vy, grav: 1300, drag: 0.7, life: vrnd(0.4, 0.65), max: 0.65, size: vrnd(2.2, 3.8), color: i % 4 ? '#7cc8ff' : '#e6f6ff' }); }
       break;
     case 'electro':
-      for (let i = 0; i < 2 + (pw > 1.3 ? 2 : 0); i++) { const a = ang + rnd(-1.6, 1.6), L = rnd(36, 64) * Math.min(1.6, pw); bolt(x, y, x + Math.cos(a) * L, y + Math.sin(a) * L, '#c88bff'); }
-      for (let i = 0; i < n(8); i++) { const [vx, vy] = fan(620, 1.8, 0); P({ ln: true, vx, vy, life: rnd(0.08, 0.18), max: 0.18, size: rnd(1.2, 2.2), color: i % 2 ? '#e6c9ff' : '#ffffff' }); }
+      for (let i = 0; i < 2 + (pw > 1.3 ? 2 : 0); i++) { const a = ang + vrnd(-1.6, 1.6), L = vrnd(36, 64) * Math.min(1.6, pw); bolt(x, y, x + Math.cos(a) * L, y + Math.sin(a) * L, '#c88bff'); }
+      for (let i = 0; i < n(8); i++) { const [vx, vy] = fan(620, 1.8, 0); P({ ln: true, vx, vy, life: vrnd(0.08, 0.18), max: 0.18, size: vrnd(1.2, 2.2), color: i % 2 ? '#e6c9ff' : '#ffffff' }); }
       break;
     case 'cryo':
-      for (let i = 0; i < n(9); i++) { const [vx, vy] = fan(400, 1.2, 0.4); P({ k: 'shard', vx, vy, grav: 900, drag: 0.6, vr: rnd(-14, 14), life: rnd(0.4, 0.7), max: 0.7, size: rnd(3.5, 6.5), color: i % 3 ? '#bfe6ff' : '#ffffff' }); }
+      for (let i = 0; i < n(9); i++) { const [vx, vy] = fan(400, 1.2, 0.4); P({ k: 'shard', vx, vy, grav: 900, drag: 0.6, vr: vrnd(-14, 14), life: vrnd(0.4, 0.7), max: 0.7, size: vrnd(3.5, 6.5), color: i % 3 ? '#bfe6ff' : '#ffffff' }); }
       break;
     case 'anemo':
-      for (let i = 0; i < 3 + (pw > 1.3 ? 1 : 0); i++) P({ k: 'swirl', vr: (i % 2 ? 1 : -1) * rnd(9, 13), life: rnd(0.3, 0.45), max: 0.45, size: rnd(16, 26) * Math.min(1.5, pw), r1: rnd(46, 70) * Math.min(1.5, pw), color: i % 2 ? '#b6ffe0' : '#ffffff' });
-      for (let i = 0; i < n(5); i++) { const [vx, vy] = fan(360, 3.1, 0); P({ ln: true, vx, vy, life: rnd(0.12, 0.22), max: 0.22, size: rnd(1.2, 2), color: '#c8ffe8' }); }
+      for (let i = 0; i < 3 + (pw > 1.3 ? 1 : 0); i++) P({ k: 'swirl', vr: (i % 2 ? 1 : -1) * vrnd(9, 13), life: vrnd(0.3, 0.45), max: 0.45, size: vrnd(16, 26) * Math.min(1.5, pw), r1: vrnd(46, 70) * Math.min(1.5, pw), color: i % 2 ? '#b6ffe0' : '#ffffff' });
+      for (let i = 0; i < n(5); i++) { const [vx, vy] = fan(360, 3.1, 0); P({ ln: true, vx, vy, life: vrnd(0.12, 0.22), max: 0.22, size: vrnd(1.2, 2), color: '#c8ffe8' }); }
       break;
     case 'geo':
-      for (let i = 0; i < n(7); i++) { const [vx, vy] = fan(380, 1.2, 0.7); P({ k: 'rock', vx, vy, grav: 1500, drag: 0.75, vr: rnd(-10, 10), life: rnd(0.45, 0.75), max: 0.75, size: rnd(3.5, 6.5), color: i % 3 ? '#b8893f' : '#7d5c2c' }); }
-      for (let i = 0; i < n(3); i++) P({ k: 'smoke', x: x + rnd(-12, 12), y: y + rnd(-6, 10), vx: rnd(-60, 60), vy: rnd(-50, -10), life: rnd(0.4, 0.65), max: 0.65, size: rnd(7, 10), color: '150,120,80' });
-      for (let i = 0; i < n(4); i++) { const [vx, vy] = fan(260, 2.5, 0.2); P({ k: 'ember', vx, vy, life: rnd(0.25, 0.45), max: 0.45, size: rnd(1.6, 2.6), color: '#ffe08a' }); }
+      for (let i = 0; i < n(7); i++) { const [vx, vy] = fan(380, 1.2, 0.7); P({ k: 'rock', vx, vy, grav: 1500, drag: 0.75, vr: vrnd(-10, 10), life: vrnd(0.45, 0.75), max: 0.75, size: vrnd(3.5, 6.5), color: i % 3 ? '#b8893f' : '#7d5c2c' }); }
+      for (let i = 0; i < n(3); i++) P({ k: 'smoke', x: x + vrnd(-12, 12), y: y + vrnd(-6, 10), vx: vrnd(-60, 60), vy: vrnd(-50, -10), life: vrnd(0.4, 0.65), max: 0.65, size: vrnd(7, 10), color: '150,120,80' });
+      for (let i = 0; i < n(4); i++) { const [vx, vy] = fan(260, 2.5, 0.2); P({ k: 'ember', vx, vy, life: vrnd(0.25, 0.45), max: 0.45, size: vrnd(1.6, 2.6), color: '#ffe08a' }); }
       break;
     case 'dendro':
-      for (let i = 0; i < n(8); i++) { const [vx, vy] = fan(300, 1.6, 0.6); P({ k: 'leaf', vx, vy, grav: 220, drag: 0.4, vr: rnd(-9, 9), ph: rnd(0, 6.3), life: rnd(0.6, 0.95), max: 0.95, size: rnd(4, 6), color: i % 3 ? '#6fcf4a' : '#b5ef7a' }); }
-      for (let i = 0; i < n(4); i++) { const [vx, vy] = fan(160, 3.1, 0.3); P({ k: 'ember', vx, vy, grav: -80, life: rnd(0.4, 0.7), max: 0.7, size: rnd(1.6, 2.6), color: '#e6ffc0' }); }
+      for (let i = 0; i < n(8); i++) { const [vx, vy] = fan(300, 1.6, 0.6); P({ k: 'leaf', vx, vy, grav: 220, drag: 0.4, vr: vrnd(-9, 9), ph: vrnd(0, 6.3), life: vrnd(0.6, 0.95), max: 0.95, size: vrnd(4, 6), color: i % 3 ? '#6fcf4a' : '#b5ef7a' }); }
+      for (let i = 0; i < n(4); i++) { const [vx, vy] = fan(160, 3.1, 0.3); P({ k: 'ember', vx, vy, grav: -80, life: vrnd(0.4, 0.7), max: 0.7, size: vrnd(1.6, 2.6), color: '#e6ffc0' }); }
       break;
   }
 }
@@ -2975,7 +2991,7 @@ function updateHits(dt) {
     }
     if (h.onTick) h.onTick(h, dt);
     if (h.proj && !h.follow && !h.harmless && !h.rehit && h.owner.idx >= 0) {
-      const tf = g.fighters[1 - h.owner.idx];
+      const tf = foeOf(h.owner);
       if (tf && (tf.inDome || h.locked) && !tf.dead && !h.hit.has(tf)) {   // locked on: it turns straight at them, falls no more, and keeps going until it lands (2 s at most), even if they step out of the field
         const a = Math.atan2(tf.y - 34 * tf.def.scale - h.y, tf.x - h.x), sp = Math.max(700, Math.hypot(h.vx, h.vy));
         h.vx = Math.cos(a) * sp; h.vy = Math.sin(a) * sp; h.grav = 0;
@@ -3006,7 +3022,7 @@ function updateHits(dt) {
     if (h.trail && Math.random() < 0.8) puff(c.x, c.y, h.color, 1, 40, 0.3, 3);
     if (h.harmless) continue;
     for (const f of g.fighters) {
-      if (f.idx === h.owner.idx || f.dead) continue;
+      if (f.idx === h.owner.idx || f.dead || sameSide(f, h.owner)) continue;
       if (h.pull && Math.abs(c.x - f.x) < h.r * 1.5 && Math.abs(c.y - (f.y - 30)) < h.r * 1.4) {
         f.x += clamp(c.x - f.x, -1, 1) * h.pull * dt;
       }
@@ -3241,7 +3257,7 @@ function wallBounce(f, inp, px, py) {   // flung into a barrier this frame: boun
     puff(wx, wy, '#dff0ff', 20, 380, 0.5, 3); g.shake = Math.max(g.shake, 14); SFX.play('wall');
     return;
   }
-  const o = g.fighters[1 - f.idx];
+  const o = foeOf(f);
   const tech = !!inp.guard || (f.ctrl === 'cpu' && f.ai && Math.random() < [0.05, 0.25, 0.45][f.ai.level]);
   if (ceil) f.y = CEIL_Y + 2; else f.x = wx - side * 2;
   if (tech) {   // guard held: they catch themselves on it
@@ -3526,7 +3542,7 @@ function applyHit(h, t) {
 
   g.hitstop = Math.min(0.14, 0.04 + dmg * 0.006 + (h.src && h.src.kind === 'heavy' ? 0.02 : 0));
   g.shake = Math.max(g.shake, Math.min(20, dmg * 1.15 + v / 130));
-  if (o.idx >= 0 && t.idx >= 0 && o.idx !== t.idx) { (g.heatHit || (g.heatHit = [-9, -9]))[o.idx] = g.time; }   // (heat: who hit lately; V299: blows no longer shake harder in it, which compounded without end)
+  if (o.idx >= 0 && t.idx >= 0 && o.idx !== t.idx) { (g.heatHit || (g.heatHit = [-9, -9]))[o.idx] = g.time; t.lastBy = o.idx; }   // (heat: who hit lately; V299: blows no longer shake harder in it, which compounded without end)
   const la = Math.hypot(t.vx, t.vy) > 60 ? Math.atan2(t.vy, t.vx) : (dirX > 0 ? 0 : Math.PI);   // the way they are sent
   g.shakeA = la;   // the screen shakes along it
   puff(t.x, t.y - 34, h.color, h.el ? 4 : 8, 220, 0.35, 4);
@@ -3819,7 +3835,7 @@ const FINISH_FX = {
 
 // Bow basic attack: the arrow leaves toward where the opponent is at the moment of the shot, then flies straight.
 function shootArrow(f, n, s) {
-  const foe = game.fighters[1 - f.idx], S = f.def.scale;
+  const foe = foeOf(f), S = f.def.scale;
   if (!f.faceLock && !foe.dead && Math.abs(foe.x - f.x) > 4) f.dir = sgn(foe.x - f.x);
   const ox = f.x + f.dir * 24 * S, oy = f.y - 32 * S;
   const away = foe.dead || sgn(foe.x - f.x) !== f.dir, tx = away ? ox + f.dir * 100 : foe.x, ty = away ? oy : foe.y - 30 * foe.def.scale;
@@ -3840,7 +3856,7 @@ function shootArrow(f, n, s) {
 
 // Clorinde's stance: pistol shots toward where the opponent is right now. Every shot carries electro.
 function shootBullet(f, n, s) {
-  const foe = game.fighters[1 - f.idx], S = f.def.scale;
+  const foe = foeOf(f), S = f.def.scale;
   if (!f.faceLock && !foe.dead && Math.abs(foe.x - f.x) > 4) f.dir = sgn(foe.x - f.x);
   const ox = f.x + f.dir * 26 * S, oy = f.y - 34 * S;
   const away = foe.dead || sgn(foe.x - f.x) !== f.dir, tx = away ? ox + f.dir * 100 : foe.x, ty = away ? oy : foe.y - 30 * foe.def.scale;
@@ -3861,7 +3877,7 @@ function shootBullet(f, n, s) {
 const ORB_PACE = 1.55;   // catalyst basic attacks take this much longer than a sword swing
 const orbPace = f => ORB_PACE / (f.buff && f.buff.fly ? 1.2 : 1);   // Wanderer hovering: 20% faster
 function shootOrb(f, n, s) {
-  const foe = game.fighters[1 - f.idx], S = f.def.scale, id = f.def.id;
+  const foe = foeOf(f), S = f.def.scale, id = f.def.id;
   if (!f.faceLock && !foe.dead && Math.abs(foe.x - f.x) > 4) f.dir = sgn(foe.x - f.x);
   const ox = f.x + f.dir * 24 * S, oy = f.y - 32 * S;
   const away = foe.dead || sgn(foe.x - f.x) !== f.dir, tx = away ? ox + f.dir * 100 : foe.x, ty = away ? oy : foe.y - 30 * foe.def.scale;
@@ -3885,7 +3901,7 @@ const VARESA_RUSH_GAP = 0.15, VARESA_GRAB_GAP = 1.2, VARESA_GRABS = 3;
 function varesaRush(f) {   // a player's rush goes the way she faces (or the way held), so mashing it keeps going one way; the computer aims at the opponent
   if (game.time - (f.buff.rushAt ?? -9) < VARESA_RUSH_GAP) return;   // still recovering from the last rush
   f.buff.rushAt = game.time;
-  const foe = game.fighters[1 - f.idx];
+  const foe = foeOf(f);
   if (f.ctrl === 'cpu' && !foe.dead && Math.abs(foe.x - f.x) > 4) f.dir = sgn(foe.x - f.x);
   startAct(f, 'dash', 0.26, { slow: 0 }); f.vx = f.dir * 900; if (!f.onGround) f.vy = Math.min(f.vy, 0) * 0.3;
   hb({ owner: f, follow: true, ox: 36, oy: 40, w: 84, h: 92, delay: 0.03, life: 0.22, dmg: 2.5, kb: 0, noKb: true, noLaunch: true, el: 'electro', vis: 'dash', color: '#ff7ac8',
@@ -4038,7 +4054,7 @@ function doCharged(f) {
   try { chargedAttack(f); } finally { hbSrc = prev; }
 }
 function chargedAttack(f) {
-  const id = f.def.id, wp = WEAPON[id], cls = f.buff && f.buff.blades ? 'sword' : wp.cls, foe = game.fighters[1 - f.idx], S = f.def.scale;
+  const id = f.def.id, wp = WEAPON[id], cls = f.buff && f.buff.blades ? 'sword' : wp.cls, foe = foeOf(f), S = f.def.scale;
   const el = (f.buff && f.buff.el) || f.def.el, col = EL[el].color;
   const wide = f.buff && f.buff.reach || 1, rm = f.def.reach * wide;
   const fx = h => { const c = hbCenter(h); FINISH_FX[id](f, c.x, c.y); };
@@ -4137,7 +4153,7 @@ function chargedAttack(f) {
 // The swords belong to the party: they keep working for whoever is swapped in while his burst lasts.
 const rainOn = f => game.teams[f.idx].some(m => m.buff && m.buff.rain);
 function rainSwords(f) {
-  const foe = game.fighters[1 - f.idx];
+  const foe = foeOf(f);
   if (foe.dead) return;
   for (let i = 0; i < 2; i++) {
     const sx = f.x - f.dir * 10, sy = f.y - 70 - i * 14, a = Math.atan2(foe.y - 34 - sy, foe.x - sx) + (i ? 0.08 : -0.08);
@@ -4148,7 +4164,7 @@ function rainSwords(f) {
 // Launch velocity for a lobbed projectile so its arc comes down where the opponent is standing right now.
 // The throw is aimed once and not corrected afterwards, so a moving target can still step out of the way.
 function lob(f, grav, oy) {
-  const foe = game.fighters[1 - f.idx];
+  const foe = foeOf(f);
   if (foe.dead) return { vx: f.dir * 400, vy: -400, aimY: null };
   if (Math.abs(foe.x - f.x) > 4) f.dir = sgn(foe.x - f.x);
   const dx = foe.x - (f.x + f.dir * 20), dy = (foe.y - 30) - (f.y - oy);
@@ -4161,7 +4177,7 @@ function lyneyHat(f, x, y, fuse) {
   const hat = hb({ owner: f, shape: 'circle', x, y, r: 80, delay: fuse, life: 0.1, dmg: 10, kb: 1.5, ang: 60, el: 'pyro', radial: true, persist: true, hat: true, vis: 'boom' });
   hb({ owner: f, x, y, w: 0, h: 0, life: fuse, harmless: true, persist: true, vis: 'none',
        onTick: t => {
-         const foe = game.fighters[1 - f.idx];
+         const foe = foeOf(f);
          if (hat.dead || hat.age >= hat.delay - 0.07) { t.dead = true; return; }
          if (!foe.dead && t.age > 0.15 && Math.abs(foe.x - x) < 30 && Math.abs(foe.y - (y + 14)) < 36) {   // stepped on (the first moment it lands, it cannot go off yet)
            hat.delay = hat.age + 0.07; t.dead = true; puff(x, y, '#ffe08a', 8, 160, 0.25, 3); SFX.play('tick');
@@ -4182,7 +4198,7 @@ function kinichBlind(f, foe) {   // the blind spot: on the far side of the oppon
   f.ks.blind = { x, y: gp && gp.y - foe.y < 140 ? gp.y : foe.y, t: 4 };
 }
 function kinichLoop(f) {   // the Loop Shot: up and over the opponent to the other side, two shots at them on the way
-  const k = f.ks, foe = game.fighters[1 - f.idx];
+  const k = f.ks, foe = foeOf(f);
   if (foe.dead) return false;
   const d = Math.hypot(foe.x - f.x, foe.y - f.y);
   if (!k.link) { if (d > KN_REACH) return false; k.link = true; kinichHook(f, foe.x, foe.y - 40); }
@@ -4191,7 +4207,7 @@ function kinichLoop(f) {   // the Loop Shot: up and over the opponent to the oth
   f.vx = (tx - f.x) / T * 1.05; f.vy = -0.5 * g * T + (foe.y - f.y) / T * 0.5;   // lands just past them (1.05: the air slows him a little) f.onGround = false; f.dir = side;
   for (const dl of [0.12, 0.3]) hb({ owner: f, x: f.x, y: f.y, w: 0, h: 0, delay: dl, life: 0.01, harmless: true, persist: true, vis: 'none',
     onStart: () => {
-      const o = game.fighters[1 - f.idx]; if (o.dead || f.dead) return;
+      const o = foeOf(f); if (o.dead || f.dead) return;
       const sx = f.x, sy = f.y - 44, a = Math.atan2(o.y - 36 - sy, o.x - sx);
       hb({ owner: f, proj: true, shape: 'circle', r: 11, x: sx, y: sy, vx: Math.cos(a) * 900, vy: Math.sin(a) * 900, life: 0.6, dmg: 3, kb: 0.3, ang: 40, el: 'dendro', persist: true,
            vis: 'arrow', trail: true, color: '#5ef2c8', onHit: () => { if (f.ks) f.ks.pts = Math.min(KN_MAX, f.ks.pts + 1.5); } });
@@ -4228,7 +4244,7 @@ function kinichTick(f, foe, dt) {   // Nightsoul's Blessing while it lasts: poin
 }
 // Drawn over the fight for Kinich in Nightsoul's Blessing: the line to the opponent, the blind spot on the ground, his points over his head
 function drawKinich(f, t) {
-  const k = f.ks, foe = game.fighters[1 - f.idx];
+  const k = f.ks, foe = foeOf(f);
   ctx.save(); ctx.lineCap = 'round';
   if (k.blind) {   // a ring of teal light on the ground, pulsing, with a small mark at its centre
     const b = k.blind, p = 0.5 + 0.5 * Math.sin(t * 7), al = Math.min(1, b.t * 2);
@@ -4309,7 +4325,7 @@ function drawMirrors(f, t) {   // the mirrors circling him: small panes of green
    cut-in (cutin). SKILLS.aether / BURSTS.aether and the Lumine ones just call TRAV[f.def.el]. Anemo and geo are the old Aether and Lumine
    moves. cd is what the help shows (a skill under CD_SHORT seconds is stretched by CD_SCALE, so raw 3.5 shows as 4.9). */
 const TRAV_IDS = ['aether', 'lumine'], TRAV_ELS = ['pyro', 'hydro', 'electro', 'cryo', 'anemo', 'geo', 'dendro'];
-const TRAV_EL = [{ aether: 'anemo', lumine: 'geo' }, { aether: 'anemo', lumine: 'geo' }];
+const TRAV_EL = [{ aether: 'anemo', lumine: 'geo' }, { aether: 'anemo', lumine: 'geo' }, { aether: 'anemo', lumine: 'geo' }, { aether: 'anemo', lumine: 'geo' }];
 const isTrav = id => TRAV_IDS.includes(id);
 const travRandEl = () => TRAV_ELS[(Math.random() * TRAV_ELS.length) | 0];
 const travElOk = t => t && typeof t === 'object' && TRAV_IDS.every(id => TRAV_ELS.includes(t[id]));
@@ -4417,7 +4433,7 @@ const TRAV = {
              h.fire = (h.fire ?? 0.3) - dt;
              if (h.fire > 0) return;
              h.fire = 0.7;
-             const o = h.owner, foe = game.fighters[1 - o.idx];
+             const o = h.owner, foe = foeOf(o);
              if (!foe || foe.dead || Math.hypot(foe.x - h.x, foe.y - 34 - h.y) > 420) return;
              bolt(h.x, h.y, foe.x, foe.y - 34, EL.dendro.color);
              hb({ owner: o, shape: 'circle', x: foe.x, y: foe.y - 34, r: 30, life: 0.06, dmg: 3, kb: 0, noKb: true, noLaunch: true, ang: 60, el: 'dendro', persist: true, vis: 'none' });
@@ -4449,7 +4465,22 @@ function travDef(base, el) {   // the Traveler as fielded: the picked element wi
   return { ...base, el, title: '여행자 · ' + EL[el].name, skill: t.skill, burst: t.burst, kit: { cd: t.cd, skill: t.ks, burst: t.kb },
            cutin: { ...CUTIN[base.id], from: t.from, to: EL[el].color, line: t.line } };
 }
-const fieldDef = (side, id) => isTrav(id) ? travDef(CHAR[id], TRAV_EL[side][id]) : CHAR[id];
+const fieldDef = (side, id) => isTrav(id) ? travDef(CHAR[id], (TRAV_EL[side] || TRAV_EL[side % 2])[id]) : CHAR[id];
+// (V310) 2 to 4 fielded fighters. TEAM_SIDES[slot] = its side (null: every slot its own side); set by an online room before a match.
+let TEAM_SIDES = null;
+const P_COL = ['#ff5a6e', '#4aa8ff', '#5fd38a', '#ffc94a'], P_RGB = ['255,90,110', '74,168,255', '95,211,138', '255,201,74'];
+function foeOf(f) {   // the one f fights: with two slots the other slot (as always); with more, the nearest living fighter of another side
+  const F = game.fighters;
+  if (F.length === 2) return F[1 - f.idx];
+  let best = null, bd = Infinity;
+  for (const o of F) {
+    if (o === f || o.idx === f.idx || o.side === f.side) continue;
+    const d = o.dead ? 1e12 + o.idx : (o.x - f.x) * (o.x - f.x) + (o.y - f.y) * (o.y - f.y);
+    if (d < bd) { bd = d; best = o; }
+  }
+  return best || F[(f.idx + 1) % F.length];
+}
+const sameSide = (a, b) => !!a && !!b && a.side != null && a.side === b.side;
 
 const SKILLS = {
   hilichurl(f) {   // a hop forward and a club slam on landing
@@ -4473,7 +4504,7 @@ const SKILLS = {
            h.fire = (h.fire ?? 0.5) - dt;
            if (h.fire > 0) return;
            h.fire = 1.0;
-           const o = h.owner, foe = game.fighters[1 - o.idx];
+           const o = h.owner, foe = foeOf(o);
            if (foe.dead) return;
            const sy = h.y - 14, a = Math.atan2(foe.y - 34 * foe.def.scale - sy, foe.x - h.x);
            h.cast = 0.25;
@@ -4543,7 +4574,7 @@ const SKILLS = {
            h.fire = (h.fire ?? 0.3) - dt;
            if (h.fire > 0) return;
            h.fire = 0.7;
-           const o = h.owner, foe = game.fighters[1 - o.idx], c = hbCenter(h);
+           const o = h.owner, foe = foeOf(o), c = hbCenter(h);
            if (foe.dead || o.dead) return;
            const a = Math.atan2(foe.y - 34 * foe.def.scale - c.y, foe.x - c.x);
            hb({ owner: o, proj: true, shape: 'circle', r: 14, x: c.x, y: c.y, w: 26, h: 26, vx: Math.cos(a) * 520, vy: Math.sin(a) * 520, life: 0.9, dmg: 2.5, kb: 0.35, ang: 30, el: 'hydro', persist: true, vis: 'orb' });
@@ -4583,7 +4614,7 @@ const SKILLS = {
          onTick: (h, dt) => {
            h.fire = (h.fire ?? 0.2) - dt;
            if (h.fire > 0) return;
-           const o = h.owner, foe = game.fighters[1 - o.idx];
+           const o = h.owner, foe = foeOf(o);
            if (foe.dead || Math.abs(foe.x - h.x) > h.r || Math.abs(foe.y - h.y) > 170) return;
            h.fire = 1.4;
            hb({ owner: o, shape: 'circle', x: foe.x, y: foe.y - 20, r: 40, delay: 0.05, life: 0.1, dmg: 4, kb: 1.0, ang: 85, el: 'geo', persist: true, vis: 'boom' });
@@ -4604,7 +4635,7 @@ const SKILLS = {
            h.fire = (h.fire ?? 0.4) - dt;
            if (h.fire > 0) return;
            h.fire = 1.0;
-           const o = h.owner, foe = game.fighters[1 - o.idx];
+           const o = h.owner, foe = foeOf(o);
            if (foe.dead || Math.hypot(foe.x - h.x, foe.y - h.y) > 300) return;
            bolt(h.x, h.y - 20, foe.x, foe.y - 34, EL.electro.color);
            hb({ owner: o, shape: 'circle', x: foe.x, y: foe.y - 34, r: 26, life: 0.06, dmg: 2.6, kb: 0, noKb: true, noLaunch: true, ang: 60, el: 'electro', persist: true, vis: 'none' });   // 2026-11-05: 2.6 (was 3), and it no longer knocks back or cuts an attack short
@@ -4681,7 +4712,7 @@ const SKILLS = {
     puff(f.x, f.y - 34, '#9fd4ff', 18, 240, 0.5, 4, 200);
   },
   mavuika(f) {
-    const foe = game.fighters[1 - f.idx];
+    const foe = foeOf(f);
     if (!foe.dead && Math.abs(foe.x - f.x) > 4) f.dir = sgn(foe.x - f.x);   // ride toward the opponent
     startAct(f, 'dash', 0.45, { slow: 0 }); f.cd = 3; f.vx = f.dir * 880; f.vy = 0;   // Flamestrider: a ride that leaves the ground burning behind it, and a wheelie at the end
     hb({ owner: f, follow: true, ox: 24, oy: 30, w: 110, h: 64, life: 0.45, dmg: 5, kb: 1.0, ang: 35, el: 'pyro', vis: 'dash',
@@ -4692,7 +4723,7 @@ const SKILLS = {
          onEnd: h => { const o = h.owner; if (o.onGround && o.hitstun <= 0) { o.vy = -420; o.onGround = false; puff(o.x, o.y, '#ffb04d', 10, 200, 0.4, 3, -120); } } });
   },
   kinich(f) {   // Canopy Hunter: Riding High (see KN_ and kinichTick)
-    const foe = game.fighters[1 - f.idx], k = f.ks;
+    const foe = foeOf(f), k = f.ks;
     if (k) {   // already in Nightsoul's Blessing: with full points the Scalespiker Cannon, otherwise nothing yet
       if (k.pts >= KN_MAX && !foe.dead) kinichCannon(f, foe);
       f.cd = 0; return;
@@ -4762,12 +4793,12 @@ const SKILLS = {
   aether(f) { TRAV[f.def.el].sk(f); },   // the Traveler: the move of the element picked (see TRAV)
   lumine(f) { TRAV[f.def.el].sk(f); },
   columbina(f) {   // a ring of moonlight where the opponent stands: it tugs gently and keeps applying hydro
-    const foe = game.fighters[1 - f.idx];
+    const foe = foeOf(f);
     startAct(f, 'skill', 0.35, { slow: 0.2 }); f.cd = 6;
     for (const h of game.hits) if (h.owner === f && h.moon) h.dead = true;
     const x = foe.dead ? f.x + f.dir * 200 : foe.x, y = (foe.dead ? f.y : foe.y) - 40;
     hb({ owner: f, shape: 'circle', x, y, r: 105, delay: 0.3, life: 2.4, rehit: 0.75, dmg: 2.4, kb: 0.2, ang: 70, el: 'hydro', radial: true, pull: 110, persist: true, moon: true, vis: 'ring',
-         onTick: h => { const fo = game.fighters[1 - h.owner.idx]; if (fo && !fo.dead && Math.hypot(fo.x - h.x, fo.y - 34 - h.y) < h.r + 30) fo.moonFloat = game.time + 0.6; } });   // inside the ring (and a moment after) they float in low gravity
+         onTick: h => { const fo = foeOf(h.owner); if (fo && !fo.dead && Math.hypot(fo.x - h.x, fo.y - 34 - h.y) < h.r + 30) fo.moonFloat = game.time + 0.6; } });   // inside the ring (and a moment after) they float in low gravity
     puff(x, y, '#cfe0ff', 14, 160, 0.5, 3);
   },
   sandrone(f) {   // her machine appears beside her and fights on its own for 4 seconds
@@ -4786,7 +4817,7 @@ const SKILLS = {
   },
   arlecchino(f) {   // step through the shadows to the opponent's side and cut once all the way round her; a moment later crimson thorns
     // burst up out of the ground under them and throw them up. Her weapon burns for 5 seconds.
-    const foe = game.fighters[1 - f.idx];
+    const foe = foeOf(f);
     f.cd = 7;
     if (!foe.dead && Math.abs(foe.x - f.x) < 420 && Math.abs(foe.y - f.y) < 220) {
       puff(f.x, f.y - 34, '#e83a4a', 14, 220, 0.4, 4); puff(f.x, f.y - 34, '#2a0006', 10, 160, 0.45, 6);
@@ -4869,7 +4900,7 @@ const SKILLS = {
   },
   nefer(f) {   // two green shadows rise beside the opponent and pounce one after the other; the second throws them away from her.
     // Each follows the opponent (up into the air too) until a moment before it pounces, so stepping aside does not dodge it.
-    const foe = game.fighters[1 - f.idx];
+    const foe = foeOf(f);
     startAct(f, 'skill', 0.4, { slow: 0.2 }); f.cd = 5;
     f.quickHeavy = NEFER_QUICK; 
     if (!foe.dead && Math.abs(foe.x - f.x) > 4) f.dir = sgn(foe.x - f.x);
@@ -4899,7 +4930,7 @@ const SKILLS = {
   },
   varka(f) {   // (V300, the user) he leaps high and comes down hard: where he lands, a blast of fire and a gale of wind.
     // Then 6 seconds of fire and wind on every basic attack (this skill is the only way he gets them).
-    const foe = game.fighters[1 - f.idx], dx = foe && !foe.dead ? foe.x - f.x : 0;
+    const foe = foeOf(f), dx = foe && !foe.dead ? foe.x - f.x : 0;
     startAct(f, 'skill', 0.32, { slow: 0 }); f.cd = 3.5;
     f.vy = -1000; f.onGround = false; f.hang = null;
     f.vx = foe && !foe.dead && Math.abs(dx) < 420 && sgn(dx) === f.dir ? clamp(dx / 0.8, -520, 520) : f.dir * 200;   // drifts toward the foe in front of him
@@ -5065,7 +5096,7 @@ const SKILLS = {
     puff(f.x, f.y - 30, '#e8fff4', 14, 240, 0.6, 3, -60); SFX.play('pick');
     hb({ owner: f, follow: true, ox: 0, oy: 40, w: 0, h: 0, life: 0.26, harmless: true, persist: true, vis: 'none',
          onEnd: h => {   // decided by now: still holding the key, or not
-           const o = h.owner, t = game.fighters[1 - o.idx];
+           const o = h.owner, t = foeOf(o);
            if (game.fighters[o.idx] !== o || o.dead || !o.act || o.act.kind !== 'skill') return;   // knocked out of it: no deer
            const y = o.y - 24, d = o.dir;
            if (!o.skillHeld || t.dead) {   // the charge
@@ -5103,7 +5134,7 @@ const SKILLS = {
     startAct(f, 'skill', JEAN_HOLD + 0.2, { slow: 0 }); f.cd = 3.5; f.vx *= 0.3;
     hb({ owner: f, follow: true, ox: 96, oy: 44, w: 0, h: 0, life: JEAN_HOLD + 0.3, harmless: true, persist: true, vis: 'galewind',
          onTick: (h, dt) => {
-           const o = h.owner, t = game.fighters[1 - o.idx];
+           const o = h.owner, t = foeOf(o);
            if (game.fighters[o.idx] !== o || o.dead || !o.act || o.act.kind !== 'skill') { h.life = 0; return; }
            h.hold = (h.hold || 0) + dt;
            if (o.skillHeld && h.hold < JEAN_HOLD) {   // gathering: she stands her ground and the whirlwind pulls the opponent into its eye
@@ -5159,7 +5190,7 @@ const SKILLS = {
     for (const h of game.hits) if (h.owner === f && h.reactor) h.dead = true;
     hb({ owner: f, x: f.x - f.dir * 34, y: f.y - 96, life: MITYA.life, harmless: true, persist: true, vis: 'shOver', show: 'reactor', reactor: true, hot: false, castAt: game.time, fire: 0.6, gain: 0,
          onTick: (h, dt) => {
-           const own = h.owner, on = game.fighters[own.idx], foe = game.fighters[1 - own.idx];
+           const own = h.owner, on = game.fighters[own.idx], foe = foeOf(own);
            h.x = lerp(h.x, on.x - on.dir * 36, Math.min(1, dt * 6)); h.y = lerp(h.y, on.y - 100 + Math.sin(h.age * 2.5) * 4, Math.min(1, dt * 6));
            if (!h.cdSet && game.time >= h.castAt + MITYA.window) { h.cdSet = true; own.cd = Math.max(own.cd, (own.mityaUntil || 0) - game.time); own.cdMax = Math.max(own.cdMax || 0, own.cd); }
            h.cast = Math.max(0, (h.cast || 0) - dt);
@@ -5205,7 +5236,7 @@ const SKILLS = {
                 // pounces on them; the third pounce is the biggest and sends Lumi back
     const lumi = game.hits.find(h => h.owner === f && h.vis === 'lumi' && !h.dead);
     if (lumi && (lumi.grow || 0) < 3) {
-      const g2 = lumi.grow = (lumi.grow || 0) + 1, foe = game.fighters[1 - f.idx];
+      const g2 = lumi.grow = (lumi.grow || 0) + 1, foe = foeOf(f);
       startAct(f, 'skill', 0.3, { slow: 0.3 }); f.cd = g2 < 3 ? 1.5 : 10;
       const tx = foe.dead ? f.x + f.dir * 160 : foe.x, gp = groundBelow({ x: tx, y: (foe.dead ? f.y : foe.y) - 10 }), gy = gp ? gp.y : f.y;
       hb({ owner: f, shape: 'circle', x: tx, y: gy - 40, r: 70 + g2 * 20, delay: 0.3, life: 0.12, dmg: [0, 2, 3, 5][g2], kb: [0, 0.45, 0.7, 1.15][g2], ang: 70, el: 'geo', radial: true, persist: true,
@@ -5268,7 +5299,7 @@ function dehyaArmored(f) {
   return game.hits.some(h => h.owner === f && h.vis === 'embers' && !h.dead && h.age >= h.delay && Math.abs(f.x - h.x) <= h.w / 2 + 10 && Math.abs(f.y - 35 - h.y) < 90);
 }
 function dehyaLeap(f, fld) {   // Ranging Flame: she leaps at them; where she lands the sanctuary follows, with a blow
-  const foe = game.fighters[1 - f.idx];
+  const foe = foeOf(f);
   startAct(f, 'skill', 0.5, { slow: 0 }); f.cd = 6; fld.moved = true;
   const dx = foe && !foe.dead ? clamp(foe.x - f.x, -320, 320) : f.dir * 220;
   if (dx) f.dir = sgn(dx); f.vx = dx / 0.6; f.vy = -560; f.onGround = false;
@@ -5289,7 +5320,7 @@ function spawnItzpapa(f, life) {
   for (const h of game.hits) if (h.owner === f && h.itz) h.dead = true;
   return hb({ owner: f, x: f.x - f.dir * 30, y: f.y - 90, life, harmless: true, persist: true, vis: 'shOver', show: 'itzpapa', itz: true, fire: 0.6,
     onTick: (h, dt) => {
-      const own = h.owner, on = game.fighters[own.idx], foe = game.fighters[1 - own.idx];
+      const own = h.owner, on = game.fighters[own.idx], foe = foeOf(own);
       h.x = lerp(h.x, on.x - on.dir * 34, Math.min(1, dt * 7)); h.y = lerp(h.y, on.y - 96 + Math.sin(h.age * 3) * 5, Math.min(1, dt * 7));
       h.cast = Math.max(0, (h.cast || 0) - dt); h.fire -= dt;
       if (h.fire > 0 || foe.dead || Math.hypot(foe.x - h.x, foe.y - 34 - h.y) > 520) return;
@@ -5329,7 +5360,7 @@ function spawnBaku(f, x) {   // Mizuki's Mini Baku: a little dream-eater sitting
   hb({ owner: f, x, y: gp.y - 22, life: 8, harmless: true, persist: true, vis: 'shOver', show: 'baku', baku: true,
        onTick: h => {
          if (h.age < 0.3) return;
-         const own = game.fighters[h.owner.idx], foe = game.fighters[1 - h.owner.idx];
+         const own = game.fighters[h.owner.idx], foe = foeOf(h.owner);
          if (own && !own.dead && Math.hypot(own.x - h.x, own.y - 30 - h.y) < 46) {
            h.dead = true; healSide(h.owner, 3, '#d8c8ff'); puff(h.x, h.y, '#e8dcff', 14, 200, 0.5, 3, -100); SFX.play('swing'); return;
          }
@@ -5427,7 +5458,7 @@ function summon(f, o) {
   for (const h of game.hits) if (h.owner === f && h.vis === o.vis) h.dead = true;
   return hb({ owner: f, x: f.x + f.dir * (o.dx || 0), y: f.y - (o.dy ?? 50), w: 0, h: 0, life: o.life, harmless: true, persist: true, vis: o.vis, sdir: f.dir,
     onTick: (h, dt) => {
-      const own = h.owner, on = game.fighters[own.idx], foe = game.fighters[1 - own.idx];
+      const own = h.owner, on = game.fighters[own.idx], foe = foeOf(own);
       if (o.ride) { h.x = lerp(h.x, on.x - on.dir * 30, Math.min(1, dt * 8)); h.y = lerp(h.y, on.y - 78, Math.min(1, dt * 8)); }
       h.cast = Math.max(0, (h.cast || 0) - dt);
       h.fire = (h.fire ?? (o.first ?? 0.5)) - dt;
@@ -5450,7 +5481,7 @@ function spawnRobot(f, life) {
   puff(x, y, '#9fe6ff', 24, 280, 0.5, 5); spark(x, y, '#7fd0f0', 80); SFX.play('heavy');
   return hb({ owner: f, x, y, life, harmless: true, persist: true, vis: 'robot', face: f.dir, cool: 0.35, wind: 0, swing: 0, beam: 0, walk: 0,
     onTick: (h, dt) => {
-      const o = h.owner, foe = game.fighters[1 - o.idx];
+      const o = h.owner, foe = foeOf(o);
       h.swing = Math.max(0, h.swing - dt);
       if (h.beam > 0) { h.beam -= dt; return; }
       if (h.rush > 0) {   // Sandrone's command: it charges at them and slams them upward
@@ -5494,7 +5525,7 @@ const BURSTS = {
          onTick: (h, dt) => {
            h.grow = 1 + 0.2 * Math.max(0, h.age - h.delay); h.w = 120 * h.grow; h.h = 90 * h.grow;
            if (h.x0 == null) { h.x0 = h.x; h.y0 = h.y; }
-           const foe = game.fighters[1 - h.owner.idx], fy = foe.y - 34 * foe.def.scale, ahead = (foe.x - h.x) * h.sdir > -40;
+           const foe = foeOf(h.owner), fy = foe.y - 34 * foe.def.scale, ahead = (foe.x - h.x) * h.sdir > -40;
            if (!h.mode) {   // flying straight: decide what happens at the climbing point
              const go = Math.abs(h.x - h.x0), rx = h.x0 + PHX_RISE * h.sdir;
              // the opponent is around the climbing point (above, below or right there): start bending toward them a little before it, so the turn makes it
@@ -5540,7 +5571,7 @@ const BURSTS = {
          onStart: h => { game.shake = Math.max(game.shake, 9); flare(h.x, h.y, 160, '#9ff2d0', { rays: 14, streak: true, life: 0.5 }); puff(h.x, h.y, '#e8fff4', 30, 380, 0.7, 4); },
          onTick: (h, dt) => {
            h.vx *= Math.pow(0.08, dt);   // slows to a stop within about a second
-           const foe = game.fighters[1 - h.owner.idx]; if (!foe || foe.dead) return;
+           const foe = foeOf(h.owner); if (!foe || foe.dead) return;
            const fy = foe.y - 30 * foe.def.scale, dx = h.x - foe.x, dy = h.y - fy, d = Math.hypot(dx, dy);
            if (d < 340) {   // the pull: strong near the eye, and it keeps them floating in the middle
              const st = 300 + 1100 * (1 - d / 340);
@@ -5597,7 +5628,7 @@ const BURSTS = {
     const fx = clamp(f.x + f.dir * 140, -540, 1500), gp = groundBelow({ x: fx, y: f.y - 10 }), gy = gp && gp.y - f.y < 200 ? gp.y : f.y;
     const field = hb({ owner: f, shape: 'circle', x: fx, y: gy - 50, r: 130, delay: 0.3, life: 5, rehit: 1.0, dmg: 1.2, kb: 0.25, ang: 80, el: 'anemo', pull: 140, persist: true, vis: 'kazfield',
          onTick: (h, dt) => {
-           const o = h.owner, foe = game.fighters[1 - o.idx];
+           const o = h.owner, foe = foeOf(o);
            if (foe.dead) return;
            const near = Math.hypot(foe.x - h.x, foe.y - 34 - h.y) < h.r + 30;
            if (!h.absorb && near && foe.aura && ['pyro', 'hydro', 'electro', 'cryo'].includes(foe.aura.el)) {   // takes the element in
@@ -5611,7 +5642,7 @@ const BURSTS = {
          } });
     hb({ owner: f, follow: true, ox: 120, oy: 80, w: 220, h: 250, delay: 0.12, life: 0.12, dmg: 14, kb: 1.5, ang: 62, el: 'anemo', persist: true, vis: 'none',
          onStart: () => {
-           const foe = game.fighters[1 - f.idx];   // the cut itself takes in an element it strikes (before the wind uses it up)
+           const foe = foeOf(f);   // the cut itself takes in an element it strikes (before the wind uses it up)
            if (!foe.dead && foe.aura && ['pyro', 'hydro', 'electro', 'cryo'].includes(foe.aura.el) && Math.abs(foe.x - fx) < 160 && foe.y > gy - 260) {
              field.absorb = foe.aura.el; 
            }
@@ -5641,7 +5672,7 @@ const BURSTS = {
            h.fire = (h.fire ?? 0) - dt;
            if (h.fire > 0) return;
            h.fire = 0.22;
-           const o = h.owner, foe = game.fighters[1 - o.idx];
+           const o = h.owner, foe = foeOf(o);
            if (foe.dead) return;
            const bx = foe.x + rnd(-50, 50), by = foe.y - 30 + rnd(-30, 30);
            hb({ owner: o, shape: 'circle', x: bx, y: by, r: 48, delay: 0.15, life: 0.08, dmg: 2.5, kb: 0.35, ang: 70, el: 'pyro', persist: true, vis: 'none' });
@@ -5679,7 +5710,7 @@ const BURSTS = {
       hb({ owner: f, proj: true, shape: 'circle', r: 12, x: sx, y: sy, vx: Math.cos(a) * 860, vy: Math.sin(a) * 860, delay: (i >> 1) * 0.15, life: 1.3,
            dmg: 2.8, kb: 0.35, ang: 30, el: 'dendro', persist: true, trail: true, vis: 'arrow',
            onTick: (h, dt) => {
-             const t = game.fighters[1 - h.owner.idx];
+             const t = foeOf(h.owner);
              if (t.dead) return;
              const want = Math.atan2(t.y - 34 * t.def.scale - h.y, t.x - h.x), cur = Math.atan2(h.vy, h.vx);
              let da = want - cur; da = Math.atan2(Math.sin(da), Math.cos(da));
@@ -5805,7 +5836,7 @@ const BURSTS = {
     if (f.ks) { f.ks.t += 1.7; }
     hb({ owner: f, x: f.x - f.dir * 60, y: f.y - 128, life: 10, harmless: true, persist: true, vis: 'ajaw', big: true,
          onTick: (h, dt) => {
-           const o = game.fighters[h.owner.idx], foe = game.fighters[1 - h.owner.idx];
+           const o = game.fighters[h.owner.idx], foe = foeOf(h.owner);
            if (!o.dead) { h.x += (o.x - o.dir * 60 - h.x) * Math.min(1, dt * 5); h.y += (o.y - 128 - h.y) * Math.min(1, dt * 5); }   // drifts after the fielded fighter, over the shoulder
            h.cast = Math.max(0, (h.cast || 0) - dt);
            h.breath = (h.breath ?? 0.8) - dt;
@@ -5828,7 +5859,7 @@ const BURSTS = {
          } });
   } },
   citlali: { name: '서리 별의 낙하', fn(f, foe) {
-    hb({ owner: f, x: foe.x, y: foe.y - 60, life: 0.8, harmless: true, persist: true, vis: 'shOver', show: 'citlaliStar', onTick: h => { const fo = game.fighters[1 - f.idx]; if (fo && !fo.dead && h.age < 0.66) { h.x = lerp(h.x, fo.x, 0.18); h.y = lerp(h.y, fo.y - 60, 0.18); } } });
+    hb({ owner: f, x: foe.x, y: foe.y - 60, life: 0.8, harmless: true, persist: true, vis: 'shOver', show: 'citlaliStar', onTick: h => { const fo = foeOf(f); if (fo && !fo.dead && h.age < 0.66) { h.x = lerp(h.x, fo.x, 0.18); h.y = lerp(h.y, fo.y - 60, 0.18); } } });
     const opal = Math.min(3, (f.opal || 0) / 5); f.opal = 0;   // the star spends what opal fire is left: up to +3
     hb({ owner: f, x: foe.x, y: 210, w: 140, h: 520, delay: 0.8, life: 0.12, dmg: 13 + opal, kb: 0.9, ang: 70, el: 'cryo', persist: true, track: foe, freeze: 0.9, vis: 'falls',
          onStart: h => {
@@ -5867,7 +5898,7 @@ const BURSTS = {
     hb({ owner: f, x, y: 210, w: 150, h: 520, delay: 0.75, life: 0.14, dmg: 15, kb: 1.6, ang: 78, el: 'hydro', persist: true, track: foe, vis: 'falls',
          onStart: h => { game.shake = Math.max(game.shake, 11); game.flash = 0.25; SFX.play('heavy');
            hb({ owner: h.owner, shape: 'circle', x: h.x, y, r: 120, delay: 0.15, life: 1.6, rehit: 0.4, dmg: 2, kb: 0.2, ang: 70, el: 'hydro', persist: true, vis: 'ring',
-                onTick: r => { const fo = game.fighters[1 - r.owner.idx]; if (fo && !fo.dead && Math.hypot(fo.x - r.x, fo.y - 34 - r.y) < r.r + 30) fo.moonFloat = game.time + 0.6; } }); } });
+                onTick: r => { const fo = foeOf(r.owner); if (fo && !fo.dead && Math.hypot(fo.x - r.x, fo.y - 34 - r.y) < r.r + 30) fo.moonFloat = game.time + 0.6; } }); } });
     const ph = f.moonPh || 0; f.moonPh = 0; f.moonHits = 0;   // each moon phase she built up brings down one more beam of moonlight
     for (let i = 0; i < ph; i++)
       hb({ owner: f, x, y: 210, w: 110, h: 520, delay: 1.05 + i * 0.3, life: 0.12, dmg: 4, kb: i === ph - 1 ? 1.3 : 0.45, ang: 76, el: 'hydro', persist: true, track: foe, moonFx: true, vis: 'falls',
@@ -5906,7 +5937,7 @@ const BURSTS = {
     f.syrAim = 0;
     hb({ owner: f, follow: true, ox: 0, oy: 40, w: 0, h: 0, life: 5, harmless: true, persist: true, hearts: true, vis: 'none',
          onTick: (h, dt) => {
-           const o = h.owner, foe = game.fighters[1 - o.idx];
+           const o = h.owner, foe = foeOf(o);
            if (game.fighters[o.idx] !== o || o.dead) return;   // only while she is the one on the field
            const hx = o.x, hy = o.y - 34 * o.def.scale;
            const a = foe.dead ? (o.dir > 0 ? 0 : Math.PI) : Math.atan2(foe.y - 34 * foe.def.scale - hy, foe.x - hx);
@@ -5964,7 +5995,7 @@ const BURSTS = {
          onStart: h => {
            game.shake = Math.max(game.shake, 9); SFX.play('heavy'); puff(h.x, h.y, '#dff6ff', 24, 320, 0.6, 5);
            hb({ owner: h.owner, x: h.x, y: h.y - 86, life: 8, harmless: true, persist: true, vis: 'talisman',
-                onTick: m => { const t = game.fighters[1 - m.owner.idx]; if (!t.dead) { m.x = t.x; m.y = t.y - 150 * t.def.scale; } } });
+                onTick: m => { const t = foeOf(m.owner); if (!t.dead) { m.x = t.x; m.y = t.y - 150 * t.def.scale; } } });
          } });
   } },
   shenhe: { name: '신녀 강림', fn(f, foe) {   // her talisman spirit holds a field of frost on the opponent's spot for 4 seconds; whoever it chills is launched further
@@ -6007,7 +6038,7 @@ const BURSTS = {
     hb({ owner: f, x: f.x, y: f.y, w: 0, h: 0, life: T, harmless: true, persist: true, vis: 'none',
          onTick: (h, dt) => {   // his flight: up, hold (turned to the opponent), then the dive onto the opponent and the landing
            if (f.dead || f.hitstun > 0 || !f.act || f.act.kind !== 'burst') { h.dead = true; return; }
-           const a = h.age - h.delay, fo = game.fighters[1 - f.idx];
+           const a = h.age - h.delay, fo = foeOf(f);
            if (a < B.rise + B.breath) {
              f.y = a < B.rise ? lerp(y0, top, easeOut(a / B.rise)) : top + Math.sin(a * 5) * 4; f.vy = 0; f.vx = 0; f.onGround = false;
              if (fo && !fo.dead && Math.abs(fo.x - f.x) > 4) f.dir = sgn(fo.x - f.x);
@@ -6032,7 +6063,7 @@ const BURSTS = {
     hb({ owner: f, shape: 'circle', x: foe.x, y: foe.y - 34, r: 72, delay: B.rise, life: B.breath, rehit: B.tick, dmg: B.dmg, kb: 0.06, noKb: true, ang: 80, el: 'pyro', persist: true,
          track: foe.dead ? null : foe, trackY: true, vis: 'dragonbreath',
          onTick: h => {   // the flame keeps on them, and flames lick up where it lands
-           const fo = game.fighters[1 - f.idx];
+           const fo = foeOf(f);
            if (f.dead || !f.act || f.act.kind !== 'burst') { h.dead = true; return; }
            if (fo && !fo.dead) { h.x = lerp(h.x, fo.x, 0.3); h.y = lerp(h.y, fo.y - 34, 0.3); }
            if (Math.random() < 0.8) puff(h.x + rnd(-30, 30), h.y + rnd(-10, 30), Math.random() < 0.5 ? '#ffb04d' : '#ff6a3d', 1, 90, 0.5, 4, -260);
@@ -6067,7 +6098,7 @@ const BURSTS = {
            h.fire = (h.fire ?? 0.5) - dt;
            if (h.fire > 0) return;
            h.fire = 0.9;
-           const o = h.owner, foe = game.fighters[1 - o.idx], c = hbCenter(h);
+           const o = h.owner, foe = foeOf(o), c = hbCenter(h);
            if (foe.dead || game.fighters[o.idx].dead) return;
            h.roll = 0.3;
            for (let i = 0; i < 3; i++) {
@@ -6102,7 +6133,7 @@ const BURSTS = {
            h.fire = (h.fire ?? 0.3) - dt;
            if (h.fire > 0) return;
            h.fire = 0.2;
-           const o = h.owner, t = game.fighters[1 - o.idx], inside = !t.dead && Math.abs(t.x - h.x) < R && Math.abs(t.y - 34 - h.y) < R;
+           const o = h.owner, t = foeOf(o), inside = !t.dead && Math.abs(t.x - h.x) < R && Math.abs(t.y - 34 - h.y) < R;
            const x = inside ? t.x + rnd(-70, 70) : h.x + rnd(-R * 0.9, R * 0.9), y = (inside ? t.y - 34 : h.y + rnd(-40, 60)) - 230;
            hb({ owner: o, proj: true, shape: 'circle', r: 14, x, y, vx: 0, vy: 1150, life: 0.32, dmg: 1.8, kb: 0.1, ang: 80, el: 'hydro', persist: true, vis: 'arrow', color: '#7fc8ff' });
          } });
@@ -6224,7 +6255,7 @@ const BURSTS = {
          onTick: (h, dt) => {
            h.fire = (h.fire ?? 0.1) - dt; if (h.fire > 0) return; h.fire = 0.12;
            h.n = (h.n || 0) + 1; if (h.n > 8) { h.life = 0; return; }
-           const o = h.owner, t = game.fighters[1 - o.idx], sx = o.x - o.dir * 30 + (h.n % 2 ? -40 : 40), sy = o.y - 150;
+           const o = h.owner, t = foeOf(o), sx = o.x - o.dir * 30 + (h.n % 2 ? -40 : 40), sy = o.y - 150;
            const tx = t.dead ? o.x + o.dir * 200 : t.x, ty = t.dead ? o.y - 40 : t.y - 40, a = Math.atan2(ty - sy, tx - sx), big = h.n >= 7;
            hb({ owner: o, proj: true, shape: 'circle', r: big ? 22 : 16, x: sx, y: sy, vx: Math.cos(a) * 1100, vy: Math.sin(a) * 1100, life: 0.6, dmg: big ? 3 : 1.8, kb: big ? 0.9 : 0.2, ang: 55,
                 el: 'anemo', persist: true, vis: 'spiritblade', color: '#62e6b4' });
@@ -6320,7 +6351,7 @@ function doJump(f) {
 const PHX_RISE = W / 4;   // Diluc's firebird starts to climb after this far
 const KO_TIME = 3.0;   // how long the closing KO banner plays before the result screen
 function die(f) {
-  const g = game, o = g.fighters[1 - f.idx];
+  const g = game, o = g.fighters.length > 2 && f.lastBy != null && g.fighters[f.lastBy] && g.fighters[f.lastBy].side !== f.side ? g.fighters[f.lastBy] : foeOf(f);   // (V310: with more, whoever hit them last)
   if (trainFixed(f)) {   // the training dummy never dies: it is simply put back on its spot
     f.x = g.trainAx ?? (PLATS[0].x0 + PLATS[0].x1) / 2 + 130; f.y = PLATS[0].y; f.vx = f.vy = 0; f.hitstun = 0; f.act = null; f.hang = null;
     puff(f.x, f.y - 40, '#ffe27a', 12, 200, 0.4, 3); return;
@@ -6349,7 +6380,13 @@ function die(f) {
   BGM.ko();
   g.cracks = { x: ex, y: ey, t: 0.9, max: 0.9, col: EL[f.def.el].color, lines: crackLines() };   // the screen cracks where they went (looks only)
   if (g.surv && f.idx === 1) { g.surv.kills++; survReward(g); }   // survival: a foe down
-  if (!g.teams[f.idx].some(m => m.stocks > 0) && !(g.surv && f.idx === 1)) {
+  if (g.fighters.length > 2) {   // (V310) three or four: over when one side has lives left
+    const alive = new Set(); g.teams.forEach((t, i) => { if (t.some(m => m.stocks > 0)) alive.add(g.fighters[i].side); });
+    if (alive.size <= 1) {
+      g.over = true; g.endT = KO_TIME; g.hitstop = 0.3; if (g.slow) g.finale = true;
+      g.winner = alive.size ? g.fighters.find((x, i) => alive.has(x.side) && g.teams[i].some(m => m.stocks > 0)) : null;
+    }
+  } else if (!g.teams[f.idx].some(m => m.stocks > 0) && !(g.surv && f.idx === 1)) {
     g.over = true; g.endT = KO_TIME; g.hitstop = 0.3; if (g.slow) g.finale = true;   // the slow-motion finish: no KO banner, straight on to the victory scene
     g.winner = g.teams[o.idx].some(m => m.stocks > 0) ? o : null;
   }
@@ -7681,15 +7718,15 @@ function step(dt) {
     if (n !== lastIntroNum && g.intro > 0.6) { lastIntroNum = n; SFX.play(n ? 'tick' : 'go'); }
   }
   tickMap(sdt);
-  for (let i = 0; i < 2; i++) {
+  for (let i = 0; i < g.fighters.length; i++) {
     g.swapCd[i] = Math.max(0, g.swapCd[i] - sdt);
-    stepFighter(g.fighters[i], g.fighters[1 - i], sdt);
+    stepFighter(g.fighters[i], foeOf(g.fighters[i]), sdt);
     for (const m of g.teams[i]) if (m !== g.fighters[i]) tickBench(m, sdt);
   }
   updateHits(sdt);
   updatePickups(sdt);
   updateEffects(sdt);
-  edges.clear(); NET.pend[0] = NET.pend[1] = 0;
+  edges.clear(); NET.pend.fill(0);
   if (g.over) {
     g.endT -= dt;
     if (g.endT <= 0 && !g.finale) transition(showVictory);
@@ -8931,7 +8968,7 @@ function drawMapFx(t) {
 // they part, move the fight elsewhere or stop hitting each other; the view creeps in with it and the screen starts to tremble.
 const HEAT_RISE = 6, HEAT_FALL = 0.45, HEAT_NEAR = 340, HEAT_ZOOM = 0.34, HEAT_RUMBLE = 0;   // (V299: rumble off, the user wants shaking only on hits)   // (rumble 2.8 → 5.5 px, 2026-11-11: the user wanted it stronger)
 function stepHeat(g, dt) {
-  const [a, b] = g.fighters, live = a && b && !a.dead && !b.dead && !g.over && !(g.intro > 0) && !g.bf && !g.cut;
+  const [a, b] = g.fighters, live = g.fighters.length === 2 && a && b && !a.dead && !b.dead && !g.over && !(g.intro > 0) && !g.bf && !g.cut;
   const mx = live ? (a.x + b.x) / 2 : (g.heatAx ?? 0);
   if (g.heatAx == null) g.heatAx = mx;
   g.heatAx += (mx - g.heatAx) * Math.min(1, dt * 0.35);   // where the fight has been lately (it follows slowly)
@@ -9062,7 +9099,7 @@ function drawBlackFlash(t) {
   // The fighters are drawn again over the darkness in their own colours, so only the surroundings go dark.
   // The one being hit gets a red rim instead of the usual white hit-flash.
   ctx.save(); applyCamera();
-  const foe = g.fighters[1 - b.f.idx];
+  const foe = foeOf(b.f);
   if (foe && !foe.dead) drawFighter(foe, t, { alpha: k, overlays: false });
   if (!b.f.dead) {
     for (const [ox, oy] of [[-2.2, 0], [2.2, 0], [0, -2.2], [0, 2.2]]) drawFighter(b.f, t, { x: b.f.x + ox, y: b.f.y + oy, tint: '#ff2a2a', alpha: k, overlays: false });
@@ -9128,6 +9165,7 @@ function sideArt(def, side) {   // drawn at the screen's own resolution (q devic
 function drawSideArt() {
   const g = game;
   g.fighters.forEach((f, i) => {
+    if (i > 1) return;   // (V310: the side art is for the two ends of the screen)
     const s = g.side[i];
     if (s.id !== f.def.id) { s.id = f.def.id; s.t = 0; }   // slide in again whenever the fielded character changes
     s.t = Math.min(1, s.t + 0.06);
@@ -10323,10 +10361,11 @@ function drawFighter(f, t, o = {}) {
     ctx.lineWidth = 3; ctx.strokeStyle = col; ctx.beginPath(); ctx.arc(0, top - 8, 10, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * clamp(f.aura.t / 6, 0, 1)); ctx.stroke();
     if (!drawEl(f.aura.el, 0, top - 8, 15)) { ctx.font = '700 11px ' + BODY; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = col; ctx.fillText(EL[f.aura.el].glyph, 0, top - 8); }   // the emblem of the element stuck to them
   }
-  const tag = f.ctrl === 'net' ? (f.idx === NET.side ? '나' : '상대') : f.idx === 0 ? '1P' : (f.ctrl === 'cpu' ? 'CPU' : '2P');
+  const tgMany = game && game.fighters.length > 2, tgMe = f.ctrl === 'net' && game && game.fighters[NET.side];
+  const tag = f.ctrl === 'net' ? (f.idx === NET.side ? '나' : tgMany ? (sameSide(f, tgMe) ? '팀 ' : '') + (f.idx + 1) + 'P' : '상대') : tgMany ? (f.idx + 1) + 'P' : f.idx === 0 ? '1P' : (f.ctrl === 'cpu' ? 'CPU' : '2P');
   ctx.font = '700 11px ' + BODY; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   const tw = ctx.measureText(tag).width + 10, ty = top - (f.aura ? 30 : 12);
-  ctx.fillStyle = f.idx === 0 ? '#ff5a6e' : '#4aa8ff'; rr(-tw / 2, ty - 8, tw, 16, 5); ctx.fill();
+  ctx.fillStyle = P_COL[f.idx] || '#4aa8ff'; rr(-tw / 2, ty - 8, tw, 16, 5); ctx.fill();
   ctx.fillStyle = '#fff'; ctx.fillText(tag, 0, ty);
   ctx.restore();
 }
@@ -11440,7 +11479,7 @@ function drawHits(t, under = false) {
       }
       case 'phantom': {   // Mona's phantom: a mage made of water standing in a puddle
         const left = h.delay + h.life - h.age, al = Math.min(1, left * 2, (h.age - h.delay) * 5 + 0.2), bob = Math.sin(t * 3) * 2;
-        const fd = game.fighters[1 - h.owner.idx].x < c.x ? -1 : 1, cast = h.cast > 0 ? h.cast / 0.25 : 0;
+        const fd = foeOf(h.owner).x < c.x ? -1 : 1, cast = h.cast > 0 ? h.cast / 0.25 : 0;
         ctx.save(); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = al * 0.85; ctx.scale(fd, 1);
         ctx.fillStyle = 'rgba(63,169,255,.4)'; ctx.beginPath(); ctx.ellipse(0, 30, 26 + 3 * Math.sin(t * 5), 6, 0, 0, 7); ctx.fill();
         const body = ctx.createLinearGradient(0, -60, 0, 32);
@@ -11465,7 +11504,7 @@ function drawHits(t, under = false) {
       }
       case 'ajaw': {   // Kinich's companion: a small blocky dragon that hovers and spits missiles
         const left = h.delay + h.life - h.age, al = Math.min(1, left * 2.5, (h.age - h.delay) * 6 + 0.2), bob = Math.sin(t * 4) * 4, open = h.cast > 0 ? Math.min(1, h.cast / 0.22) : 0;
-        const fd = h.face || (game.fighters[1 - h.owner.idx].x < c.x ? -1 : 1), flap = Math.sin(t * 16) * 5;
+        const fd = h.face || (foeOf(h.owner).x < c.x ? -1 : 1), flap = Math.sin(t * 16) * 5;
         const AS = h.big ? 1.7 : 1;   // let loose by the burst: much bigger
         ctx.save(); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = al; ctx.translate(0, bob); ctx.scale(fd * AS, AS);
         const px = (x, y, w, hh, col) => { ctx.fillStyle = col; ctx.fillRect(x, y, w, hh); };
@@ -12828,7 +12867,7 @@ function drawHUD(t) {
     if (f.hudPct != null && f.pct > f.hudPct + 0.4) f.hudHitT = t;   // just took damage: the card shakes and the number flashes red
     f.hudPct = f.pct;
     const hitK = f.hudHitT != null ? Math.max(0, 1 - (t - f.hudHitT) / 0.35) : 0, jx = REDUCED ? 0 : Math.sin(t * 80) * 5 * hitK;
-    const w = 236, h = 70, x = (i === 0 ? 14 : W - 14 - w) + jx, y = H - h - 10 + (REDUCED ? 0 : Math.cos(t * 67) * 2 * hitK);
+    const nF = g.fighters.length, w = nF > 2 ? Math.floor((W - 16) / nF) - 8 : 236, h = 70, x = (nF > 2 ? 8 + i * (w + 8) : i === 0 ? 14 : W - 14 - w) + jx, y = H - h - 10 + (REDUCED ? 0 : Math.cos(t * 67) * 2 * hitK);
     const dire = f.pct > BF_FROM && !f.dead ? clamp((f.pct - BF_FROM) / (BF_FULL - BF_FROM), 0, 1) : -1;   // -1 = safe; 0..1 = how deep into the danger zone
     if (dire >= 0) {   // black wisps licking up around the card
       ctx.save();
@@ -12851,7 +12890,7 @@ function drawHUD(t) {
     ctx.fillStyle = dire >= 0 ? 'rgba(10,4,10,.9)' : 'rgba(8,11,28,.78)'; rr(x, y, w, h, 10); ctx.fill();
     ctx.strokeStyle = dire >= 0 ? 'rgba(200,30,50,' + (0.5 + 0.3 * Math.sin(t * 6)) + ')' : 'rgba(120,140,220,.35)'; ctx.lineWidth = dire >= 0 ? 1.5 : 1; ctx.stroke();
     ctx.fillStyle = f.def.color; rr(x, y + 6, 5, h - 12, 2.5); ctx.fill();
-    const tag = (i === 0 ? '1P' : (f.ctrl === 'cpu' ? 'CPU' : '2P')) + (f.ctrl === 'net' && i === NET.side ? ' (나)' : '');
+    const tag = (nF > 2 ? (i + 1) + 'P' : i === 0 ? '1P' : (f.ctrl === 'cpu' ? 'CPU' : '2P')) + (f.ctrl === 'net' && i === NET.side ? ' (나)' : '');
     ctx.font = '700 13px ' + BODY; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
     const hasEl = drawEl(f.def.el, x + 22, y + 17, 18);   // the element's emblem before the name
     ctx.fillStyle = '#cdd5f7'; ctx.fillText(tag + '  ' + f.def.name, x + (hasEl ? 35 : 16), y + 17);
@@ -12911,7 +12950,7 @@ function drawHUD(t) {
       }
     }
     // elemental skill cooldown dial beside the card
-    const sx = i === 0 ? x + w + 32 : x - 32, sy = y + h / 2 + 4, R = 22, col = EL[f.def.el].color;
+    const sx = nF > 2 ? x + w - 26 : i === 0 ? x + w + 32 : x - 32, sy = nF > 2 ? y - 30 : y + h / 2 + 4, R = 22, col = EL[f.def.el].color;   // (V310: with 3-4 cards, above the card)
     const left = f.cd, frac = f.cdMax ? clamp(left / f.cdMax, 0, 1) : 0, start = -Math.PI / 2;
     ctx.fillStyle = 'rgba(8,11,28,.82)'; ctx.beginPath(); ctx.arc(sx, sy, R, 0, 7); ctx.fill();
     ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(255,255,255,.12)'; ctx.beginPath(); ctx.arc(sx, sy, R - 3, 0, 7); ctx.stroke();
@@ -12928,7 +12967,7 @@ function drawHUD(t) {
     }
     ctx.font = '700 10px ' + BODY; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#cdd5f7'; ctx.fillText('원소 스킬', sx, sy - R - 9);
     {   // (2026-11-11) the burst's own dial beside it: it fills with energy and lights up when the burst is ready
-      const qx = i === 0 ? sx + 54 : sx - 54, qy = sy, en = clamp(f.energy / 100, 0, 1), rdy = en >= 1;
+      const qx = nF > 2 ? sx - 52 : i === 0 ? sx + 54 : sx - 54, qy = sy, en = clamp(f.energy / 100, 0, 1), rdy = en >= 1;
       if (rdy) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.45 + 0.3 * Math.sin(t * 8); ctx.drawImage(glowSpr(col), qx - R * 1.9, qy - R * 1.9, R * 3.8, R * 3.8); ctx.restore(); }
       ctx.fillStyle = 'rgba(8,11,28,.82)'; ctx.beginPath(); ctx.arc(qx, qy, R, 0, 7); ctx.fill();
       ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(255,255,255,.12)'; ctx.beginPath(); ctx.arc(qx, qy, R - 3, 0, 7); ctx.stroke();
@@ -15138,7 +15177,7 @@ function drawOverlays(t) {
 /* ------------------------------------------------------------------ finishing passes: layers, light and colour */
 // Each pass draws part of the scene on its own canvas (the global ctx is swapped, as for the select-screen portraits), then lays it over the frame.
 const layer = () => { const c = document.createElement('canvas'); c.width = c.height = 2; return c; };
-const stageCv = layer(), fighterCv = [layer(), layer()], bloomA = layer(), bloomB = layer();
+const stageCv = layer(), fighterCv = [layer(), layer(), layer(), layer()], bloomA = layer(), bloomB = layer();   // (V310: one glow layer per slot, up to four)
 let fxPass = false;
 // Graphics quality: 'high' runs every pass; 'mid' leaves out the stage shadow, the fighters' glow, the bloom and the near motes, and
 // draws at a smaller size; 'low' is 'mid' at a smaller size still. It is the viewer's choice (remembered in this browser), and steps
@@ -15907,7 +15946,7 @@ function render(t) {
         if (gfxHigh()) { drawGroundLight(f, gp.y, dist); drawCastShadow(f, gp.y, dist); }
         ctx.fillStyle = 'rgba(0,0,0,' + clamp(0.35 - dist / 700, 0, 0.35) + ')';
         ctx.beginPath(); ctx.ellipse(f.x, gp.y + 2, 20 * f.def.scale, 5, 0, 0, 7); ctx.fill();
-        const ra = clamp(0.9 - dist / 500, 0.25, 0.9), rc = f.idx === 0 ? '255,90,110' : '74,168,255', rw = 26 * f.def.scale;   // the same colours as the 1P / 2P tags
+        const ra = clamp(0.9 - dist / 500, 0.25, 0.9), rc = P_RGB[f.idx] || '74,168,255', rw = 26 * f.def.scale;   // the same colours as the 1P / 2P tags
         ctx.strokeStyle = 'rgba(' + rc + ',' + ra + ')'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.ellipse(f.x, gp.y + 2, rw, 6.5, 0, 0, 7); ctx.stroke();
         ctx.fillStyle = 'rgba(' + rc + ',' + ra * 0.18 + ')'; ctx.fill();
         ctx.fillStyle = 'rgba(' + rc + ',' + ra + ')'; ctx.beginPath();   // a small notch on the side they face
@@ -16764,14 +16803,14 @@ function buildMaps() {
   }
 }
 // Line-up: who each side is bringing, shown for LINEUP_MS before the match starts (or until "바로 시작").
-function goLineup(id) { if (mode === 'net') netHostStart(id); else transition(() => showLineup(id)); }
+function goLineup(id) { if (mode === 'net') { if (NET.multi) netHostStartMulti(id); else netHostStart(id); } else transition(() => showLineup(id)); }
 const LINEUP_MS = 3000;
 let lineupTimer = 0, lineupMap = null, lineupOut = false, lineupBoom = 0;
 function showLineup(mapId) {
   state = 'lineup'; game = null; lineupMap = mapId; lineupOut = false;
   $('luMap').textContent = MAP[mapId].name + ' · ' + MAP[mapId].sub;
   [['luP1', sideName(0), 0], ['luCpu', mode === 'arcade' ? (ARC.boss ? '최종 보스' : 'STAGE ' + ARC.stage + ' / ' + ARC_STAGES) : mode === 'tour' ? TOUR_ROUND[TOUR.cur ? TOUR.cur.r : 0] : mode === 'surv' ? '1번째 적' : sideName(1), 1]].forEach(([id, label, side]) => {
-    const ids = sel[side], box = $(id);
+    const ids = sel.length > 2 ? sel.filter((_, i) => i % 2 === side).flat() : sel[side], box = $(id);
     box.innerHTML = '<b>' + label + '</b><div class="lu-cards' + (ids.length > 1 ? ' many' : '') + '">' + ids.map(cid => {
       const c = fieldDef(side, cid);   // (the Traveler: the element picked)
       return '<div class="lu-card" data-id="' + cid + '" style="--c:' + EL[c.el].color + '"><img alt="" decoding="sync" src="img/art/' + cid + '.webp">' + elIcon(c.el, 'lu-emb') +
@@ -16843,7 +16882,7 @@ function showVictory() {
   }));
   const ovw = $('ovWin'), wd = team.length * 0.45 + 0.25;
   ovw.style.setProperty('--wc', EL[g.winner.def.el].color); ovw.style.setProperty('--wd', wd + 's');
-  $('winSide').textContent = (mode === 'net' ? (g.winner.idx === NET.side ? '나의' : '상대의') : sideName(g.winner.idx)) + ' 승리';
+  $('winSide').textContent = (mode === 'net' ? (netWon(g.winner) ? (g.fighters.length > 2 && g.winner.idx !== NET.side ? '우리 팀의' : '나의') : (g.winner.idx + 1) + 'P의') : g.fighters.length > 2 ? (g.winner.idx + 1) + 'P' : sideName(g.winner.idx)) + ' 승리';
   showOv('win'); SFX.play('go');
   clearTimeout(winTimer); winTimer = setTimeout(endVictory, (wd + 2.4) * 1000);
 }
@@ -17001,7 +17040,7 @@ function showResult() {
   const g = game; state = 'result';
   recordMatch(g); const rec = loadRec();
   const topMove = f => { const m = f.stat.moves, k2 = Object.keys(m).sort((a, b) => m[b] - m[a])[0]; return m[k2] ? MOVE_KO[k2] + ' ' + m[k2] + '회' : '-'; };
-  $('resTitle').textContent = !g.winner ? '무승부' : mode === 'net' ? (g.winner.idx === NET.side ? '승리!' : '패배…') : sideName(g.winner.idx) + ' 승리!';
+  $('resTitle').textContent = !g.winner ? '무승부' : mode === 'net' ? (netWon(g.winner) ? '승리!' : '패배…') : (g.fighters.length > 2 ? (g.winner.idx + 1) + 'P' : sideName(g.winner.idx)) + ' 승리!';
   let k = 0;
   $('resStats').innerHTML = g.teams.map((team, side) => '<div class="res-team">' + team.map(f => {
     const d = f.def, won = !!g.winner && g.winner.idx === side;
@@ -17042,7 +17081,7 @@ function renderMenuHint(m) {
 function renderModeHint() {
   const k = KEY_LABELS[mode] || KEY_LABELS.cpu, kb = c => '<kbd>' + c + '</kbd>';
   $('menuHint').innerHTML = mode === 'net'
-    ? '같은 게임을 연 두 사람이 각자 기기에서 싸웁니다. 한 명이 방을 만들고, 다른 한 명이 방 코드로 들어옵니다.<br>조작은 CPU 대전과 같습니다: 이동 ' + kb('A') + kb('D') + ' 점프 ' + kb('W') + ' 공격 ' + kb('J') + ' 스킬 ' + kb('K') + ' 필살기 ' + kb('L') + ' 가드 ' + kb('H') + ' 교체 ' + kb('R')
+    ? '같은 게임을 연 2~4명이 각자 기기에서 싸웁니다. 한 명이 방을 만들고, 나머지가 방 코드로 들어옵니다. 방장은 1:1, 2:2 태그, 난투 개인전, 2:2 난투 중에서 고릅니다.<br>조작은 CPU 대전과 같습니다: 이동 ' + kb('A') + kb('D') + ' 점프 ' + kb('W') + ' 공격 ' + kb('J') + ' 스킬 ' + kb('K') + ' 필살기 ' + kb('L') + ' 가드 ' + kb('H') + ' 교체 ' + kb('R')
     : mode === 'arcade'
     ? '파티를 고른 뒤 CPU 다섯 명과 차례로 싸우고, 마지막에 거대한 <b>보스</b>와 싸웁니다. 뒤로 갈수록 상대가 강해지고, 한 번 지면 처음부터입니다.'
     : mode === 'boss'
@@ -17266,10 +17305,16 @@ function seededRandom(a) {   // mulberry32
 const NET = {
   api: null, room: null, unsub: null, peer: null, oppPres: null, host: false, side: 0, code: '', phase: 'off', joinId: 0,
   rd: 0, n: 1, myPick: null, oppPick: null, seenM: 0, lastMap: null, want: null, oppWant: null, lastPing: 0,
-  F: 0, d: 6, m: 0, mine: [], theirs: [], ack: -1, peerAck: -1, pend: [0, 0], cur: [0, 0], rng: null,
+  F: 0, d: 6, m: 0, mine: [], theirs: [], ack: -1, peerAck: -1, pend: [0, 0, 0, 0], cur: [0, 0, 0, 0], rng: null,
   hs: {}, peerHs: null, desync: false, waitT: 0, rtt: [], pingK: 0, pingAt: {}, pingTimer: 0, goneTimer: 0, findTimer: 0,
+  snaps: {}, hostSn: null, badN: 0, fixN: 0,   // (V309) the fighters' core numbers every 60 frames, and how often the guest had to be put back in step
+  gmode: '1v1', multi: false, pid: 0, np: 2, guests: [], gp: {}, mp: {}, gin: [[], [], [], []], gack: [-1, -1, -1, -1], gack2: [-1, -1, -1, -1],
+  all: [], allAck: -1, lastSt: null,   // (V310) rooms of up to four: see GM
 };
+const GM = { '1v1': { min: 1, max: 1, name: '1:1' }, tag: { min: 3, max: 3, name: '2:2 태그' }, ffa: { min: 2, max: 3, name: '난투 개인전' }, duo: { min: 3, max: 3, name: '2:2 난투' } };   // min/max: guests
+const netCanGo = () => NET.host && NET.phase === 'lobby' && NET.guests.length >= GM[NET.gmode].min && NET.guests.length <= GM[NET.gmode].max;
 function netOn() { return !!(game && game.mode === 'net'); }
+function netWon(w) { const me = game && game.fighters[NET.side]; return !!w && (w.idx === NET.side || (game.fighters.length > 2 && sameSide(w, me)) || (!!NET.multi && NET.gmode === 'tag' && w.idx === NET.side)); }
 function netSet(patch) { if (NET.room) NET.room.presence(patch).catch(() => {}); }
 function netInput(side) {   // this frame's keys for one side: what is held now, and the presses gathered since the last full frame
   const m = NET.cur[side] & ~EDGE_MASK | NET.pend[side], o = { heavy: false };
@@ -17282,7 +17327,7 @@ function netScreen(o) {   // the online screen: the lobby, a wait, or a message
   $('netTitle').textContent = o.title || '온라인 대전';
   $('netMsg').textContent = o.msg || '';
   $('netCode').hidden = !o.code; $('netCode').textContent = o.code || '';
-  $('netHome').hidden = !o.home; $('netParty').hidden = !o.party;
+  $('netHome').hidden = !o.home; $('netParty').hidden = !o.party || NET.gmode !== '1v1'; $('netModeRow').hidden = !o.party;
   $('btnNetGo').hidden = !o.go; $('btnNetGo').disabled = !o.goOn;
   $('btnNetBack').hidden = !o.back; $('btnNetLeave').textContent = o.leave || '나가기';
   $('netHint').textContent = o.hint || '';
@@ -17379,13 +17424,14 @@ async function netOpen() {
   }
   if (state !== 'net' || NET.phase !== 'lobby' || NET.room) return;
   netScreen({ title: '온라인 대전', msg: '한 사람이 방을 만들고, 다른 사람은 그 방 코드를 입력해 들어옵니다.', home: true,
-    hint: NET.kind === 'claude' ? '두 사람 모두 claude.ai에 로그인해 이 게임을 열어야 합니다. 방을 만든 사람이 1P입니다.' : '두 사람이 이 게임을 같은 주소로 열면 됩니다. 방을 만든 사람이 1P입니다.' });
+    hint: NET.kind === 'claude' ? '모두 claude.ai에 로그인해 이 게임을 열어야 합니다 (최대 4명). 방을 만든 사람이 1P입니다.' : '모두 이 게임을 같은 주소로 열면 됩니다 (최대 4명). 방을 만든 사람이 1P입니다.' });
   $('netInput').value = '';
 }
 const CODE_CH = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 async function netJoin(code, host) {
   const id = ++NET.joinId;
-  Object.assign(NET, { code, host, side: host ? 0 : 1, peer: null, oppPres: null, rd: 0, seenM: 0, m: 0, myPick: null, oppPick: null, want: null, oppWant: null, rtt: [], lastPing: 0, pingAt: {} });
+  Object.assign(NET, { code, host, side: host ? 0 : 1, peer: null, oppPres: null, rd: 0, seenM: 0, m: 0, myPick: null, oppPick: null, want: null, oppWant: null, rtt: [], lastPing: 0, pingAt: {},
+    gmode: '1v1', multi: false, pid: host ? 0 : 1, np: 2, guests: [], gp: {}, mp: {} });
   netScreen({ title: host ? '방을 만드는 중…' : '방에 들어가는 중…' });
   let r;
   try { r = await NET.api.join('wd-' + code.toLowerCase()); }
@@ -17457,16 +17503,47 @@ function netLobby(note) {
     return;
   }
   if (NET.host) {
-    netScreen({ title: '방 코드', code: NET.code, party: true, go: true, goOn: !!NET.peer,
-      msg: NET.peer ? '상대가 들어왔습니다! 파티 인원을 고르고 시작하세요.' : '상대에게 이 코드를 알려 주세요. 상대가 들어오면 시작할 수 있습니다.',
-      hint: '나: 1P (방장)' });
+    const n = NET.guests.length + 1, gm = GM[NET.gmode], need = gm.min === gm.max ? (gm.min + 1) + '명' : (gm.min + 1) + '~' + (gm.max + 1) + '명';
+    netScreen({ title: '방 코드', code: NET.code, party: true, go: true, goOn: netCanGo(),
+      msg: !NET.guests.length ? '이 코드를 알려 주세요. 최대 4명까지 들어올 수 있습니다.' : '지금 ' + n + '명 (' + Array.from({ length: n }, (_, i) => (i + 1) + 'P').join(' · ') + '). '
+        + (netCanGo() ? '시작할 수 있습니다.' : gm.name + '은(는) ' + need + '이 필요합니다.'),
+      hint: '나: 1P (방장) · ' + gm.name + (NET.gmode === '1v1' ? ' · 파티 ' + NET.n + '명' : '') });
     document.querySelectorAll('#netPartySeg button').forEach(x => x.setAttribute('aria-pressed', String(+x.dataset.n === NET.n)));
+    document.querySelectorAll('#netModeSeg button').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.gm === NET.gmode)));
   } else {
-    netScreen({ title: '방 ' + NET.code, msg: note || (NET.peer ? '연결되었습니다. 방장(1P)이 시작하기를 기다리는 중입니다… (파티 ' + NET.n + '명)' : '방을 찾는 중…'), hint: '나: 2P' });
+    const gm = GM[NET.gmode] || GM['1v1'];
+    netScreen({ title: '방 ' + NET.code, msg: note || (NET.peer ? '연결되었습니다. 방장(1P)이 시작하기를 기다리는 중입니다… (' + gm.name + (NET.gmode === '1v1' ? ', 파티 ' + NET.n + '명' : '') + ')' : '방을 찾는 중…'),
+      hint: '나: ' + (NET.pid + 1) + 'P' });
   }
 }
 function netPeers(ch) {
   const others = ch.peers.filter(p => !p.sameTab && p.kind === 'viewer'), me = ch.peers.find(p => p.sameTab);
+  const pr = p => p.presence || {};
+  if (NET.host) {   // (V310) up to three guests, numbered by when they came in
+    const gs = others.filter(p => pr(p).role === 'guest');
+    if (NET.phase === 'lobby') {
+      const before = NET.guests.join();
+      NET.guests = NET.guests.filter(id => gs.some(p => p.peer === id));
+      for (const p of gs) if (!NET.guests.includes(p.peer) && NET.guests.length < 3) { NET.guests.push(p.peer); SFX.play('go'); }
+      const first = NET.guests[0] || null;
+      if (first !== NET.peer) { NET.peer = first; NET.oppPres = null; }
+      if (before !== NET.guests.join()) { netSet({ g: NET.peer, gs: NET.guests.slice() }); netLobby(); }
+    }
+    let missing = false;
+    NET.guests.forEach((id, i) => {
+      const o = gs.find(p => p.peer === id);
+      if (!o) { missing = true; return; }
+      if (NET.gp[id] !== o.presence) {
+        NET.gp[id] = o.presence;
+        if (i === 0) { NET.oppPres = o.presence; netRecv(o.presence); }
+        netRecvMulti(i + 1, o.presence);
+      }
+    });
+    if (NET.phase !== 'lobby' && NET.guests.length) {
+      if (missing) { if (!NET.goneTimer) NET.goneTimer = setTimeout(netGone, 5000); } else { clearTimeout(NET.goneTimer); NET.goneTimer = 0; }
+    }
+    return;
+  }
   if (NET.peer) {
     const o = others.find(p => p.peer === NET.peer);
     if (!o) { if (!NET.goneTimer) NET.goneTimer = setTimeout(netGone, 5000); return; }   // a short drop can come back
@@ -17475,16 +17552,12 @@ function netPeers(ch) {
     return;
   }
   if (NET.phase !== 'lobby') return;
-  const pr = p => p.presence || {};
-  if (NET.host) {
-    const g = others.find(p => pr(p).role === 'guest');
-    if (g) { NET.peer = g.peer; netSet({ g: g.peer }); NET.oppPres = g.presence; SFX.play('go'); netLobby(); }
-  } else {
-    const h = others.find(p => pr(p).role === 'host');
-    if (h && me) {
-      if (pr(h).g && pr(h).g !== me.peer) netLobby('이 방에는 이미 두 사람이 있습니다.');
-      else if (pr(h).g === me.peer) { clearTimeout(NET.findTimer); NET.peer = h.peer; NET.oppPres = h.presence; SFX.play('go'); netRecv(h.presence); netLobby(); }
-    }
+  const h = others.find(p => pr(p).role === 'host');
+  if (h && me) {
+    const gs = Array.isArray(pr(h).gs) ? pr(h).gs : pr(h).g ? [pr(h).g] : [], i = gs.indexOf(me.peer);
+    if (i < 0 && gs.length >= 3) netLobby('이 방은 꽉 찼습니다. (최대 4명)');
+    else if (i < 0 && pr(h).g && !Array.isArray(pr(h).gs)) netLobby('이 방에는 이미 두 사람이 있습니다.');
+    else if (i >= 0) { clearTimeout(NET.findTimer); NET.peer = h.peer; NET.pid = i + 1; NET.oppPres = h.presence; SFX.play('go'); netRecv(h.presence); netLobby(); }
   }
 }
 const okIds = (a, n) => Array.isArray(a) && a.length <= 3 && (n == null || a.length === n) && a.every(id => typeof id === 'string' && CHAR[id]);
@@ -17492,7 +17565,9 @@ function netRecv(p) {   // the opponent's presence changed (what it holds is the
   if (!NET.host) {
     if (p.ping && p.ping !== NET.lastPing) { NET.lastPing = p.ping; netSet({ pong: p.ping }); }
     if ([1, 2, 3].includes(p.n)) NET.n = p.n;
+    if (typeof p.gm === 'string' && GM[p.gm] && NET.phase !== 'play') { const ch = NET.gmode !== p.gm; NET.gmode = p.gm; NET.multi = p.gm !== '1v1'; if (ch && NET.phase === 'lobby') netLobby(); }
     const st = p.st;
+    if (st && st.mm && Number.isInteger(st.m) && st.m > NET.seenM && netStOk(st)) { netBeginMulti(st); netRecvKeys(p); return; }
     if (p.ph === 'pick' && Number.isInteger(p.rd) && p.rd > NET.rd) netEnterPick(p.rd, NET.n);
     else if (st && Number.isInteger(st.m) && st.m > NET.seenM && MAP[st.map] && [1, 2, 3].includes(st.n) && okIds(st.p0, st.n) && okIds(st.p1, st.n) &&
              Number.isInteger(st.d) && st.d >= 2 && st.d <= 30 && Number.isFinite(st.seed)) netBegin(st);
@@ -17510,7 +17585,18 @@ function netRecv(p) {   // the opponent's presence changed (what it holds is the
   if (NET.host) netHostCheck();
 }
 function netRecvKeys(p) {
-  const k = p.in;
+  if (NET.multi && !NET.host) {   // (V310) a guest in a room of more: the host's lists of everyone's keys, and how far it has mine
+    const A = p.all;
+    if (A && NET.m && A.m === NET.m && Number.isInteger(A.s) && A.s >= 0 && Array.isArray(A.b) && A.b.length <= 400) {
+      for (let i = 0; i < A.b.length; i++) {
+        const v = A.b[i];
+        if (NET.all[A.s + i] === undefined && Array.isArray(v) && v.length === NET.np && v.every(x => Number.isInteger(x) && x >= 0 && x < (1 << IN_BITS.length))) NET.all[A.s + i] = v;
+      }
+      while (NET.all[NET.allAck + 1] !== undefined) NET.allAck++;
+    }
+    if (Array.isArray(p.ga) && Number.isInteger(p.ga[NET.pid])) NET.peerAck = Math.max(NET.peerAck, p.ga[NET.pid]);
+  }
+  const k = NET.multi && !NET.host ? null : p.in;
   if (k && NET.m && k.m === NET.m && Number.isInteger(k.s) && k.s >= 0 && Array.isArray(k.b) && k.b.length <= 400) {
     for (let i = 0; i < k.b.length; i++) {
       const v = k.b[i];
@@ -17522,16 +17608,25 @@ function netRecvKeys(p) {
   const h = p.hs;   // their checksum of the match at one frame: [frame, sum, match]
   if (Array.isArray(h) && NET.m && h[2] === NET.m) {
     const mine = NET.hs[h[0]];
-    if (mine === undefined) NET.peerHs = h; else if (mine !== h[1]) NET.desync = true;
+    if (mine === undefined) NET.peerHs = h; else if (mine !== h[1]) netMismatch();
+  }
+  const sn = p.sn;   // (V309) the host's core numbers at one frame: [frame, numbers, match]
+  if (!NET.host && Array.isArray(sn) && NET.m && sn[2] === NET.m && Number.isInteger(sn[0]) && Array.isArray(sn[1]) && sn[1].length <= 64 && sn[1].every(Number.isFinite)) {
+    NET.hostSn = sn; netCorrect();
   }
 }
 function netEnterPick(rd, n) {
+  if (NET.multi) { n = 1; NET.side = NET.pid % 2; NET.mp = {}; }   // (V310) everyone picks one character
+  sel.length = 2; TEAM_SIDES = null;
   NET.rd = rd; NET.n = n; partySize = n; NET.phase = 'pick'; NET.want = null; NET.oppPick = null;
   sel[0] = []; sel[1] = []; pickStep = NET.side;
   NET.myPick = { rd, ids: [], ok: false }; netSet({ pick: NET.myPick, want: null });
   netGo(() => { if (NET.phase === 'pick') showSelect(); });
 }
-function netHostPick(rd) { netSet({ ph: 'pick', rd, n: NET.n, st: null }); netEnterPick(rd, NET.n); }
+function netHostPick(rd) {
+  NET.multi = NET.gmode !== '1v1'; if (NET.multi) { NET.n = 1; NET.np = NET.guests.length + 1; }
+  netSet({ ph: 'pick', rd, n: NET.n, gm: NET.gmode, np: NET.np, st: null }); netEnterPick(rd, NET.n);
+}
 function netPickSync(ok) { NET.myPick = { rd: NET.rd, ids: sel[NET.side].slice(), ok, tel: { ...TRAV_EL[NET.side] } }; netSet({ pick: NET.myPick }); }
 function netPicked() {   // my party is complete: wait for the other side (and, for the guest, the host's map)
   netPickSync(true); NET.phase = 'wait';
@@ -17544,11 +17639,23 @@ function netRepick() {   // back from the wait (or the host's map screen): take 
 }
 function netWaitRender() {
   if (NET.phase !== 'wait' || !NET.room) return;
+  if (NET.multi) {   // (V310)
+    const ready = NET.host ? 1 + NET.guests.filter((_, i) => NET.mp[i + 1] && NET.mp[i + 1].ok).length : 0;
+    netScreen({ title: '선택 완료', msg: NET.host ? (ready < NET.guests.length + 1 ? '다른 사람들이 고르는 중입니다… (' + ready + '/' + (NET.guests.length + 1) + ')' : '맵 선택으로 넘어갑니다…') : '방장(1P)이 맵을 고르기를 기다리는 중입니다…',
+      back: true, hint: '내 캐릭터: ' + sel[NET.side].map(id => CHAR[id].name).join(', ') });
+    return;
+  }
   const done = NET.oppPick && NET.oppPick.ok;
   netScreen({ title: '선택 완료', msg: !done ? '상대가 캐릭터를 고르는 중입니다…' : NET.host ? '맵 선택으로 넘어갑니다…' : '방장(1P)이 맵을 고르는 중입니다…',
     back: true, hint: '내 파티: ' + sel[NET.side].map(id => CHAR[id].name).join(', ') });
 }
 function netHostCheck() {
+  if (NET.multi) {   // (V310) everyone ready: the host picks the map; after a match, the host's choice goes
+    const all = NET.myPick && NET.myPick.ok && NET.guests.every((_, i) => NET.mp[i + 1] && NET.mp[i + 1].ok);
+    if (NET.phase === 'wait' && all) { NET.phase = 'map'; netGo(() => { if (NET.phase === 'map') showMap(); }); }
+    else if (NET.phase === 'map' && !all) { NET.phase = 'wait'; netWaitRender(); }
+    return;
+  }
   const both = NET.myPick && NET.myPick.ok && NET.oppPick && NET.oppPick.ok;
   if (NET.phase === 'wait' && both) { NET.phase = 'map'; netGo(() => { if (NET.phase === 'map') showMap(); }); }
   else if (NET.phase === 'map' && !both) { NET.phase = 'wait'; netWaitRender(); }   // the guest went back to change a pick
@@ -17567,10 +17674,13 @@ function netHostStart(map, p0, p1) {
   netBegin(st);
 }
 function netBegin(st) {
+  if (st.mm) { netBeginMulti(st); return; }
   if (st.m <= NET.seenM) return;
+  NET.multi = false; TEAM_SIDES = null; sel.length = 2;
   if (wiping) { setTimeout(() => netBegin(st), 120); return; }
   Object.assign(NET, { seenM: st.m, m: st.m, d: st.d, n: st.n, lastMap: st.map, phase: 'play', want: null, oppWant: null,
-    F: 0, mine: [], theirs: [], pend: [0, 0], cur: [0, 0], hs: {}, peerHs: null, desync: false, waitT: 0, peerAck: -1, rng: seededRandom(st.seed) });
+    F: 0, mine: [], theirs: [], pend: [0, 0, 0, 0], cur: [0, 0, 0, 0], hs: {}, peerHs: null, desync: false, waitT: 0, peerAck: -1, rng: seededRandom(st.seed),
+    snaps: {}, hostSn: null, badN: 0, fixN: 0 });
   partySize = st.n; sel[0] = st.p0.slice(); sel[1] = st.p1.slice();
   if (travElOk(st.t0)) TRAV_EL[0] = { ...st.t0 }; if (travElOk(st.t1)) TRAV_EL[1] = { ...st.t1 };
   for (let i = 0; i < st.d; i++) NET.mine[i] = NET.theirs[i] = 0;   // the first frames: nobody has pressed anything yet
@@ -17579,7 +17689,26 @@ function netBegin(st) {
   if (NET.oppPres) netRecvKeys(NET.oppPres);   // their keys for this match may be here already
   netGo(() => { if (NET.phase === 'play' && NET.m === st.m) showLineup(st.map); });
 }
-function netReady() { return game.over || NET.theirs[NET.F] !== undefined; }
+function netReady() {
+  if (NET.multi) { if (game.over) return true; if (NET.host) netAssemble(); return NET.all[NET.F] !== undefined; }
+  return game.over || NET.theirs[NET.F] !== undefined;
+}
+// (V309) Each fielded or benched fighter's x, y, vx, vy, damage and energy, rounded, in team order.
+const SNAP_K = ['x', 'y', 'vx', 'vy', 'pct', 'energy'];
+function netSnap() { const o = []; for (const t of game.teams) for (const f of t) for (const k of SNAP_K) o.push(Math.round((f[k] || 0) * 1000) / 1000); return o; }
+function netMismatch() {   // the two checksums disagree: count it; the warning shows only when it keeps happening after corrections
+  NET.badN++; if (NET.badN >= 3) NET.desync = true;
+}
+function netCorrect() {   // guest: if my numbers at the host's frame differ, move my current numbers by the difference
+  const sn = NET.hostSn, mine = sn && NET.snaps[sn[0]];
+  if (!mine || mine.length !== sn[1].length || sn[0] > NET.F) return;
+  NET.hostSn = null;
+  let i = 0, off = false; const fs = [];
+  for (const t of game.teams) for (const f of t) for (const k of SNAP_K) { const d = sn[1][i] - mine[i]; if (Math.abs(d) > 0.002) { off = true; fs.push([f, k, d]); } i++; }
+  if (!off) { NET.badN = 0; return; }
+  for (const [f, k, d] of fs) f[k] = (f[k] || 0) + d;
+  NET.fixN++;
+}
 function netHash() {
   let h = 0x811c9dc5 | 0;
   const add = v => { h = Math.imul(h ^ (Math.round(v * 8) | 0), 16777619); };
@@ -17588,10 +17717,11 @@ function netHash() {
   return h >>> 0;
 }
 function netStep() {   // one frame of an online match
+  if (NET.multi) { netStepMulti(); return; }
   const F = NET.F, g = game;
   NET.mine[F + NET.d] = encodeInput(humanInput(null)); edges.clear();   // my keys now, for NET.d frames ahead
   const a = NET.mine[F], b = NET.theirs[F] || 0;
-  NET.cur = NET.host ? [a, b] : [b, a];   // the host is side 0
+  NET.cur = NET.host ? [a, b, 0, 0] : [b, a, 0, 0];   // the host is side 0
   NET.pend[0] |= NET.cur[0] & EDGE_MASK; NET.pend[1] |= NET.cur[1] & EDGE_MASK;
   const r = Math.random; Math.random = NET.rng;   // the match's own random numbers, the same on both devices
   try { step(FIXED); } finally { Math.random = r; }
@@ -17602,14 +17732,129 @@ function netStep() {   // one frame of an online match
     if (g.over) { sl.after += rd; if (sl.after > 1.0 && !sl.leaving) { sl.leaving = true; transition(showVictory); } }
     else if (sl.real > 4) g.slow = null;
   }
-  let hs = null;
+  let hs = null, sn = null;
   if (NET.F % 60 === 0 && !g.over) {
     const h = netHash(); NET.hs[NET.F] = h; hs = [NET.F, h, NET.m];
-    if (NET.peerHs && NET.peerHs[0] === NET.F && NET.peerHs[1] !== h) NET.desync = true;
+    if (NET.peerHs && NET.peerHs[0] === NET.F && NET.peerHs[1] !== h) netMismatch();
+    NET.snaps[NET.F] = netSnap(); delete NET.snaps[NET.F - 600];
+    if (NET.host) sn = [NET.F, NET.snaps[NET.F], NET.m];
   }
+  if (!NET.host && NET.hostSn) netCorrect();
   const top = NET.F - 1 + NET.d, s = Math.max(0, NET.peerAck + 1), e = Math.min(top, s + 299);   // every frame they have not confirmed
   const patch = { in: { m: NET.m, s, b: NET.mine.slice(s, e + 1), a: NET.ack } };
   if (hs) patch.hs = hs;
+  if (sn) patch.sn = sn;
+  netSet(patch);
+}
+// ---------------------------------------------------------------- (V310) rooms of three or four
+function netStOk(st) {   // a start from the host, checked before use
+  return MAP[st.map] && GM[st.gm] && st.gm !== '1v1' && Number.isInteger(st.np) && st.np >= 3 && st.np <= 4 && Array.isArray(st.picks) && st.picks.length === st.np
+    && st.picks.every(id => typeof id === 'string' && CHAR[id]) && Number.isInteger(st.d) && st.d >= 2 && st.d <= 30 && Number.isFinite(st.seed)
+    && (st.gm === 'ffa' || st.np === 4) && (!st.tels || (Array.isArray(st.tels) && st.tels.length === st.np));
+}
+function netRecvMulti(pid, p) {   // host: one guest's presence (picks, keys, how far it has the lists)
+  if (p.pong && NET.pingAt[p.pong] && pid > 1) { NET.rtt.push(performance.now() - NET.pingAt[p.pong]); if (NET.rtt.length > 15) NET.rtt.shift(); }
+  const pk = p.pick;
+  NET.mp[pid] = pk && pk.rd === NET.rd && okIds(pk.ids) && pk.ids.length === 1 ? { ids: pk.ids, ok: !!pk.ok, tel: travElOk(pk.tel) ? pk.tel : null } : null;
+  const k = p.in;
+  if (NET.multi && k && NET.m && k.m === NET.m && Number.isInteger(k.s) && k.s >= 0 && Array.isArray(k.b) && k.b.length <= 400) {
+    const G = NET.gin[pid];
+    for (let i = 0; i < k.b.length; i++) { const v = k.b[i]; if (G[k.s + i] === undefined && Number.isInteger(v) && v >= 0 && v < (1 << IN_BITS.length)) G[k.s + i] = v; }
+    while (G[NET.gack2[pid] + 1] !== undefined) NET.gack2[pid]++;
+    if (Number.isInteger(k.a)) NET.gack[pid] = Math.max(NET.gack[pid], k.a);
+  }
+  if (NET.multi && Array.isArray(p.hs) && NET.m && p.hs[2] === NET.m) { const mine = NET.hs[p.hs[0]]; if (mine !== undefined && mine !== p.hs[1]) netMismatch(); }
+  netWaitRender(); if (state === 'select') renderPicks();
+  netHostCheck();
+}
+function netHostStartMulti(map, again) {
+  let picks, tels;
+  if (again && NET.lastSt) { picks = NET.lastSt.picks.slice(); tels = NET.lastSt.tels; }
+  else {
+    if (!(NET.myPick && NET.myPick.ok)) return;
+    picks = [NET.myPick.ids[0]]; tels = [{ ...TRAV_EL[NET.side] }];
+    for (let i = 1; i <= NET.guests.length; i++) { const m = NET.mp[i]; if (!(m && m.ok)) return; picks.push(m.ids[0]); tels.push(m.tel || { ...TRAV_EL[0] }); }
+  }
+  const r = NET.rtt.slice().sort((a, b) => a - b), rtt = r.length ? r[r.length - 1] : 200;   // the slowest guest: keys go there and back through the host
+  const st = { m: Math.max(NET.m, NET.seenM) + 1, map, seed: (NATIVE_RND() * 4294967296) >>> 0, mm: 1, gm: NET.gmode, np: picks.length, picks, tels,
+               d: clamp(Math.ceil((rtt + 45) / (1000 / 60)), 5, 24) };
+  if (!netStOk(st)) return;
+  netSet({ ph: 'start', st });
+  netBeginMulti(st);
+}
+function netBeginMulti(st) {
+  if (st.m <= NET.seenM) return;
+  if (wiping) { setTimeout(() => netBeginMulti(st), 120); return; }
+  Object.assign(NET, { seenM: st.m, m: st.m, d: st.d, n: 1, lastMap: st.map, lastSt: st, phase: 'play', want: null, oppWant: null, multi: true, gmode: st.gm, np: st.np,
+    F: 0, mine: [], theirs: [], all: [], gin: [[], [], [], []], gack: [-1, -1, -1, -1], gack2: [-1, -1, -1, -1], allAck: -1, peerAck: -1, pend: [0, 0, 0, 0], cur: [0, 0, 0, 0],
+    hs: {}, peerHs: null, desync: false, waitT: 0, rng: seededRandom(st.seed), snaps: {}, hostSn: null, badN: 0, fixN: 0 });
+  const me = NET.host ? 0 : NET.pid;
+  (st.tels || []).forEach((t, i) => { if (travElOk(t)) TRAV_EL[i] = { ...TRAV_EL[i], ...t }; });
+  if (st.gm === 'tag') {   // two parties of two: 1P and 3P against 2P and 4P
+    sel.length = 2; sel[0] = [st.picks[0], st.picks[2]]; sel[1] = [st.picks[1], st.picks[3]]; partySize = 2; TEAM_SIDES = null; NET.side = me % 2;
+    for (const [sd, pi] of [[0, 2], [1, 3]]) if (isTrav(st.picks[pi]) && st.tels && travElOk(st.tels[pi])) TRAV_EL[sd] = { ...TRAV_EL[sd], [st.picks[pi]]: st.tels[pi][st.picks[pi]] };
+  } else {   // everyone on the stage at once
+    sel.length = 0; st.picks.forEach((id, i) => { sel[i] = [id]; }); partySize = 1; TEAM_SIDES = st.gm === 'duo' ? [0, 1, 0, 1] : null; NET.side = me;
+  }
+  for (let i = 0; i < st.d; i++) { NET.mine[i] = 0; NET.all[i] = Array(st.np).fill(0); }   // the first frames: nobody has pressed anything yet
+  NET.allAck = st.d - 1;
+  for (let q = 1; q < st.np; q++) { NET.gack2[q] = st.d - 1; for (let i = 0; i < st.d; i++) NET.gin[q][i] = 0; }
+  netSet({ want: null, in: { m: st.m, s: 0, b: [], a: NET.allAck } });
+  netGo(() => { if (NET.phase === 'play' && NET.m === st.m) showLineup(st.map); });
+}
+function netSetupMatch(g) {   // called by startMatch online: who plays which fighter
+  if (!NET.multi) { g.teams.forEach((t, i) => { for (const m of t) m.pid = i; }); return; }
+  if (NET.gmode === 'tag') { g.teams[0].forEach((m, k) => { m.pid = [0, 2][k]; }); g.teams[1].forEach((m, k) => { m.pid = [1, 3][k]; }); }
+  else g.teams.forEach((t, i) => { for (const m of t) m.pid = i; });
+}
+function netAssemble() {   // host: every frame whose keys from everyone are in becomes a list
+  for (;;) {
+    const F = NET.all.length, v = [NET.mine[F]];
+    if (v[0] === undefined) return;
+    for (let q = 1; q < NET.np; q++) { const x = NET.gin[q][F]; if (x === undefined) return; v.push(x); }
+    NET.all[F] = v;
+  }
+}
+function netStepMulti() {
+  const F = NET.F, g = game;
+  NET.mine[F + NET.d] = encodeInput(humanInput(null)); edges.clear();
+  if (NET.host) netAssemble();
+  const v = NET.all[F], N = g.fighters.length, SW = 1 << IN_BITS.indexOf('swap');
+  for (let i = 0; i < N; i++) {
+    let k;
+    if (NET.gmode === 'tag') {   // the side's keys are its fielded member's player's; either teammate can call the swap
+      const f = g.fighters[i], own = f.pid != null ? f.pid : i, mate = i === 0 ? (own === 0 ? 2 : 0) : (own === 1 ? 3 : 1);
+      k = (v[own] || 0) | ((v[mate] || 0) & SW);
+    } else k = v[i] || 0;
+    NET.cur[i] = k; NET.pend[i] |= k & EDGE_MASK;
+  }
+  const r = Math.random; Math.random = NET.rng;
+  try { step(FIXED); } finally { Math.random = r; }
+  NET.F = F + 1;
+  const sl = g.slow;
+  if (sl && g.slow === sl) {
+    const rd = FIXED / sl.scale; sl.real += rd;
+    if (g.over) { sl.after += rd; if (sl.after > 1.0 && !sl.leaving) { sl.leaving = true; transition(showVictory); } }
+    else if (sl.real > 4) g.slow = null;
+  }
+  const patch = {};
+  if (NET.F % 60 === 0 && !g.over) {
+    const h = netHash(); NET.hs[NET.F] = h; patch.hs = [NET.F, h, NET.m];
+    if (NET.peerHs && NET.peerHs[0] === NET.F && NET.peerHs[1] !== h) netMismatch();
+    NET.snaps[NET.F] = netSnap(); delete NET.snaps[NET.F - 600];
+    if (NET.host) patch.sn = [NET.F, NET.snaps[NET.F], NET.m];
+  }
+  if (!NET.host && NET.hostSn) netCorrect();
+  if (NET.host) {
+    netAssemble();
+    let s0 = Infinity; for (let q = 1; q < NET.np; q++) s0 = Math.min(s0, NET.gack[q] + 1);
+    s0 = Math.max(0, s0 === Infinity ? 0 : s0); const e = Math.min(NET.all.length - 1, s0 + 299);
+    patch.all = { m: NET.m, s: s0, b: NET.all.slice(s0, e + 1) };
+    patch.ga = NET.gack2.slice(0, NET.np);
+  } else {
+    const top = NET.F - 1 + NET.d, s0 = Math.max(0, NET.peerAck + 1), e = Math.min(top, s0 + 299);
+    patch.in = { m: NET.m, s: s0, b: NET.mine.slice(s0, e + 1), a: NET.allAck };
+  }
   netSet(patch);
 }
 function netShowResult() {
@@ -17618,11 +17863,17 @@ function netShowResult() {
 }
 function netWant(w) {
   if (NET.phase !== 'result') return;
+  if (NET.multi) {   // (V310) with more than two, the host decides for the room
+    if (!NET.host) { netResultNote(); return; }
+    NET.want = w; if (w === 'again') netHostStartMulti(NET.lastMap, true); else netHostPick(NET.rd + 1);
+    return;
+  }
   NET.want = w; netSet({ want: { m: NET.m, w } }); netResultNote();
   if (NET.host) netHostCheck();
 }
 function netResultNote() {
   if (state !== 'result' || NET.phase !== 'result') return;
+  if (NET.multi) { $('resNet').textContent = NET.host ? '‘한 판 더’ 또는 ‘캐릭터 다시 고르기’를 누르면 모두 함께 넘어갑니다.' : '방장(1P)이 다음 판을 정합니다…'; return; }
   const say = { again: '한 판 더', pick: '캐릭터 다시 고르기' };
   $('resNet').textContent = NET.want ? (NET.want === NET.oppWant ? '곧 시작합니다…' : '‘' + say[NET.want] + '’를 골랐습니다. 상대를 기다리는 중…' + (NET.oppWant ? ' (상대는 ‘' + say[NET.oppWant] + '’)' : ''))
     : NET.oppWant ? '상대가 ‘' + say[NET.oppWant] + '’를 골랐습니다.' : '두 사람이 같은 버튼을 누르면 다음 판으로 넘어갑니다.';
@@ -17644,6 +17895,7 @@ function netLeave(keepRand) {
   if (NET.unsub) { NET.unsub(); NET.unsub = null; }
   if (NET.room) { NET.room.leave().catch(() => {}); NET.room = null; }
   NET.peer = null; NET.oppPres = null; NET.phase = 'off';
+  NET.multi = false; NET.gmode = '1v1'; NET.guests = []; NET.gp = {}; NET.mp = {}; TEAM_SIDES = null; sel.length = 2; if (!sel[0]) sel[0] = []; if (!sel[1]) sel[1] = [];
   $('resNet').hidden = true; $('btnAgain').removeAttribute('aria-pressed'); $('btnReselect').removeAttribute('aria-pressed');
 }
 function netDraw() {   // over the fight: waiting for the other device, or the two having drifted apart
@@ -17655,7 +17907,7 @@ function netDraw() {   // over the fight: waiting for the other device, or the t
   }
   if (NET.desync) {
     ctx.font = '700 11px ' + BODY; ctx.fillStyle = 'rgba(255,110,110,.9)';
-    ctx.fillText('두 기기의 계산이 어긋났습니다. 두 화면이 서로 다를 수 있습니다.', W / 2, H - 14);
+    ctx.fillText('기기 사이의 계산이 어긋났습니다. 화면이 서로 다를 수 있습니다.', W / 2, H - 14);
   }
   ctx.restore();
 }
@@ -17673,7 +17925,11 @@ $('netPartySeg').addEventListener('click', e => {
   NET.n = +b.dataset.n; netSet({ n: NET.n });
   document.querySelectorAll('#netPartySeg button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
 });
-$('btnNetGo').addEventListener('click', () => { if (NET.host && NET.peer && NET.phase === 'lobby' && !wiping) { BGM.confirm(); netHostPick(1); } });
+$('btnNetGo').addEventListener('click', () => { if (netCanGo() && !wiping) { BGM.confirm(); netHostPick(1); } });
+$('netModeSeg').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || !NET.host || NET.phase !== 'lobby' || !GM[b.dataset.gm]) return;
+  NET.gmode = b.dataset.gm; netSet({ gm: NET.gmode }); netLobby();
+});
 $('btnNetBack').addEventListener('click', () => { if (NET.phase === 'wait' && !wiping) netRepick(); });
 $('btnNetLeave').addEventListener('click', () => { if (!wiping) goMenu(); });
 
