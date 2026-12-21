@@ -1449,9 +1449,15 @@ const CHARS = [
   { id: 'mitya', name: '미탸', title: '규칙 파괴자', el: 'electro', color: '#a970ff', body: '#2a2f4a', dark: '#141828', hair: '#e6e2f0', eye: '#b98cff', skin: '#fdeee8',
     speed: 320, jump: 770, weight: 0.95, atk: 1.15, jumps: 2, grav: 1, scale: 1.0, reach: 1.0, aiRange: 200,   // (atk 1.0 → 1.15, 2026-11-11: the user wanted more damage)
     skill: '법칙·변수 탐지', burst: '해석·융합의 이치', desc: '법구 번개형(스네즈나야 에너지 협회). 탐지 융합로를 띄워 융합 비콘을 모읍니다. 안정 모드는 비콘으로 별 초전도 사격을, 과열 모드는 강공격 「융합 폭발」로 비콘을 한꺼번에 터뜨립니다.' },
+  { id: 'anastasia', name: '아나스타샤', title: '스네즈나야의 여제', el: 'cryo', color: '#9fd8ff', body: '#a9c2f0', dark: '#2c4a96', hair: '#e6e8f2', eye: '#7fc0ff', skin: '#fdf2f0',
+    speed: 320, jump: 770, weight: 0.9, atk: 1.1, jumps: 2, grav: 1, scale: 1.02, reach: 1.0, aiRange: 220,
+    skill: '여제의 관 · 얼음 창', burst: '신세계', desc: '활 얼음형(스네즈나야의 여제). 스킬을 짧게 누르면 서포터 모드: 얼음 왕관이 아군 머리 위에 떠서, 아군이 때릴 때마다 하늘에서 얼음이 떨어집니다. 길게 누르면 메인 딜 모드: 얼음 창을 들고 창 캐릭터처럼 싸웁니다. 필살기는 메인 딜 모드면 하늘에서 거대한 얼음 창을 내리꽂고, 서포터 모드면 아군 피해를 올립니다.' },
+  { id: 'danika', name: '다니카', title: '겨울 궁전의 그림자', el: 'electro', color: '#9a6cff', body: '#1e1e2a', dark: '#0c0c14', hair: '#1f5a70', eye: '#8fe0e8', skin: '#fbeee8',
+    speed: 330, jump: 760, weight: 1.05, atk: 1.12, jumps: 2, grav: 1, scale: 1.04, reach: 1.25, aiRange: 80,
+    skill: '청소용 닻', burst: '세상을 정화하는 의식', desc: '대검 번개형(겨울 궁전의 메이드장). 스킬로 사슬 닻을 휘두르고 「폭풍의 닻」을 불러냅니다. 닻은 나가 있는 캐릭터를 따라다니며, 교체로 쉬는 동안엔 동료의 번개·얼음 공격에 맞춰 협공하고, 직접 싸울 땐 평타가 닻 휘두르기가 됩니다. 「정화 의지」가 가득 차면 스킬로 「정화의 의지」, 교체해 들어오면 「수호의 의지」가 나갑니다.' },
   { id: 'vesna', name: '베스나', title: '봄의 검', el: 'anemo', color: '#62e6b4', body: '#2a7a7a', dark: '#163a3a', hair: '#f2d27a', eye: '#4ab0c0', skin: '#fdeee8',
     speed: 340, jump: 790, weight: 1.0, atk: 1.2, jumps: 2, grav: 1, scale: 1.0, reach: 1.05, aiRange: 76,
-    skill: '승리의 기술', burst: '차리차를 위하여!', desc: '한손검 근접형. 바람 검 상태가 되어 평타에 바람을 싣고, 스킬을 다시 누를 때마다 더 강한 바람 검기(최대 3단계)를 날리며, 필살기로 정령 검을 소환합니다.' },
+    skill: '승리의 기술', burst: '차리차를 위하여!', desc: '한손검 근접형(봄의 검). 스킬로 정령 검을 불러 주변을 베고 「무장 태세」에 들어갑니다. 평타가 바람이 되고 맞힐 때마다 바람 깃이 함께 칩니다. 태세 중 스킬은 「검의 정수」를 써서 상대를 꿰뚫고 지나가는 돌진 베기 「바람의 검」(1→2→3단계)이 됩니다.' },
   { id: 'linnea', name: '린네아', title: '극지의 탐사원', el: 'geo', color: '#f5b83d', body: '#c0303a', dark: '#5a1a20', hair: '#f8b8b0', eye: '#e0406a', skin: '#fdeee8',
     speed: 325, jump: 780, weight: 0.9, atk: 0.97, jumps: 2, grav: 1, scale: 0.97, reach: 1.0, aiRange: 200,
     skill: '대응책: 루미의 함성!', burst: '메모: 극한 생존 가이드', desc: '활 지원형. 동료 루미를 불러 결정을 쏘게 하고, 스킬을 다시 누를 때마다 루미가 커지며 내려찍으며, 필살기로 루미의 일격과 함께 회복합니다.' },
@@ -3092,7 +3098,7 @@ function moonParty(o, kind) {
 // Stellar reactions (Snezhnaya): with one of these in the attacker's party, Superconduct and Cryo Swirl turn into their stellar forms.
 // The Cryo Traveler counts too. Vodyanitsa in the party makes the star vortex wander after the foe.
 const FANCY_COL = { '달감전': '#9d7bff', '달개화': '#58d66a', '달결정': '#e8b93a', '별 초전도': '#7f9cff', '별 확산': '#2fcfb4' };   // lunar / stellar reactions: their damage numbers use fancyNum, coloured by the striking element (these are only fallbacks)
-const STAR = { conduct: ['sandrone', 'odette', 'mitya'], swirl: ['odette', 'vesna'] };
+const STAR = { conduct: ['sandrone', 'odette', 'mitya', 'anastasia', 'danika'], swirl: ['odette', 'vesna', 'anastasia'] };
 function starParty(o, kind) {
   const team = (game.teams && o.idx >= 0 && game.teams[o.idx]) || [o];
   return team.some(m => m.def && (STAR[kind].includes(m.def.id) || (isTrav(m.def.id) && m.def.el === 'cryo')));
@@ -3209,6 +3215,7 @@ function reaction(o, t, aura, inc) {
                  track: t, trackY: true, vis: 'boom', color: '#bcd0ff', fancy: '#7f9cff' });
             flare(t.x, cy, 80, '#bcd0ff', { rays: 10, life: 0.4 });
           }
+          if (sideHas(o, 'danika')) r.dmgAdd += 2;   // (V312) Danika: Stellar-Conduct's base damage up
           const f0 = polestarAt(o);
           if (f0) { f0.x = t.x; f0.y = t.y; f0.life = f0.age + POLESTAR_T; f0.stack = Math.min(3, f0.stack + 1); }
           else hb({ owner: o, shape: 'circle', x: t.x, y: t.y, r: POLESTAR_R, life: POLESTAR_T, harmless: true, persist: true, polestar: true, stack: 1, vis: 'polestar' });
@@ -3438,6 +3445,7 @@ function applyHit(h, t) {
   const g = game, o = h.owner, c = hbCenter(h);
   const dirX = h.radial ? (Math.sign(t.x - c.x) || o.dir) : (h.proj ? (Math.sign(h.vx) || h.sdir) : h.sdir);
   let dmg = h.dmg * o.def.atk * (o.buff ? o.buff.mul : 1), kbMul = h.kb, broke = false;
+  dmg *= kitDmgMul(o, t, h);   // (V312)
   if (o.reso || t.reso) dmg *= resoDmg(o, t);
   const armor = t.idx >= 0 && dehyaArmored(t);   // Dehya in her sanctuary or her burst
   if (armor) dmg *= 0.75;
@@ -3640,7 +3648,7 @@ function startAct(f, kind, dur, opts) {
 // A player's attack goes the way the held direction key points (A left, D right), even mid-combo or on the same frame as the turn.
 // Not for bow and catalyst users while they shoot: they keep turning toward the opponent. faceLock keeps Clorinde's pistol from turning.
 function faceHeld(f, inp) {
-  const id = f.def.id, shoots = (WEAPON[id].cls === 'bow' && !(f.buff && f.buff.blades)) || (isRanged(id) && !(f.buff && f.buff.rush));   // (Varesa's masked rush goes where she is pointed)
+  const id = f.def.id, shoots = (WEAPON[id].cls === 'bow' && !(f.buff && (f.buff.blades || f.buff.spear))) || (isRanged(id) && !(f.buff && (f.buff.rush || f.buff.spear)));   // (Varesa's masked rush goes where she is pointed)
   const m = f.ctrl === 'cpu' || shoots ? 0 : (inp.right ? 1 : 0) - (inp.left ? 1 : 0);
   if (m) f.dir = m;
   f.faceLock = !!m;
@@ -3672,7 +3680,7 @@ const WEAPON = {
   yoimiya: { cls: 'bow', len: 22 }, kokomi: { cls: 'catalyst', len: 14 }, itto: { cls: 'sword', len: 58, heavy: true }, dehya: { cls: 'sword', len: 56, heavy: true },
   chiori: { cls: 'sword', len: 44 }, xilonen: { cls: 'sword', len: 44 }, mizuki: { cls: 'catalyst', len: 14 }, varesa: { cls: 'catalyst', len: 14 },
   ineffa: { cls: 'polearm', len: 76 }, lauma: { cls: 'catalyst', len: 14 }, escoffier: { cls: 'polearm', len: 76 },
-  jean: { cls: 'sword', len: 44 }, odette: { cls: 'sword', len: 44 }, vodyanitsa: { cls: 'catalyst', len: 14 }, mitya: { cls: 'catalyst', len: 14 }, vesna: { cls: 'sword', len: 46 }, linnea: { cls: 'bow', len: 22 },
+  jean: { cls: 'sword', len: 44 }, odette: { cls: 'sword', len: 44 }, vodyanitsa: { cls: 'catalyst', len: 14 }, mitya: { cls: 'catalyst', len: 14 }, anastasia: { cls: 'bow', len: 22 }, danika: { cls: 'sword', len: 56, heavy: true }, vesna: { cls: 'sword', len: 46 }, linnea: { cls: 'bow', len: 22 },
 };
 // Bows and catalysts attack from range. Two catalyst users stay melee: Wriothesley boxes with his gauntlets and Nefer kicks.
 // which set of hit sounds an attacker's basic attacks use
@@ -3681,9 +3689,11 @@ function hitClass(o) {
   if (!w) return null;   // the stage's own hazards (owner STAGE) have no weapon
   if (id === 'wriothesley' || id === 'nefer') return 'punch';
   if (b.blades || b.jackal) return 'slash';
+  if (b.spear) return 'stab';
   if (b.gun) return 'arrow';
   return w.heavy ? 'heavy' : w.cls === 'sword' ? 'slash' : w.cls === 'polearm' ? 'stab' : w.cls === 'bow' ? 'arrow' : 'magic';
 }
+const wclsOf = f => f.buff && f.buff.blades ? 'sword' : f.buff && f.buff.spear ? 'polearm' : WEAPON[f.def.id].cls;   // (V313) the weapon a stance puts in their hands
 const isRanged = id => WEAPON[id].cls === 'bow' || (WEAPON[id].cls === 'catalyst' && id !== 'wriothesley' && id !== 'nefer');
 // Keyframes are [arm angle, hand extension, body lean, body lunge]; the swing eases idle -> windup (w) -> strike (s) -> idle.
 const IDLE_POSE = [0.9, 0, 0, 0];
@@ -3771,6 +3781,8 @@ const SKILL_SWING = {
   odette: { w: [-1.0, -2, -0.2, -3], s: [-2.2, 8, -0.1, 0] },
   vodyanitsa: { w: [-0.6, -6, -0.1, -2], s: [0.0, 14, 0.15, 6] },
   mitya: { w: [-0.6, -6, -0.1, -2], s: [0.0, 14, 0.15, 6] },
+  anastasia: { w: [0.0, 0, -0.05, -2], s: [0.0, 8, 0.1, 4] },
+  danika: { w: [-2.1, -4, -0.3, -6], s: [1.4, 10, 0.4, 14] },
   vesna: { w: [-1.0, -2, -0.2, -3], s: [-2.2, 8, -0.1, 0] },
   linnea: { w: [0.0, 0, -0.05, -2], s: [0.0, 8, 0.1, 4] },
 };
@@ -3783,7 +3795,7 @@ function armPose(f, pOv) {
   const p = clamp(pOv ?? (1 - a.t / a.dur), 0, 1);
   let k, w, se;
   if (a.kind === 'atk' && a.up) { k = UPPER_SWING; w = 0.13; se = 0.53; }
-  else if (a.kind === 'atk') { const s = atkSpec(f); k = SWING[f.buff && f.buff.blades ? 'sword' : WEAPON[f.def.id].cls][f.combo]; w = s.delay / s.dur; se = (s.delay + s.life) / s.dur;
+  else if (a.kind === 'atk') { const s = atkSpec(f); k = SWING[wclsOf(f)][f.combo]; w = s.delay / s.dur; se = (s.delay + s.life) / s.dur;
     if (a.charged && WEAPON[f.def.id].heavy && !(f.buff && f.buff.blades)) { w = 0.3; se = 0.46; } }   // greatsword charged attack: the swing comes down as its hit lands (0.36 s of 0.85)
   else if (a.kind === 'skill') { k = SKILL_SWING[f.def.id]; w = 0.38; se = 0.62; }
   else { k = BURST_SWING; w = 0.3; se = 0.6; }
@@ -3791,7 +3803,7 @@ function armPose(f, pOv) {
   if (p < w) { from = IDLE_POSE; to = k.w; u = easeOut(p / w); }
   else if (p < se) { from = k.w; to = k.s; u = easeOut((p - w) / (se - w)); }
   else { from = k.s; to = IDLE_POSE; u = (p - se) / (1 - se); u = u * u * (3 - 2 * u); }
-  const ranged = a.kind === 'atk' && ((isRanged(f.def.id) && !(f.buff && f.buff.blades)) || !!(f.buff && f.buff.gun)), aiming = ranged && WEAPON[f.def.id].cls === 'bow';
+  const ranged = a.kind === 'atk' && ((isRanged(f.def.id) && !(f.buff && (f.buff.blades || f.buff.spear))) || !!(f.buff && f.buff.gun)), aiming = ranged && WEAPON[f.def.id].cls === 'bow';
   return {
     ang: lerp(from[0], to[0], u) + (ranged ? f.aim : 0), ext: lerp(from[1], to[1], u), lean: lerp(from[2], to[2], u), lunge: lerp(from[3], to[3], u),
     strike: p >= w && p < se ? (p - w) / (se - w) : -1,
@@ -3864,6 +3876,8 @@ const FINISH_FX = {
   odette(f, x, y) { puff(x, y, '#e8f4ff', 16, 240, 0.5, 4); spark(x, y, '#86c8ff', 60); },
   vodyanitsa(f, x, y) { puff(x, y, '#bfeaff', 18, 260, 0.6, 4); spark(x, y, '#3fa9ff', 55); },
   mitya(f, x, y) { puff(x, y, '#e2d0ff', 18, 260, 0.6, 4); spark(x, y, '#a970ff', 58); },
+  anastasia(f, x, y) { puff(x, y, '#e8f8ff', 20, 260, 0.6, 4); spark(x, y, '#9fd8ff', 60); flare(x, y, 70, '#dff6ff', { rays: 12, life: 0.4 }); },
+  danika(f, x, y) { puff(x, y, '#e0d0ff', 18, 280, 0.6, 4); spark(x, y, '#9a6cff', 64); bolt(x - 40, y - 60, x, y, '#c8a8ff'); },
   vesna(f, x, y) { puff(x, y, '#e8fff4', 14, 280, 0.5, 3); spark(x, y, '#62e6b4', 62); },
   linnea(f, x, y) { puff(x, y, '#ffe9a8', 14, 240, 0.5, 4); spark(x, y, '#f5b83d', 56); },
   ayato(f, x, y) { puff(x, y, '#9fd4ff', 18, 260, 0.5, 4, 300); spark(x, y, '#4a8fe0', 60); },
@@ -4034,7 +4048,8 @@ function uppercut(f) {
 function doAttack(f) { atkTag = true; try { return doAttack0(f); } finally { atkTag = false; } }
 function doAttack0(f) {
   f.stat.moves.atk++;
-  if (f.buff && f.buff.rush) { varesaRush(f); return; }   // Varesa masked: every basic attack is the grabbing rush
+  if (f.buff && f.buff.rush) { varesaRush(f); return; }
+  if (f.def.id === 'danika' && danAnchor(f, true)) { danSwing(f); return; }   // (V314) her anchor swings   // Varesa masked: every basic attack is the grabbing rush
   if (f.ks && !f.upHeld && kinichLoop(f)) return;   // Kinich in Nightsoul's Blessing: the Loop Shot (out of reach: his plain attack)
   if (f.buff && f.buff.yaksha && !f.onGround) { plunge(f); return; }
   if (f.upHeld) { uppercut(f); return; }
@@ -4046,9 +4061,9 @@ function doAttack0(f) {
   startAct(f, 'atk', s.dur * slow, { slow: 0.3 });
   if (rainOn(f)) rainSwords(f);
   if (f.buff && f.buff.gun) { shootBullet(f, n, s); return; }   // Clorinde in her stance
-  const blades = f.buff && f.buff.blades;   // Tartaglia's stance: melee instead of arrows
-  if (!blades && WEAPON[f.def.id].cls === 'bow') { shootArrow(f, n, s); return; }
-  if (!blades && isRanged(f.def.id)) { shootOrb(f, n, s); return; }
+  const blades = f.buff && f.buff.blades, spear = !!(f.buff && f.buff.spear);   // Tartaglia's stance, Anastasia's spear: melee instead of arrows
+  if (!blades && !spear && WEAPON[f.def.id].cls === 'bow') { shootArrow(f, n, s); return; }
+  if (!blades && !spear && isRanged(f.def.id)) { shootOrb(f, n, s); return; }
   if (f.def.id === 'nefer') {   // 1: a high kick · 2: a spinning sweep low and wide · 3: down from the top of her leap, tall
     const rm = f.def.reach, fin = n === 3;
     if (f.onGround) f.vx = f.dir * (fin ? 240 : 150);
@@ -4061,16 +4076,16 @@ function doAttack0(f) {
   const bel = (f.buff && f.buff.el) || (f.mir && f.mir.n ? 'dendro' : null);   // Hu Tao's buff puts her element on every hit (and Alhaitham's mirrors make his dendro)
   const wide = f.buff && f.buff.reach || 1, rm = f.def.reach * wide;   // Nilou's skill doubles the reach of her basic attacks
   const mh = hb({ owner: f, follow: true, ox: s.ox * rm, oy: 34, w: s.w * rm, h: s.h * (wide > 1 ? 1.5 : 1), delay: s.delay * slow, life: s.life * slow, dmg: s.dmg * (heavy ? 1.4 : 1), kb: s.kb, ang: s.ang,
-       el: bel || (n === 3 ? f.def.el : null), vis: f.def.id === 'arlecchino' ? (bel ? 'none' : 'slash') : f.def.id === 'nefer' ? 'kick' : f.buff && f.buff.jackal ? 'claw' : WEAPON[f.def.id].cls === 'polearm' && n < 3 && !(f.buff && f.buff.musou) ? 'thrust' : 'slash', color: bel || n === 3 ? EL[f.def.el].color : '#e8ecff',
+       el: bel || (n === 3 ? f.def.el : null), vis: f.def.id === 'arlecchino' ? (bel ? 'none' : 'slash') : f.def.id === 'nefer' ? 'kick' : f.buff && f.buff.jackal ? 'claw' : wclsOf(f) === 'polearm' && n < 3 && !(f.buff && f.buff.musou) ? 'thrust' : 'slash', color: bel || n === 3 ? EL[f.def.el].color : '#e8ecff',
        onStart: n === 3 ? h => { const c = hbCenter(h); FINISH_FX[f.def.id](f, c.x, c.y); }
          : f.def.id === 'arlecchino' && bel ? h => { const c = hbCenter(h); puff(c.x, f.y - 4, '#ff7a3a', 5, 120, 0.4, 3, -260); } : null });   // her burning swings leave little flames at her feet
   secondEl(f, mh);
   if (n === 3) mh.n3 = true;   // (a finisher: Zibai's Lunar Phase Shift reads it)
-  { const cls = WEAPON[f.def.id].cls, st = mh.onStart;   // the swing's own light (see swingFx)
+  { const cls = wclsOf(f), st = mh.onStart;   // the swing's own light (see swingFx)
     if (cls === 'sword' || cls === 'polearm' || blades) mh.onStart = h => { swingFx(f, h, blades ? 'sword' : cls, n); if (st) st(h); }; }
   if (f.def.id === 'arlecchino' && bel)   // her burning scythe: the ribbon is drawn on its own, so it stays up longer than the brief hit
     hb({ owner: f, follow: true, ox: s.ox * rm, oy: 34, w: s.w * rm, h: s.h, delay: s.delay * slow, life: 0.28, el: 'pyro', harmless: true, persist: true, vis: n === 3 ? 'bloodring' : 'bloodslash' });
-  { const cls = WEAPON[f.def.id].cls; if (!(cls === 'sword' || cls === 'polearm' || blades)) SFX.play('swing'); }   // (blades: swingFx plays the swing as it lands)
+  { const cls = wclsOf(f); if (!(cls === 'sword' || cls === 'polearm' || blades)) SFX.play('swing'); }   // (blades: swingFx plays the swing as it lands)
 }
 // Charged attack (hold the attack key). What it does depends on the weapon:
 //   claymore: one huge sweep · sword: a quick flurry · polearm: rapid thrusts (Hu Tao and Cyno charge forward with the spear)
@@ -4091,7 +4106,8 @@ function doCharged(f) {
   try { chargedAttack(f); } finally { hbSrc = prev; }
 }
 function chargedAttack(f) {
-  const id = f.def.id, wp = WEAPON[id], cls = f.buff && f.buff.blades ? 'sword' : wp.cls, foe = foeOf(f), S = f.def.scale;
+  if (f.def.id === 'danika' && danAnchor(f, true)) { danSwing(f); return; }   // (V314) no charged attack while the anchor is out
+  const id = f.def.id, wp = WEAPON[id], cls = wclsOf(f), foe = foeOf(f), S = f.def.scale;
   const el = (f.buff && f.buff.el) || f.def.el, col = EL[el].color;
   const wide = f.buff && f.buff.reach || 1, rm = f.def.reach * wide;
   const fx = h => { const c = hbCenter(h); FINISH_FX[id](f, c.x, c.y); };
@@ -5248,26 +5264,48 @@ const SKILLS = {
          } });
     puff(f.x - f.dir * 34, f.y - 96, '#d8c4ff', 16, 220, 0.5, 4); SFX.play('heavy');
   },
-  vesna(f) {   // The Art of Victory: 8 s with a blade of wind (her basic attacks carry anemo). Pressed again in it: the Windborne Sword,
-               // stronger each time (1, 2, 3); the third, a great cut, ends the state
-    if (f.buff && f.buff.vesna) {
-      const lv = f.buff.lv = (f.buff.lv || 0) + 1;
-      startAct(f, 'skill', 0.34, { slow: 0.2 }); f.cd = lv < 3 ? 0.9 : 7;
-      if (lv < 3) {
-        for (let i = 0; i < lv; i++)
-          hb({ owner: f, proj: true, anchor: true, shape: 'circle', r: 18 + lv * 4, ox: 40, oy: 40 + (i - (lv - 1) / 2) * 26, vx: f.dir * 980, vy: 0, delay: 0.08 + i * 0.06, life: 0.55,
-               dmg: lv === 1 ? 6 : 5, kb: 0.85, ang: 30, el: 'anemo', vis: 'crescent', color: '#62e6b4', trail: true });
-      } else {
-        hb({ owner: f, follow: true, ox: 110, oy: 40, w: 240, h: 140, delay: 0.1, life: 0.14, dmg: 10, kb: 1.5, ang: 32, el: 'anemo', persist: true, vis: 'slashbig', color: '#62e6b4',
-             onStart: h => { game.shake = Math.max(game.shake, 8); SFX.play('heavy'); } });
-        hb({ owner: f, shape: 'circle', follow: true, ox: 110, oy: 40, r: 150, delay: 0.1, life: 0.5, harmless: true, persist: true, vis: 'windburst' });
-        f.buff.t = Math.min(f.buff.t, 0.3);
-      }
+  anastasia(f) {   // Crowned with 「Love」 (tap) or Clad in 「Honor」 (hold): which one is decided 0.3 s in, by whether the key is still held
+    startAct(f, 'skill', 0.32, { slow: 0.3 }); f.cd = ANA.cd;
+    hb({ owner: f, follow: true, ox: 0, oy: 0, w: 0, h: 0, life: 0.3, harmless: true, persist: true, vis: 'none', onEnd: h => anaChoose(h.owner, !!h.owner.skillHeld) });
+    puff(f.x, f.y - 60, '#dff6ff', 10, 160, 0.4, 3);
+  },
+  danika(f) {   // (V314) Scouring Anchor / Will to Purge
+    const an = danAnchor(f, true);
+    if (an && (f.danWill || 0) >= 100) {   // Will to Purge -> Maid: Cleaner
+      startAct(f, 'skill', 0.42, { slow: 0.25 }); f.cd = Math.max(f.cd, 0.6);
+      f.danWill = 0; f.danForm = 'clean'; an.purges = (an.purges || 0) + 1; an.purgeAt = game.time;
+      danBlast(f, f.x, f.y, DAN.purge * ((f.danPurgeUntil || 0) > game.time ? 1.5 : 1), 'danPurge');
+      if (an.purges >= DAN.purges) { an.life = an.age - an.delay + 0.3; }   // the fifth one uses the anchor up
       return;
     }
-    startAct(f, 'skill', 0.3, { slow: 0.3 }); f.cd = 0.9;
-    f.buff = { t: 8, mul: 1.18, el: 'anemo', vesna: true, lv: 0 };
-    hb({ owner: f, shape: 'circle', follow: true, radial: true, ox: 0, oy: 38, r: 90, life: 0.12, dmg: 3, kb: 0.7, ang: 70, el: 'anemo', persist: true, vis: 'updraft' });
+    if (f.cd > 0.05 && an) return;
+    startAct(f, 'skill', 0.45, { slow: 0.25 }); f.cd = DAN.cd;
+    hb({ owner: f, shape: 'circle', follow: true, radial: true, ox: 0, oy: 40, r: 150, delay: 0.14, life: 0.12, dmg: DAN.slam, kb: 0.9, ang: 65, el: 'electro', persist: true, danFx: true, vis: 'none',
+         onStart: () => { game.shake = Math.max(game.shake, 5); SFX.play('heavy'); } });
+    hb({ owner: f, follow: true, ox: 0, oy: 40, x: f.x, y: f.y, life: 0.5, harmless: true, persist: true, vis: 'shOver', show: 'danWhirl' });
+    if (an) return;   // pressed again while it is out: the swing, but no new anchor (its time is not renewed)
+    f.danWill = f.danWill || 0; f.danForm = null;
+    hb({ owner: f, x: f.x, y: f.y - 70, delay: 0.3, life: DAN.life, harmless: true, persist: true, vis: 'shOver', show: 'danAnchor', danAnchor: true, purges: 0,
+         onTick: (h, dt) => {   // it follows whoever of her slot is on the stage, hovering behind their shoulder
+           const on = game.fighters[h.owner.idx], k = Math.min(1, dt * 7);
+           h.x = lerp(h.x, on.x - on.dir * 46, k); h.y = lerp(h.y, on.y - 78 + Math.sin(h.age * 2.6) * 5, k);
+         },
+         onEnd: h => { h.owner.danForm = null; } });
+  },
+  vesna(f) {   // (V314) The Art of Victory -> Armed for Action; in it: Windborne Sword
+    if (f.buff && f.buff.vesna) {
+      const b = f.buff;
+      if ((b.ess || 0) < 1) { f.cd = 0.25; return; }   // no Sword Essence left
+      b.ess--; const lv = b.lv = Math.min(3, (b.lv || 0) + 1);
+      f.cd = 0.55; vesDash(f, lv);
+      if (lv === 3 && ++b.lv3 >= VES.lv3Max) b.t = Math.min(b.t, 0.5);   // the third great cut ends the mode
+      return;
+    }
+    startAct(f, 'skill', 0.36, { slow: 0.3 }); f.cd = 0.6;
+    f.buff = { t: VES.mode, mul: 1.1, el: 'anemo', vesna: true, lv: 0, lv3: 0, ess: 2, pins: 0, cdAfter: VES.cdAfter };
+    hb({ owner: f, shape: 'circle', follow: true, radial: true, ox: 0, oy: 40, r: 135, delay: 0.1, life: 0.12, dmg: 4, kb: 0.8, ang: 65, el: 'anemo', persist: true, vis: 'none' });
+    hb({ owner: f, follow: true, ox: 0, oy: 40, x: f.x, y: f.y, life: 0.55, harmless: true, persist: true, vis: 'shOver', show: 'vesSummon' });
+    SFX.play('swing');
   },
   linnea(f) {   // Lumi's Battle Cry: Lumi comes out (6 s) and throws crystals at the opponent. Pressed again while Lumi is out: Lumi grows and
                 // pounces on them; the third pounce is the biggest and sends Lumi back
@@ -5418,6 +5456,7 @@ function zbCrystal(o, x, y, big) {   // moon crystals bursting out where a Lunar
 function kitOnHit(h, o, t, dmg) {   // after a blow lands (see the note above sideHas)
   const g = game; if (o.idx < 0 || !o.def) return;
   const basic = h.basic && !h.kitFx;
+  kitOnHit312(h, o, t, basic);   // (V312)
   if (o.def.id === 'zibai') {
     const b = o.buff && o.buff.zb ? o.buff : null;
     if (b && basic) {
@@ -5483,6 +5522,317 @@ function mityaFusion(f, foe) {   // every beacon he holds goes off at once at th
   ftext(f.x, f.y - 116, '융합 폭발 ×' + n, '#ffb07a', 15 + n, 0.8);
 }
 // Heal whoever is on the field for this owner's side, by up to amt %.
+// (V312) Anastasia and Danika
+const ANA = { cd: 10, crown: 10, every: 0.55, fall: 1.7, spear: 10, boost: 1.25, boostT: 10, lance: 15, lanceR: 150, rise: 0.45, hold: 0.45, height: 240, lanceS: 1.5 };
+const anaAllies = A => {   // the fighters on the stage on Anastasia's side (her slot, and her partner's in a 2-on-2)
+  const me = game.fighters[A.idx];
+  return game.fighters.filter(m => m && !m.dead && (m.idx === A.idx || sameSide(m, me)));
+};
+const anaCrownOf = o => game.hits.find(c => c.anaSup && !c.dead && (c.owner.idx === o.idx || sameSide(game.fighters[c.owner.idx], o))) || null;
+function anaChoose(f, hold) {   // 0.3 s after her skill: still holding = main-damage mode (the ice spear), else support mode (the crown)
+  if (!game || f.dead || game.fighters[f.idx] !== f) return;
+  for (const h of game.hits) if (h.owner === f && (h.anaSup || h.show === 'anaCrown')) h.dead = true;   // one mode at a time
+  if (hold) {
+    f.buff = { t: ANA.spear, mul: 0.95, el: 'cryo', spear: true, reach: 1.25 };
+    hb({ owner: f, follow: true, ox: 0, oy: 104, x: f.x, y: f.y, life: ANA.spear, harmless: true, persist: true, vis: 'shOver', show: 'anaCrown',
+         onTick: h => { if (!f.buff || !f.buff.spear || game.fighters[f.idx] !== f) h.dead = true; } });
+    flare(f.x + f.dir * 30, f.y - 40, 70, '#dff6ff', { rays: 8, life: 0.4 }); puff(f.x + f.dir * 30, f.y - 40, '#e8f8ff', 16, 240, 0.5, 3); SFX.play('heavy');
+    return;
+  }
+  if (f.buff && f.buff.spear) f.buff = null;
+  hb({ owner: f, x: f.x, y: f.y, life: ANA.crown, harmless: true, persist: true, vis: 'shOver', show: 'anaSup', anaSup: true, next: 0, cast: 0,
+       onTick: (h, dt) => { const on = game.fighters[h.owner.idx]; h.x = on.x; h.y = on.y; h.cast = Math.max(0, h.cast - dt); } });
+  for (const m of anaAllies(f)) { flare(m.x, m.y - 104 * m.def.scale, 50, '#ffe6a0', { rays: 6, life: 0.35 }); puff(m.x, m.y - 104 * m.def.scale, '#fff4d0', 10, 180, 0.5, 3); }
+  SFX.play('swing');
+}
+function anaIce(A, t) {   // support mode: ice dropped from the sky on whoever her side just hit
+  hb({ owner: A, proj: true, shape: 'circle', r: 22, x: t.x - 36, y: t.y - 330, vx: 120, vy: 1300, life: 0.3, dmg: ANA.fall, kb: 0.3, ang: 70, el: 'cryo',
+       persist: true, anaFx: true, kitFx: true, vis: 'shOver', show: 'anaIcicle' });
+}
+const DAN = { cd: 10, life: 15, slam: 4, coR: 300, coCd: 1.5, co: 2.4, shredR: 260, purge: 9, protect: 7, shield: 9, purges: 5, rite: 12,
+  sky: { h: 185, rise: 0.28, sweep: 0.72, lock: 0.92, slam: 1.08, T: 1.24, R: 165, aura: 2, cut: 3, dmg: 8 } };   // (V317) her burst: up, a sweep of the anchor from the sky, then the slam
+const VES = { mode: 12, cdAfter: 9, cut: [4, 5, 6.5], blade: 4.5, bladeHit: 1.3, bladeFin: 5, pin: 0.9, lv3Max: 3 };
+function danWill(f, v) {   // her Will to Cleanse (0..100)
+  if (!f || f.def.id !== 'danika') return;
+  const was = f.danWill || 0; f.danWill = Math.min(100, was + v);
+  if (was < 100 && f.danWill >= 100) { const on = game.fighters[f.idx]; flare(on.x, on.y - 60, 60, '#e6dcff', { rays: 8, life: 0.4 }); }
+}
+function danBlast(f, x, y, dmg, show) {   // Will to Purge / Will to Protect: a wide electro blast; it bursts in stellar light on a chilled opponent
+  hb({ owner: f, shape: 'circle', x, y: y - 40, r: 175, life: 0.14, dmg, kb: 1.35, ang: 55, el: 'electro', radial: true, persist: true, danFx: true, vis: 'boom', color: '#c8a8ff',
+       onHit: (h, t) => { if (t.aura && t.aura.el === 'cryo') { t.vuln = Math.max(t.vuln || 0, 1.5); flare(t.x, t.y - 40, 70, '#e6dcff', { rays: 10, life: 0.4 }); } } });
+  hb({ owner: f, x, y: y - 40, life: 0.7, harmless: true, persist: true, vis: 'shOver', show });
+  for (let i = 0; i < 6; i++) { const a = i * 1.047; bolt(x, y - 40, x + Math.cos(a) * 170, y - 40 + Math.sin(a) * 90, i % 2 ? '#9a6cff' : '#e6dcff'); }
+  game.shake = Math.max(game.shake, 9); SFX.play('heavy');
+}
+function danSky(f, foe) {   // (V317) her burst: horns of lightning burst up round her as she leaps, the anchor is whirled overhead, sweeps through the opponent, comes round again and is slammed down
+  const B = DAN.sky, x0 = f.x, y0 = f.y, top = y0 - B.h;
+  f.act.t = f.act.dur = B.T; f.act.slow = 0; f.onGround = false;
+  for (const show of ['danAura', 'danAuraF']) hb({ owner: f, follow: true, ox: 0, oy: 40, x: f.x, y: f.y, life: 1.9, harmless: true, persist: true, vis: show === 'danAura' ? 'shUnder' : 'shOver', show });
+  for (const delay of [0.05, 0.2]) hb({ owner: f, shape: 'circle', radial: true, x: x0, y: y0 - 40, r: 155, delay, life: 0.08, dmg: B.aura, kb: 0.15, ang: 80, el: 'electro', persist: true, danFx: true, vis: 'none' });   // the aura itself burns those beside her
+  const aim = h => {
+    const ok = foe && !foe.dead, tx = ok ? foe.x : f.x + f.dir * 150, gp = groundBelow({ x: tx, y: (ok ? foe.y : y0) - 4 });
+    h.tx = tx; h.ty = gp ? gp.y : (ok ? foe.y : y0); h.my = ok ? foe.y - 34 : h.ty - 34;
+  };
+  const sk = hb({ owner: f, x: f.x, y: f.y - 70, life: B.T + 0.6, harmless: true, persist: true, vis: 'shOver', show: 'danSky', sdir: f.dir, tx: f.x, ty: y0, my: y0, ay: y0 - 34, swept: false, slammed: false,
+    onTick: (h, dt) => {
+      const e = h.age - h.delay;
+      if (h.slammed && e >= B.T) return;
+      if (f.dead || f.hitstun > 0 || !f.act || f.act.kind !== 'burst') { if (h.slammed) h.life = Math.min(h.life, e + 0.3); else h.dead = true; return; }
+      if (e < B.lock) {
+        aim(h); if (Math.abs(h.tx - f.x) > 6 && !(e > B.sweep - 0.12 && e < B.sweep + 0.1)) f.dir = sgn(h.tx - f.x);
+        let dx = clamp(h.tx - f.dir * 115, x0 - 330, x0 + 330); if (!groundBelow({ x: dx, y: y0 - 4 })) dx = x0;   // she drifts over in front of them, never out past the edge
+        f.x += (dx - f.x) * Math.min(1, dt * 7); h.sdir = f.dir;
+      }
+      f.y = e < B.rise ? lerp(y0, top, easeOut(e / B.rise)) : top + Math.sin((e - B.rise) * 6) * 4; f.vx = f.vy = 0; f.onGround = false;
+      h.x = f.x; h.y = f.y - 70;
+      h.ay = e < B.sweep ? h.my : h.ay + (h.ty - h.ay) * Math.min(1, dt * 14);
+      if (!h.swept && e >= B.sweep) {
+        h.swept = true; spark(h.tx, h.my, '#c8a8ff', 40); SFX.play('swing');
+        hb({ owner: f, shape: 'circle', radial: true, x: h.tx, y: h.my, r: 95, life: 0.08, dmg: B.cut, kb: 0.3, ang: 78, el: 'electro', persist: true, danFx: true, vis: 'none' });
+      }
+      if (!h.slammed && e >= B.slam) {
+        h.slammed = true; h.ay = h.ty; f.jumps = Math.max(f.jumps, 1);
+        hb({ owner: f, shape: 'circle', radial: true, x: h.tx, y: h.ty - 40, r: B.R, life: 0.14, dmg: B.dmg, kb: 1.55, ang: 64, el: 'electro', persist: true, danFx: true, vis: 'boom', color: '#c8a8ff' });
+        hb({ owner: f, x: h.tx, y: h.ty, life: 0.85, harmless: true, persist: true, vis: 'shUnder', show: 'danHorns' });
+        for (let k = 0; k < 8; k++) { const a = -Math.PI * (k + 0.5) / 8; bolt(h.tx, h.ty - 10, h.tx + Math.cos(a) * 200, h.ty - 10 + Math.sin(a) * 170, k % 2 ? '#7a8cff' : '#e6dcff'); }
+        flare(h.tx, h.ty - 30, 140, '#d8d0ff', { rays: 14, life: 0.45, streak: true }); dust(h.tx, h.ty, 12, 280);
+        game.waves.push({ x: h.tx, y: h.ty - 20, r: 30, R: B.R * 1.5, life: 0.5, max: 0.5, color: '#9a8cff' });
+        game.shake = Math.max(game.shake, 14); SFX.play('heavy');
+      }
+    } });
+  aim(sk);
+}
+const smooth01 = u => { u = clamp(u, 0, 1); return u * u * (3 - 2 * u); };
+function danSkyPath(h, e) {   // where the anchor is in her burst: [angle (as if she faced right), chain length to its tip, size]. One wheeling motion that passes the target at the sweep and again at the slam
+  const B = DAN.sky, dx = Math.max(30, Math.abs(h.tx - h.x)), dy = h.ay - h.y, at = Math.atan2(dy, dx), D = Math.hypot(dx, dy);
+  let g, R, s;
+  if (e < B.sweep) { const v = clamp(e / B.sweep, 0, 1); g = -1.7 * (1 - Math.pow(v, 1.5)); R = e < 0.55 ? lerp(85, 150, smooth01(e / 0.5)) : lerp(150, D, smooth01((e - 0.55) / (B.sweep - 0.55))); s = lerp(0.8, 1.25, smooth01(e / 0.6)); }
+  else { const v = clamp((e - B.sweep) / (B.slam - B.sweep), 0, 1); g = 0.45 * v + 0.55 * v * v; R = v < 0.45 ? lerp(D, 185, smooth01(v / 0.45)) : lerp(185, D, smooth01((v - 0.45) / 0.5)); s = lerp(1.25, 2.1, smooth01(v * 1.2)); }
+  return [at + g * Math.PI * 2, R, s];
+}
+function danSwingPath(n, t) {   // her three swings, each starting where the last one ended: over the top and down, up from below and round behind, over again into the ground
+  const u = clamp(t / 0.27, 0, 1), e = 1 - Math.pow(1 - u, 2.2), k = clamp((t - 0.27) / 0.15, 0, 1);
+  if (n === 2) return [lerp(1.3, -2.5, e) - 0.35 * easeOut(k), lerp(110, 176, smooth01(u * 1.8)) - 45 * k, 1.05];
+  if (n === 3) return [lerp(-2.85, 0.62, e), lerp(120, 186, smooth01(u * 1.6)), lerp(1.05, 1.4, smooth01(u * 1.5))];
+  return [lerp(-2.7, 1.0, e) + 0.3 * easeOut(k), lerp(100, 174, smooth01(u * 1.7)) - 45 * k, 1.05];
+}
+const DAN_VIS = new WeakMap();   // where the anchor is drawn (looks only: the game itself uses the hitbox's own place, so both sides of an online match agree)
+function danHang(cx, cy, rot, s, al, hot) { ctx.save(); ctx.translate(cx, cy); ctx.rotate(rot); ctx.translate(0, 38 * s); drawAnchor(s, al, hot); ctx.restore(); }   // the anchor by its middle, rot 0 = hanging straight
+function danTrail(at, N, dt, al) {   // the violet-to-white ribbon the anchor's crown leaves behind; at(back) -> [tip x, tip y, inner x, inner y] that many seconds ago
+  N *= 2; dt /= 2; al *= 0.9;
+  ctx.save(); ctx.globalCompositeOperation = 'source-over'; ctx.lineCap = 'butt';
+  const P = []; for (let i = 0; i <= N; i++) P.push(at(i * dt));
+  const wd = i => Math.pow(1 - i / N, 0.7) * 0.95 + 0.02, inn = (p, w) => [p[0] + (p[2] - p[0]) * w, p[1] + (p[3] - p[1]) * w];
+  for (let i = 0; i < N; i++) {
+    const a = P[i], b = P[i + 1], q = 1 - i / N, A = inn(a, wd(i)), B = inn(b, wd(i + 1)); if (Math.hypot(a[0] - b[0], a[1] - b[1]) < 0.3) continue;
+    ctx.globalAlpha = 0.62 * al * q; ctx.fillStyle = `rgb(${Math.round(70 + 130 * q * q)},${Math.round(56 + 130 * q * q)},${Math.round(214 + 41 * q)})`;
+    ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.lineTo(B[0], B[1]); ctx.lineTo(A[0], A[1]); ctx.closePath(); ctx.fill();
+    ctx.globalAlpha = al * q; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3.2 * q; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+  }
+  ctx.restore();
+}
+function danHorn(sd, X, H, W, al, t, seed) {   // one great barbed crescent of lightning rising from the ground, as in her illustration: pale cyan at the foot, deep violet-blue at the point
+  const wv = Math.sin(t * 9 + seed) * 0.05, x2 = sd * X * (0.84 + wv), y2 = -H * (1 + Math.sin(t * 13 + seed * 2) * 0.05), x1 = sd * X * 1.12, y1 = H * 0.04, N = 14, L = [], R = [];
+  const pt = u => [2 * u * (1 - u) * x1 + u * u * x2, 2 * u * (1 - u) * y1 + u * u * y2];
+  for (let i = 0; i <= N; i++) {
+    const u = i / N, [x, y] = pt(u), dx = 2 * (1 - 2 * u) * x1 + 2 * u * x2, dy = 2 * (1 - 2 * u) * y1 + 2 * u * y2, q = Math.hypot(dx, dy) || 1, w = W * Math.pow(Math.sin(Math.PI * (0.12 + 0.88 * u)), 0.85) * (1 + 0.1 * Math.sin(t * 21 + i * 1.7 + seed));
+    L.push([x - dy / q * w * 0.5, y + dx / q * w * 0.5]); R.push([x + dy / q * w * 0.5, y - dx / q * w * 0.5]);
+  }
+  const barb = (A, i, k) => { const [ax, ay] = A[i], [bx, by] = A[i + 3], [cx, cy] = pt(i / N), nx = ax - cx, ny = ay - cy, n = Math.hypot(nx, ny) || 1; return [[ax, ay], [ax + nx / n * k * W - (bx - ax) * 0.45, ay + ny / n * k * W - (by - ay) * 0.45], [bx, by]]; };
+  ctx.save(); ctx.globalCompositeOperation = 'source-over';
+  const g = ctx.createLinearGradient(0, 0, x2, y2); g.addColorStop(0, 'rgba(214,251,255,.95)'); g.addColorStop(0.3, '#9cc8ff'); g.addColorStop(0.62, '#6a5cf0'); g.addColorStop(1, '#3a22c8');
+  ctx.fillStyle = g; ctx.strokeStyle = '#eadcff'; ctx.lineWidth = 1.6; ctx.globalAlpha = 0.85 * al;
+  for (const [A, i, k] of [[L, 8, 0.55], [R, 6, 0.6], [L, 4, 0.4]]) { const b = barb(A, i, k); ctx.beginPath(); b.forEach(([x, y], j) => j ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.closePath(); ctx.fill(); ctx.stroke(); }
+  ctx.beginPath(); L.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); for (let i = N; i >= 0; i--) ctx.lineTo(R[i][0], R[i][1]); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.globalAlpha = 0.7 * al; ctx.strokeStyle = '#f4fbff'; ctx.lineWidth = 2; ctx.beginPath(); for (let i = 1; i <= 9; i++) { const [x, y] = pt(i / N); i > 1 ? ctx.lineTo(x, y) : ctx.moveTo(x, y); } ctx.stroke();
+  ctx.restore();
+}
+function danAnchorDraw(h, on, T, fade) {   // (V317) the Storm Anchor: loose and heavy, on a spring with a wide drifting path; swung, thrown at a co-attack's target, wheeled round on Will to Purge / Protect
+  const o = h.owner, gt = game.time, own = on === o; let v = DAN_VIS.get(o);
+  if (!v || v.h !== h) { v = { h, x: on.x - on.dir * 120, y: on.y - 60, vx: 0, vy: -200, rot: on.dir * 1.5, vr: 0, last: gt }; DAN_VIS.set(o, v); }
+  let dt = gt - v.last; v.last = gt; if (!(dt > 0)) dt = 0; if (dt > 0.1) dt = 0.1;
+  if (own && o.act && o.act.kind === 'burst' && o.act.dur === DAN.sky.T) return;   // she has it in her hands (danSky)
+  const sw = gt - (h.swingAt ?? -9), la = gt - (h.lashAt ?? -9), pu = gt - (h.purgeAt ?? -9);
+  let s = 0.82, hot = false, hand = null, path = null;
+  if (own && sw >= 0 && sw < 0.42 && o.hitstun <= 0) {
+    const d2 = h.swingDir || 1, n = h.swingN || 1, cx = on.x, cy = on.y - 52, fl = on.onGround ? on.y + 2 : 1e9;
+    path = t => { const [a, R, sz] = danSwingPath(n, Math.max(0, t)), c = Math.cos(a) * d2, q = Math.sin(a) * 0.9; return [cx + c * R, Math.min(fl, cy + q * R), cx + c * (R - 62 * sz), Math.min(fl - 8, cy + q * (R - 62 * sz)), Math.atan2(q, c) - Math.PI / 2, sz, c, q]; };
+    hand = sw < 0.118 ? [-20, -74] : n === 2 ? [-1, -78] : n === 3 ? [10, -22] : [13, -27]; hand = [on.x + d2 * hand[0], on.y + hand[1]];
+    const p = path(sw); s = p[5]; hot = sw < 0.3;
+    const b = smooth01(sw / 0.06), tx = p[0] - p[6] * 48 * s, ty = p[1] - p[7] * 48 * s, nx = lerp(v.x, tx, b), ny = lerp(v.y, ty, b);
+    if (dt > 0) { v.vx = clamp((nx - v.x) / dt, -1100, 1100); v.vy = clamp((ny - v.y) / dt, -900, 900); }
+    v.x = nx; v.y = ny; v.rot = p[4]; v.vr = (n === 2 ? -1 : 1) * d2 * 6;
+    danTrail(t => { const q = path(sw - t); return [q[0] - h.x, q[1] - h.y, q[2] - h.x, q[3] - h.y]; }, 12, 0.0095, sw < 0.3 ? 1 : 1 - (sw - 0.3) / 0.12);
+    if (n === 3 && sw > 0.2 && sw < 0.4 && fl < 1e8) { ctx.save(); ctx.translate(on.x + d2 * 150 - h.x, on.y - h.y); const k = (sw - 0.2) / 0.2; for (const q of [-1, 1]) danHorn(q, 46, 74 * easeOut(Math.min(1, k * 2)), 17, 1 - k, T, q + 3); ctx.restore(); }   // the third one bites into the ground
+  } else if (pu >= 0 && pu < 0.5) {   // wheeled round her once and a half as the light bursts
+    const at = t => { const u = clamp((pu - t) / 0.5, 0, 1), a = -0.6 + 9.4 * (1 - Math.pow(1 - u, 1.7)), R = 60 + 110 * Math.sin(Math.PI * Math.min(1, u * 0.85 + 0.1)); return [on.x + Math.cos(a) * R, on.y - 46 + Math.sin(a) * R * 0.5, on.x + Math.cos(a) * R * 0.62, on.y - 46 + Math.sin(a) * R * 0.31, a]; };
+    const p = at(0), nx = p[0], ny = p[1]; s = 1; hot = true;
+    if (dt > 0) { v.vx = clamp((nx - v.x) / dt, -900, 900); v.vy = clamp((ny - v.y) / dt, -700, 700); }
+    v.x = lerp(v.x, nx, 0.8); v.y = lerp(v.y, ny, 0.8); v.rot = Math.atan2(p[1] - p[3], p[0] - p[2]) - Math.PI / 2; v.vr = 8;
+    danTrail(t => { const q = at(t); return [q[0] - h.x, q[1] - h.y, q[2] - h.x, q[3] - h.y]; }, 12, 0.012, 1 - pu / 0.5);
+  } else if (la >= 0 && la < 0.15) {   // the coordinated strike: it flies out at them, turning over once
+    const u = la / 0.15; hot = true; s = 1;
+    if (!v.from || v.fromAt !== h.lashAt) { v.from = [v.x, v.y, v.rot]; v.fromAt = h.lashAt; }
+    const e = u * u * (3 - 2 * u), d3 = sgn(h.lashX - v.from[0]) || 1; v.x = lerp(v.from[0], h.lashX, e); v.y = lerp(v.from[1], h.lashY, e) - Math.sin(u * Math.PI) * 46; v.rot = v.from[2] - d3 * (Math.PI * 2 + 0.9) * e;
+    v.vx = d3 * 420; v.vy = -620; v.vr = -d3 * 13;
+    ctx.save(); ctx.globalAlpha = 0.5; ctx.strokeStyle = '#b48cff'; ctx.lineWidth = 14 * u; ctx.beginPath(); ctx.moveTo(v.from[0] - h.x, v.from[1] - h.y); ctx.lineTo(v.x - h.x, v.y - h.y); ctx.stroke(); ctx.restore();
+  } else {   // free: a wide lazy figure of eight behind their shoulder, on a loose spring, tilting with its own weight
+    const gx = on.x - on.dir * 58 + Math.cos(T * 1.9) * 60, gy = on.y - 84 + Math.sin(T * 3.8) * 24;
+    if (Math.hypot(gx - v.x, gy - v.y) > 700) { v.x = gx; v.y = gy; v.vx = v.vy = v.vr = 0; }
+    if (Math.abs(v.rot) > Math.PI) v.rot = Math.atan2(Math.sin(v.rot), Math.cos(v.rot));
+    for (let left = dt; left > 1e-5; left -= 1 / 120) {
+      const q = Math.min(left, 1 / 120); v.vx += ((gx - v.x) * 62 - v.vx * 7) * q; v.vy += ((gy - v.y) * 62 - v.vy * 7) * q; v.x += v.vx * q; v.y += v.vy * q;
+      const tr = clamp(v.vx * 0.0024, -1.2, 1.2) + Math.sin(T * 1.9) * 0.16; v.vr += ((tr - v.rot) * 46 - v.vr * 4.6) * q; v.rot += v.vr * q;
+    }
+    const sp = Math.hypot(v.vx, v.vy); if (sp > 260) { const k = Math.min(1, (sp - 260) / 500); for (let i = 1; i <= 3; i++) danHang(v.x - v.vx * 0.022 * i - h.x, v.y - v.vy * 0.022 * i - h.y, v.rot - v.vr * 0.022 * i, s, (0.34 - 0.09 * i) * k * fade, false); }   // moving fast: it blurs
+  }
+  const x = v.x - h.x, y = v.y - h.y;
+  glow(x, y, 42 + (hot ? 22 : 0), '#9a6cff', (0.32 + 0.1 * Math.sin(T * 6) + (hot ? 0.2 : 0)) * fade);
+  if (own && !o.dead) { const rx = x + Math.sin(v.rot) * 46 * s, ry = y - Math.cos(v.rot) * 46 * s; drawChain(rx, ry, (hand ? hand[0] : on.x + on.dir * 6) - h.x, (hand ? hand[1] : on.y - 44) - h.y, hand ? 0 : 20, (hand ? 1 : 0.7) * fade); }
+  danHang(x, y, v.rot, s, fade, hot);
+  if (Math.sin(T * 9) > 0.55) { const a = Math.floor(T * 14) * 2.4; ctx.save(); ctx.globalCompositeOperation = 'lighter'; strokeBolt(boltPath(x + Math.cos(a) * 10, y + Math.sin(a) * 14, x + Math.cos(a) * 34, y + Math.sin(a) * 42, 3, 9, a), 0.7 * fade, 1.1); ctx.restore(); }   // a small arc jumping off it
+}
+// (V317) Anastasia's spear of ice lengthened by a blade of white-to-sky-blue light. Per frame: a point on the shaft and the tip, in the atlas; the last number is the blade's length.
+const SPEAR_TIP = { idle1: [930, 144, 1136, 158, 74], idle2: [716, 148, 916, 165, 74], blink: [1150, 146, 1360, 158, 74], guard: [1500, 97, 1583, 35, 74], upper: [278, 32, 326, 3, 112], windup: [1430, 374, 1514, 371, 60],
+  atk1: [985, 370, 1088, 368, 118], atk2: [370, 328, 430, 282, 118], atk3: [140, 568, 278, 540, 126], heavy: [1640, 370, 1786, 358, 126], run1: [710, 360, 834, 425, 66], run2: [1935, 391, 2008, 369, 66], run3: [500, 375, 630, 431, 66], run4: [1180, 398, 1302, 385, 66], skill: [46, 40, 46, 3, 84], skill2: [46, 240, 46, 273, 40] };
+function drawSpearLight(fr, t, al) {
+  const F = SPRITE_ANIM.anastasiaspear, [sx, sy, , , ax, ay, fs = 1] = F.f[fr], k = F.k * fs;
+  for (const key of fr === 'skill' ? ['skill', 'skill2'] : [fr]) {
+    const q = SPEAR_TIP[key]; if (!q) continue;
+    const x = (q[2] - sx - ax) * k, y = (q[3] - sy - ay) * k, a = Math.atan2(q[3] - q[1], q[2] - q[0]), L = q[4] * k * (1 + 0.04 * Math.sin(t * 11)), b = -17 * k, w = 8.5 * k;
+    ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.globalCompositeOperation = 'source-over';
+    ctx.globalAlpha = 0.5 * al; let g = ctx.createLinearGradient(b, 0, L * 1.12, 0); g.addColorStop(0, 'rgba(120,196,255,0)'); g.addColorStop(0.25, 'rgba(120,196,255,.85)'); g.addColorStop(1, 'rgba(150,214,255,0)');   // the soft sky-blue halo
+    ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(b * 1.6, 0); ctx.quadraticCurveTo(L * 0.2, -w * 2.3, L * 1.12, 0); ctx.quadraticCurveTo(L * 0.2, w * 2.3, b * 1.6, 0); ctx.fill();
+    ctx.globalAlpha = 0.95 * al; g = ctx.createLinearGradient(b, 0, L, 0); g.addColorStop(0, '#ffffff'); g.addColorStop(0.4, '#eaf8ff'); g.addColorStop(0.78, '#9ad8ff'); g.addColorStop(1, 'rgba(110,196,255,.55)');   // the blade: white to sky blue
+    ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(b, -w * 0.45); ctx.lineTo(L * 0.16, -w); ctx.lineTo(L * 0.3, -w * 0.62); ctx.lineTo(L, 0); ctx.lineTo(L * 0.3, w * 0.62); ctx.lineTo(L * 0.16, w); ctx.lineTo(b, w * 0.45); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = '#5aa8ee'; ctx.lineWidth = 0.7; ctx.globalAlpha = 0.8 * al; ctx.stroke();
+    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 0.9; ctx.beginPath(); ctx.moveTo(b, 0); ctx.lineTo(L * 0.86, 0); ctx.stroke();
+    ctx.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < 3; i++) { const u = (t * 0.9 + i / 3) % 1, r = 2.6 * (1 - u); ctx.globalAlpha = al * (1 - u); ctx.drawImage(glowSpr('#dff4ff'), L * (0.2 + 0.8 * u) - r, Math.sin(i * 2.1 + t * 3) * w * (0.8 + u) - r, r * 2, r * 2); }
+    ctx.restore();
+  }
+}
+function danProtect(m) {   // switched in at full Will: Will to Protect -> Maid: Royal Guard
+  const an = danAnchor(m, true); if (!an || (m.danWill || 0) < 100) return;
+  m.danWill = 0; m.danForm = 'guard'; an.purgeAt = game.time; an.life = an.age - an.delay + DAN.life;
+  danBlast(m, m.x, m.y, DAN.protect, 'danProtect');
+  m.shield = Math.max(m.shield, DAN.shield); m.shieldT = 12; m.shieldEl = 'electro';
+}
+function danSwing(f) {   // on the field with her anchor: the basic attack swings it on its chain (3 in a row, no charged attack)
+  const an = danAnchor(f, true);
+  const n = (f.comboT > 0 && f.combo < 3) ? f.combo + 1 : 1, s = ATK[n];
+  f.combo = n; f.comboT = 0.42 + 0.3;
+  startAct(f, 'atk', 0.42, { slow: 0.3 });
+  if (f.onGround) f.vx = f.dir * (n === 3 ? 220 : 110);
+  an.swingAt = game.time; an.swingN = n; an.swingDir = f.dir;
+  hb({ owner: f, follow: true, ox: 86, oy: n === 2 ? 26 : 40, w: 180, h: n === 3 ? 120 : 90, delay: 0.12, life: 0.1, dmg: s.dmg * 1.1, kb: s.kb * (n === 3 ? 1.15 : 1), ang: s.ang,
+       el: 'electro', danSwing: true, vis: 'none', onStart: h => { const c = hbCenter(h); spark(c.x, c.y, '#b48cff', 20); if (n === 3) game.shake = Math.max(game.shake, 5); } });
+  SFX.play('swing');
+}
+function vesDash(f, lv) {   // Windborne Sword: a dash cut straight through the opponent (or ahead), the wind cutting where she passed
+  const foe = foeOf(f), near = foe && !foe.dead && Math.abs(foe.x - f.x) < 300 && Math.abs(foe.y - f.y) < 120;
+  if (near && Math.abs(foe.x - f.x) > 4) f.dir = sgn(foe.x - f.x);
+  const x0 = f.x, y0 = f.y, dest = near ? foe.x + f.dir * 70 : f.x + f.dir * 170, T = 0.16, d0 = f.dir;
+  startAct(f, 'skill', 0.36, { slow: 0.2 }); f.inv = Math.max(f.inv, 0.2);
+  hb({ owner: f, x: f.x, y: f.y, w: 0, h: 0, life: T, harmless: true, persist: true, vis: 'none',
+       onTick: h => { const u = clamp((h.age - h.delay) / T, 0, 1); f.x = lerp(x0, dest, easeOut(u)); f.vx = 0; },
+       onEnd: () => { if (near) f.dir = -d0; } });   // through them: turned back to face them
+  const mx = (x0 + dest) / 2, w = Math.abs(dest - x0) + 90;
+  hb({ owner: f, x: mx, y: y0 - 40, w, h: 90 + lv * 14, delay: 0.06, life: 0.1, dmg: VES.cut[lv - 1], kb: 0.7 + lv * 0.2, ang: 75, el: 'anemo', persist: true, vesFx: true, vis: 'none' });
+  hb({ owner: f, x: mx, y: y0 - 40, life: 0.45, harmless: true, persist: true, vis: 'shOver', show: 'vesDash', x0, x1: dest, lv, sdir: d0 });
+  if (lv >= 2) {   // a spirit blade joins in (Lv3: four quick cuts and a great one)
+    const n = lv === 2 ? 1 : 5;
+    for (let i = 0; i < n; i++) {
+      const fin = lv === 3 && i === 4;
+      hb({ owner: f, x: f.x, y: f.y, w: 0, h: 0, delay: 0.2 + i * 0.09, life: 0.01, harmless: true, persist: true, vis: 'none',
+           onStart: () => { const t = foeOf(f), tx = t && !t.dead ? t.x : dest + d0 * 40, ty = t && !t.dead ? t.y - 40 : y0 - 40, sx = tx + (i % 2 ? -110 : 110), sy = ty - 170, a = Math.atan2(ty - sy, tx - sx);
+             hb({ owner: f, proj: true, shape: 'circle', r: fin ? 24 : 16, x: sx, y: sy, vx: Math.cos(a) * 1300, vy: Math.sin(a) * 1300, life: 0.4, dmg: lv === 2 ? VES.blade : fin ? VES.bladeFin : VES.bladeHit,
+                  kb: fin ? 1.2 : lv === 2 ? 0.8 : 0.15, ang: 55, el: 'anemo', persist: true, vesFx: true, vis: 'spiritblade', color: '#62e6b4' }); } });
+    }
+  }
+  if (lv === 3) { game.shake = Math.max(game.shake, 7); hb({ owner: f, shape: 'circle', x: dest, y: y0 - 40, r: 140, delay: 0.1, life: 0.5, harmless: true, persist: true, vis: 'windburst' }); SFX.play('heavy'); }
+  else SFX.play('swing');
+}
+function danAnchor(o, own) {   // the anchor standing for o's side (own: only o's own)
+  return game.hits.find(h => h.danAnchor && !h.dead && h.age >= h.delay && (own ? h.owner === o : h.owner.idx === o.idx)) || null;
+}
+function kitDmgMul(o, t, h) {   // (V312) Danika's rite (+15%), Anastasia's Love (+10%), near Danika's anchor: electro and cryo +15%
+  const g = game; if (!g || o.idx < 0) return 1;
+  let k = 1;
+  if ((o.danAtkUntil || 0) > g.time) k *= 1.15;
+  if ((o.anaBoostUntil || 0) > g.time) k *= ANA.boost;   // (V313) Anastasia's blessing
+  if ((h.el === 'electro' || h.el === 'cryo') && t !== o) { const an = danAnchor(o); if (an && Math.hypot(an.x - t.x, an.y - t.y) < DAN.shredR) k *= 1.15; }
+  return k;
+}
+function kitOnHit312(h, o, t, basic) {
+  const g = game;
+  if ((h.el === 'cryo' || h.el === 'electro') && !h.danFx && !t.dead && t !== o && !sameSide(o, t)) {   // (V314) Danika's Storm Anchor
+    const an = danAnchor(o), D = an && an.owner;
+    if (an && game.fighters[D.idx] !== D && g.time >= (an.next || 0) && Math.hypot(an.x - t.x, an.y - t.y) < DAN.coR) {   // she is off the field: a coordinated strike
+      an.next = g.time + DAN.coCd; an.lashAt = g.time; an.lashX = t.x; an.lashY = t.y - 34;
+      bolt(an.x, an.y, t.x, t.y - 34, '#c8a8ff'); bolt(an.x, an.y + 4, t.x, t.y - 30, '#e6dcff');
+      hb({ owner: D, shape: 'circle', x: t.x, y: t.y - 34, r: 70, delay: 0.05, life: 0.08, dmg: DAN.co, kb: 0.3, ang: 60, el: 'electro', radial: true, persist: true,
+           danFx: true, kitFx: true, track: t, trackY: true, vis: 'boom', color: '#b48cff' });
+      danWill(D, 50);
+    }
+  }
+  if (h.danSwing && !t.dead) danWill(o, (o.danForm === 'clean' ? 35 : 25));   // her own anchor swings
+  if (o.def.id === 'vesna' && o.buff && o.buff.vesna && basic && !h.vesFx && !t.dead) {   // Armed for Action: a wind pinion strikes with her
+    hb({ owner: o, shape: 'circle', x: t.x, y: t.y - 40, r: 40, delay: 0.08, life: 0.06, dmg: VES.pin, kb: 0.1, ang: 60, el: 'anemo', persist: true, vesFx: true, kitFx: true,
+         track: t, trackY: true, vis: 'shOver', show: 'vesPinion', sdir: o.dir });
+    o.buff.pins = (o.buff.pins || 0) + 1; if (o.buff.pins % 2 === 0) o.buff.ess = Math.min(3, (o.buff.ess || 0) + 1);
+  }
+  if (!h.anaFx && !t.dead && t !== o && !sameSide(o, t)) {   // (V313) Anastasia's crown: her side's blows call ice down from the sky
+    const cr = anaCrownOf(o);
+    if (cr && g.time >= cr.next) { cr.next = g.time + ANA.every; cr.cast = 0.3; anaIce(cr.owner, t); }
+  }
+}
+function drawIceCrown(al, T, s, pulse) {   // (V313) Anastasia's crown at the origin: ice spikes, a gold stone, three little stars circling
+  glow(0, 0, (30 + 24 * pulse) * s, '#ffe6a0', (0.45 + 0.4 * pulse) * al);
+  ctx.save(); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = al; ctx.scale(s, s); ctx.fillStyle = '#eef8ff'; ctx.strokeStyle = '#7fb6ff'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(-15, 4);
+  for (const [x, y] of [[-15, -6], [-11, 0], [-7, -12], [-3, -1], [0, -20], [3, -1], [7, -12], [11, 0], [15, -6]]) ctx.lineTo(x, y);
+  ctx.lineTo(15, 4); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#ffd36a'; ctx.beginPath(); ctx.arc(0, 0, 2.6, 0, 7); ctx.fill(); ctx.restore();
+  for (let i = 0; i < 3; i++) { const a = T * 2.2 + i * 2.094; ctx.globalAlpha = al; ctx.drawImage(glowSpr('#ffffff'), Math.cos(a) * 24 * s - 4, Math.sin(a) * 7 * s - 4, 8, 8); }
+}
+function strokeAnchor(s) {   // an anchor standing on its crown at the origin, its ring 66*s up
+  ctx.beginPath(); ctx.arc(0, -66 * s, 6 * s, 0, 7);
+  ctx.moveTo(0, -60 * s); ctx.lineTo(0, 0);
+  ctx.moveTo(-15 * s, -48 * s); ctx.lineTo(15 * s, -48 * s);
+  ctx.moveTo(-26 * s, -18 * s); ctx.quadraticCurveTo(-20 * s, 4 * s, 0, 4 * s); ctx.quadraticCurveTo(20 * s, 4 * s, 26 * s, -18 * s);
+  ctx.moveTo(-26 * s, -18 * s); ctx.lineTo(-31 * s, -7 * s); ctx.moveTo(26 * s, -18 * s); ctx.lineTo(31 * s, -7 * s);
+  ctx.stroke();
+}
+function drawAnchor(s, al, hot) {
+  const im = SPRITE_ANIM_IMG.danikaanchor;
+  if (im) {   // (V316) the silver anchor from her motion sheet, its tip a little below the origin; lit up when it strikes
+    const h = 96 * s, w = h * im.naturalWidth / im.naturalHeight;
+    ctx.save(); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = al; ctx.imageSmoothingEnabled = true; ctx.drawImage(im, -w / 2, 10 * s - h, w, h);
+    if (hot) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = al * 0.18; ctx.drawImage(im, -w / 2, 10 * s - h, w, h); }
+    ctx.restore(); return;
+  }
+  drawAnchorLine(s, al, hot);
+}
+function drawAnchorLine(s, al, hot) {   // dark iron edged in pale violet, an electro line through it
+  ctx.save(); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = al; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  ctx.strokeStyle = '#1a1424'; ctx.lineWidth = 9 * s; strokeAnchor(s);
+  ctx.strokeStyle = '#d8ccf4'; ctx.lineWidth = 5 * s; strokeAnchor(s);
+  ctx.strokeStyle = hot ? '#ffffff' : '#9a6cff'; ctx.lineWidth = 1.8 * s; strokeAnchor(s);
+  ctx.restore();
+}
+function drawChain(x0, y0, x1, y1, sag, al) {   // a chain of little links along a sagging curve
+  const L = Math.hypot(x1 - x0, y1 - y0), n = Math.max(4, Math.min(40, Math.round(L / 11)));
+  const mx = (x0 + x1) / 2, my = (y0 + y1) / 2 + sag;
+  ctx.save(); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = al; ctx.lineWidth = 1.6;
+  for (let i = 0; i < n; i++) {
+    const u = (i + 0.5) / n, a = (1 - u) * (1 - u), b = 2 * u * (1 - u), c = u * u;
+    const x = a * x0 + b * mx + c * x1, y = a * y0 + b * my + c * y1, dx = 2 * (1 - u) * (mx - x0) + 2 * u * (x1 - mx), dy = 2 * (1 - u) * (my - y0) + 2 * u * (y1 - my);
+    ctx.save(); ctx.translate(x, y); ctx.rotate(Math.atan2(dy, dx)); ctx.strokeStyle = i % 2 ? '#b8a8d8' : '#e8e0ff';
+    ctx.beginPath(); ctx.ellipse(0, 0, 5.5, i % 2 ? 1.4 : 3, 0, 0, 7); ctx.stroke(); ctx.restore();
+  }
+  ctx.restore();
+}
 function healSide(o, amt, col) {
   const on = game.fighters[o.idx], v = Math.min(amt, on.pct);
   if (v <= 0) return 0;
@@ -6273,6 +6623,56 @@ const BURSTS = {
     hb({ owner: f, follow: true, ox: 100, oy: 40, w: 220, h: 130, delay: 0.7, life: 0.14, dmg: 8, kb: 1.4, ang: 38, el: 'cryo', persist: true, vis: 'slashbig', color: '#86c8ff',
          onStart: () => { game.shake = Math.max(game.shake, 9); SFX.play('heavy'); } });
   } },
+  anastasia: { name: '신세계', fn(f, foe) {
+    if (f.buff && f.buff.spear) {   // main-damage mode: up into the sky, a huge spear of ice forms over her, and she hurls it down where the opponent stands
+      const B = ANA, T = B.rise + B.hold + 0.08, y0 = f.y, top = y0 - B.height;
+      f.act.t = f.act.dur = T; f.act.slow = 0; f.onGround = false;
+      const ln = hb({ owner: f, x: f.x, y: top - 120, life: 3, harmless: true, persist: true, vis: 'shOver', show: 'anaLance', ang: Math.PI / 2, charge: 0, tx: f.x, ty: y0,
+        onTick: (h, dt) => {   // in flight: down along its line until the head meets the ground
+          if (!h.thrown || h.hitAt != null) return;
+          h.tt += dt; const u = Math.min(1, h.tt / 0.24), e = u * u;
+          h.x = lerp(h.x0, h.ex, e); h.y = lerp(h.y0, h.ey, e);
+          if (u < 1) return;
+          h.hitAt = h.age; h.life = h.age - h.delay + 0.8;
+          hb({ owner: f, shape: 'circle', x: h.tx, y: h.ty - 40, r: B.lanceR, life: 0.14, dmg: B.lance, kb: 1.7, ang: 70, el: 'cryo', radial: true, persist: true, vis: 'boom', color: '#cfeaff', fancy: '#7fbfff' });
+          flare(h.tx, h.ty - 30, 150, '#dff6ff', { rays: 14, life: 0.5, streak: true }); puff(h.tx, h.ty - 10, '#e8f8ff', 30, 420, 0.7, 6, -150); dust(h.tx, h.ty, 12, 260);
+          game.waves.push({ x: h.tx, y: h.ty - 20, r: 30, R: B.lanceR * 1.5, life: 0.5, max: 0.5, color: '#9fd8ff' });
+          game.shake = Math.max(game.shake, 14); SFX.play('heavy');
+        } });
+      hb({ owner: f, x: f.x, y: f.y, w: 0, h: 0, life: T, harmless: true, persist: true, vis: 'none',
+        onTick: () => {   // her rise and hover; the spear grows over her, aimed at the opponent's spot, then goes
+          const a = ln.age - ln.delay, fo = foeOf(f);
+          if (f.dead || f.hitstun > 0 || !f.act || f.act.kind !== 'burst') { if (!ln.thrown) ln.dead = true; return; }
+          if (a < B.rise + B.hold) {
+            f.y = a < B.rise ? lerp(y0, top, easeOut(a / B.rise)) : top + Math.sin(a * 5) * 3; f.vy = 0; f.vx = 0; f.onGround = false;
+            if (fo && !fo.dead && Math.abs(fo.x - f.x) > 4) f.dir = sgn(fo.x - f.x);
+            const tx = fo && !fo.dead ? fo.x : f.x + f.dir * 200, gp = groundBelow({ x: tx, y: (fo && !fo.dead ? fo.y : y0) - 4 });
+            ln.tx = tx; ln.ty = gp ? gp.y : (fo && !fo.dead ? fo.y : y0);
+            ln.x = f.x - f.dir * 10; ln.y = f.y - 190; ln.ang = Math.atan2(ln.ty - ln.y, ln.tx - ln.x); ln.charge = clamp(a / (B.rise + B.hold), 0, 1);
+          } else if (!ln.thrown) {
+            ln.thrown = true; ln.tt = 0; ln.x0 = ln.x; ln.y0 = ln.y;
+            ln.ex = ln.tx - Math.cos(ln.ang) * 125 * B.lanceS; ln.ey = ln.ty - Math.sin(ln.ang) * 125 * B.lanceS;   // the spear's middle, with its head at the spot
+            puff(ln.x, ln.y, '#e8f8ff', 12, 200, 0.4, 3); SFX.play('swing');
+          }
+        } });
+      return;
+    }
+    // support mode (or no mode): a blessing on her whole side, the crown renewed
+    for (const m of game.teams[f.idx]) m.anaBoostUntil = game.time + ANA.boostT;
+    for (const m of anaAllies(f)) {
+      m.anaBoostUntil = game.time + ANA.boostT; if (game.teams[m.idx]) for (const k of game.teams[m.idx]) if (sameSide(k, m)) k.anaBoostUntil = game.time + ANA.boostT;
+      flare(m.x, m.y - 50, 90, '#ffe6a0', { rays: 10, life: 0.5 }); puff(m.x, m.y - 60, '#fff4d0', 18, 260, 0.6, 4, -120);
+    }
+    const cr = anaCrownOf(f); if (cr) cr.life = cr.age - cr.delay + ANA.crown;
+    hb({ owner: f, follow: true, ox: 0, oy: 40, x: f.x, y: f.y, life: 1.3, harmless: true, persist: true, vis: 'shOver', show: 'anaBless' });
+    game.waves.push({ x: f.x, y: f.y - 40, r: 30, R: 320, life: 0.6, max: 0.6, color: '#ffe6a0' });
+    game.shake = Math.max(game.shake, 5); SFX.play('heavy');
+  } },
+  danika: { name: '세상을 정화하는 의식', fn(f, foe) {   // (V317) wrapped in lightning she leaps up and strikes from the sky with the anchor; then her form's blessing
+    danSky(f, foe);
+    if (f.danForm === 'guard') for (const m of game.teams[f.idx]) m.danAtkUntil = game.time + DAN.rite;   // Royal Guard: the party's attack up
+    else { f.danWill = 100; f.danPurgeUntil = game.time + DAN.rite; }   // Cleaner (or no form yet): Will filled, Purge stronger
+  } },
   mitya: { name: '해석·융합의 이치', fn(f) {   // an electro blast all round him, and three Fusion Beacons at once
     hb({ owner: f, x: f.x, y: f.y - 46, life: 1.9, harmless: true, persist: true, vis: 'shOver', show: 'mityaBurst', sdir: f.dir });   // (looks: after his test-server burst)
     hb({ owner: f, follow: true, ox: 0, oy: 142, x: f.x, y: f.y, delay: 0.5, life: 4, harmless: true, persist: true, vis: 'shOver', show: 'mityaStar' });
@@ -6287,7 +6687,8 @@ const BURSTS = {
          onStart: () => { game.shake = Math.max(game.shake, 11); SFX.play('heavy'); } });
     game.waves.push({ x: f.x, y: f.y - 40, r: 30, R: 260, life: 0.5, max: 0.5, color: '#3fa9ff' });
   } },
-  vesna: { name: '차리차를 위하여!', fn(f, foe) {   // eight spirit blades rise behind her and fall on the opponent one by one
+  vesna: { name: '차리차를 위하여!', fn(f, foe) {   // spirit blades rise behind her and fall on the opponent one by one; +1 Sword Essence
+    if (f.buff && f.buff.vesna) f.buff.ess = Math.min(3, (f.buff.ess || 0) + 1);
     hb({ owner: f, follow: true, ox: 0, oy: 40, w: 0, h: 0, life: 1.2, harmless: true, persist: true, vis: 'none',
          onTick: (h, dt) => {
            h.fire = (h.fire ?? 0.1) - dt; if (h.fire > 0) return; h.fire = 0.12;
@@ -6295,7 +6696,7 @@ const BURSTS = {
            const o = h.owner, t = foeOf(o), sx = o.x - o.dir * 30 + (h.n % 2 ? -40 : 40), sy = o.y - 150;
            const tx = t.dead ? o.x + o.dir * 200 : t.x, ty = t.dead ? o.y - 40 : t.y - 40, a = Math.atan2(ty - sy, tx - sx), big = h.n >= 7;
            hb({ owner: o, proj: true, shape: 'circle', r: big ? 22 : 16, x: sx, y: sy, vx: Math.cos(a) * 1100, vy: Math.sin(a) * 1100, life: 0.6, dmg: big ? 3 : 1.8, kb: big ? 0.9 : 0.2, ang: 55,
-                el: 'anemo', persist: true, vis: 'spiritblade', color: '#62e6b4' });
+                el: 'anemo', persist: true, vesFx: true, vis: 'spiritblade', color: '#62e6b4' });
          } });
   } },
   linnea: { name: '메모: 극한 생존 가이드', fn(f) {   // Lumi strikes in front of her, everyone of hers is healed, and she keeps healing for 6 s
@@ -6577,6 +6978,7 @@ function trySwap(f) {
   for (const h of g.hits) if (h.owner === f && h.follow && !h.persist) h.dead = true;
   f.act = null; f.trail = []; f.combo = 0; f.guarding = false; if (f.ks) { f.ks = null; f.cd = Math.max(f.cd, 6); } f.mir = null;
   g.fighters[f.idx] = m; g.swapCd[f.idx] = 1.0;
+  if (m.def.id === 'danika') danProtect(m);   // (V314) Will to Protect
   const col = EL[m.def.el].color;
   puff(m.x, m.y - 34, col, 18, 240, 0.5, 4); spark(m.x, m.y - 34, col, 46);
   ftext(m.x, m.y - 104, m.def.name, col, 20, 0.9); SFX.play('pick');
@@ -6644,7 +7046,7 @@ function aiInput(f, foe, dt) {
         if (L > 0 && game.time - f.hitAt < 0.45 && foe.hitstun > 0.15 && (dy < -60 || foe.vy < -400) && adx < 320 && a.jc <= 0 && Math.random() < [0, 0.4, 0.65][L]) { a.pJump = true; a.jc = 0.4; }   // chase a flung opponent up
         if (L > 0 && !f.onGround && !f.airDashed && foe.hitstun > 0 && adx > 140 && adx < 420 && Math.abs(dy) < 120 && Math.random() < [0, 0.15, 0.3][L]) a.pDash = sgn(dx);   // and dash after them
         if (f.onGround && game.time - (f.wallT ?? -9) < 0.15 && a.jc <= 0) { a.pJump = true; a.jc = 0.35; }   // a wall in the way: over it
-        const rng = f.buff && f.buff.blades ? 66 : d.aiRange;
+        const rng = f.buff && f.buff.blades ? 66 : f.buff && f.buff.spear ? 84 : d.aiRange;
         if (adx > rng + 18 || (opening && L > 0 && adx > rng - 10)) a.mx = sgn(dx);
         else if (adx < rng - 35 && L > 0 && Math.random() < 0.25) a.mx = -sgn(dx);
         // crossing to where the opponent stands: take off from the edge with a ground jump so the air jump is still in hand
@@ -6654,7 +7056,7 @@ function aiInput(f, foe, dt) {
           if (f.x < M.x0 + 25 && a.mx < 0) a.mx = 0;
           if (f.x > M.x1 - 25 && a.mx > 0) a.mx = 0;
         }
-        const archer = (isRanged(d.id) && !(f.buff && (f.buff.blades || f.buff.rush))) || !!(f.buff && f.buff.gun), surge = WEAPON[d.id].cls === 'catalyst' && isRanged(d.id);
+        const archer = (isRanged(d.id) && !(f.buff && (f.buff.blades || f.buff.rush || f.buff.spear))) || !!(f.buff && f.buff.gun), surge = WEAPON[d.id].cls === 'catalyst' && isRanged(d.id);
         const inReach = archer ? adx < 420 && Math.abs(dy) < 170 : f.buff && f.buff.rush ? adx < 180 && Math.abs(dy) < 70 : adx < 76 && Math.abs(dy) < 75;   // Varesa masked: her rush reaches
         if (!archer && L > 0) {   // fighting up close: run in to close a wide gap, and jump after an opponent who is just above
           if (f.onGround && !f.act && !f.guarding && adx > 200 && Math.abs(dy) < 90 && a.mx === (sgn(dx) || 1)) f.run = a.mx;
@@ -6737,7 +7139,9 @@ function aiInput(f, foe, dt) {
           else if (d.id === 'odette') ok = adx < 170;
           else if (d.id === 'vodyanitsa') ok = adx < 450 && !game.hits.some(h => h.owner === f && h.vis === 'waterorb' && !h.dead);
           else if (d.id === 'mitya') ok = adx < 480 && !mityaReactor(f);   // (the computer leaves it in stable mode)
-          else if (d.id === 'vesna') ok = f.buff && f.buff.vesna ? aligned && adx < 420 : adx < 260;
+          else if (d.id === 'anastasia') { ok = adx < 460 && !(f.buff && f.buff.spear) && !anaCrownOf(f); if (ok && adx < 240 && Math.random() < 0.55) a.skillHoldT = 0.5; }
+          else if (d.id === 'danika') { const an = danAnchor(f, true); ok = an ? (f.danWill || 0) >= 100 && adx < 200 : adx < 220; }
+          else if (d.id === 'vesna') ok = f.buff && f.buff.vesna ? (f.buff.ess || 0) >= 1 && Math.abs(dy) < 110 && adx < 280 : adx < 180;
           else if (d.id === 'linnea') ok = adx < 420;
           if (ok && room < ({ diluc: 190, clorinde: f.buff && f.buff.gun ? 240 : 0, mavuika: 400, kinich: 260, skirk: 250, cyno: 240, durin: 320, varka: 310, yelan: 290, xiao: 220, varesa: 300, xilonen: 230, tartaglia: f.buff && f.buff.blades ? 210 : 0 }[d.id] || 0)) ok = false;   // would carry it off the ledge
           if (ok) { a.pSkill = true; if (!f.act) f.dir = sgn(dx); }
@@ -6972,7 +7376,7 @@ function stepFighter(f, foe, dt) {
   if (f.onGround) { f.airDodged = false; f.airDashed = false; }
   if (wasPlat && !f.onGround) { f.leftPlat = wasPlat; f.leftT = 0.5; }   // just stepped or jumped off: that platform's corners are not grabbed straight away
   // Grabbing a ledge: falling past the top corner at either end of a platform, with the feet a little below its top.
-  if (!f.onGround && !f.hang && f.vy > 0 && f.hitstun <= 0 && f.frozen <= 0 && f.suspend <= 0 && !dashing && !(f.ledgeCd > 0) && !(inp.down && free)) {
+  if (!f.onGround && !f.hang && f.vy > 0 && f.hitstun <= 0 && f.frozen <= 0 && f.suspend <= 0 && !dashing && !(f.ledgeCd > 0) && !(inp.down && free) && !(f.act && f.act.kind === 'burst')) {
     for (const p of PLATS) {
       if ((f.drop > 0 && !p.solid) || (p === f.leftPlat && f.leftT > 0)) continue;
       if (f.y < p.y + 8 || f.y > p.y + 80) continue;
@@ -9551,6 +9955,7 @@ let syringeOut = false;   // set by drawFighter: Sigewinne is spraying, so she h
 let musouSword = false, musouGrow = 1;   // set by drawFighter: Raiden holds her blade of lightning; grow < 1 while it is still being drawn out
 let emptyHand = false;     // set by drawFighter: a catalyst user (other than Wriothesley), whose hand holds nothing
 let floatAt = null;        // [x, y] while weapon() is asked to draw a catalyst hovering by itself
+let iceSpear = false;   // (V313) set by drawFighter: Anastasia holds her spear of ice instead of the bow
 let waterBlades = false;   // set by drawFighter: Tartaglia is in his stance, so each hand holds a blade of water instead of the bow
 let clawHands = false;   // set by drawFighter: Cyno is transformed, so each hand ends in glowing claws instead of holding the polearm
 let spinSword = false;   // set by drawFighter: the sword is out on its spin, so the hand is drawn empty
@@ -9576,6 +9981,16 @@ function weapon(d, ang, ext = 0, draw = 0) {
     ctx.fillStyle = '#ffffff'; ctx.fillRect(2, -5, 14, 2.5);
     ctx.fillStyle = '#7fd8f0'; ctx.fillRect(32, -4.5, 5, 9); ctx.fillStyle = '#e6f6ff'; ctx.fillRect(37, -1.6, 9, 3.2);
     ctx.strokeStyle = '#4a9fe0'; ctx.lineWidth = 1.5; rr(-4, -8, 36, 16, 5); ctx.stroke();
+    ctx.restore(); return;
+  }
+  if (iceSpear) {   // a long pale shaft, a crystal head with two barbs, a frosty glow along it
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; glow(46, 0, 24, '#9fd8ff', 0.4); ctx.restore();
+    const sg = ctx.createLinearGradient(-16, 0, 50, 0); sg.addColorStop(0, '#9fc4f0'); sg.addColorStop(1, '#f2fbff');
+    ctx.fillStyle = sg; ctx.fillRect(-16, -1.8, 64, 3.6);
+    ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#7fb6ff'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(46, -6.5); ctx.lineTo(72, 0); ctx.lineTo(46, 6.5); ctx.lineTo(51, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#cfeaff'; ctx.beginPath(); ctx.moveTo(42, -2); ctx.lineTo(36, -10); ctx.lineTo(46, -3); ctx.moveTo(42, 2); ctx.lineTo(36, 10); ctx.lineTo(46, 3); ctx.fill();
+    ctx.fillStyle = '#7fb6ff'; ctx.fillRect(-16, -2.6, 4, 5.2);
     ctx.restore(); return;
   }
   if (waterBlades) {
@@ -9756,8 +10171,13 @@ function spriteSilhouette(id, col) {
 // Heights by body type (2026-10-24): every drawn set was first sized to Nilou's standing height (a medium woman), then scaled by its
 // Genshin body type: tall man x1.13, medium man x1.04, tall woman x1.07, medium woman x1, small child x0.84. Only the picture: the
 // fighters' hit areas (def.scale) are as they were. BODY_TYPE records it.
-const BODY_TYPE = {'diluc': 'TM', 'itto': 'TM', 'lauma': 'TF', 'zhongli': 'TM', 'neuvillette': 'TM', 'wriothesley': 'TM', 'alhaitham': 'TM', 'tartaglia': 'TM', 'tartagliablades': 'TM', 'flins': 'TM', 'xiao': 'MM', 'cyno': 'MM', 'cynojackal': 'MM', 'wandererfly': 'MM', 'durinburst': 'MM', 'naviaburst': 'TF', 'mitya': 'MM', 'kinich': 'MM', 'wanderer': 'MM', 'lyney': 'MM', 'tighnari': 'MM', 'albedo': 'MM', 'xingqiu': 'MM', 'kazuha': 'MM', 'venti': 'MM', 'durin': 'MM', 'yelan': 'TF', 'nefer': 'TF', 'arlecchino': 'TF', 'skirk': 'TF', 'mualani': 'TF', 'mavuika': 'TF', 'clorinde': 'TF', 'navia': 'TF', 'yae': 'TF', 'eula': 'TF', 'raiden': 'TF', 'citlali': 'MF', 'furina': 'MF', 'hutao': 'MF', 'ganyu': 'MF', 'keqing': 'MF', 'nilou': 'MF', 'mona': 'MF', 'columbina': 'MF', 'sandrone': 'MF', 'yoimiya': 'MF', 'ayaka': 'MF', 'chiori': 'MF', 'ineffa': 'MF', 'dehya': 'TF', 'mizuki': 'MF', 'varesa': 'TF', 'escoffier': 'TF', 'qiqi': 'S', 'klee': 'S', 'nahida': 'S', 'sigewinne': 'S', 'ayato': 'TM', 'varka': 'TM', 'shenhe': 'TF', 'zibai': 'TF', 'xilonen': 'TF'};
+const BODY_TYPE = {'danika': 'TF', 'danikachain': 'TF', 'anastasia': 'TF', 'anastasiaspear': 'TF', 'diluc': 'TM', 'itto': 'TM', 'lauma': 'TF', 'zhongli': 'TM', 'neuvillette': 'TM', 'wriothesley': 'TM', 'alhaitham': 'TM', 'tartaglia': 'TM', 'tartagliablades': 'TM', 'flins': 'TM', 'xiao': 'MM', 'cyno': 'MM', 'cynojackal': 'MM', 'wandererfly': 'MM', 'durinburst': 'MM', 'naviaburst': 'TF', 'mitya': 'MM', 'kinich': 'MM', 'wanderer': 'MM', 'lyney': 'MM', 'tighnari': 'MM', 'albedo': 'MM', 'xingqiu': 'MM', 'kazuha': 'MM', 'venti': 'MM', 'durin': 'MM', 'yelan': 'TF', 'nefer': 'TF', 'arlecchino': 'TF', 'skirk': 'TF', 'mualani': 'TF', 'mavuika': 'TF', 'clorinde': 'TF', 'navia': 'TF', 'yae': 'TF', 'eula': 'TF', 'raiden': 'TF', 'citlali': 'MF', 'furina': 'MF', 'hutao': 'MF', 'ganyu': 'MF', 'keqing': 'MF', 'nilou': 'MF', 'mona': 'MF', 'columbina': 'MF', 'sandrone': 'MF', 'yoimiya': 'MF', 'ayaka': 'MF', 'chiori': 'MF', 'ineffa': 'MF', 'dehya': 'TF', 'mizuki': 'MF', 'varesa': 'TF', 'escoffier': 'TF', 'qiqi': 'S', 'klee': 'S', 'nahida': 'S', 'sigewinne': 'S', 'ayato': 'TM', 'varka': 'TM', 'shenhe': 'TF', 'zibai': 'TF', 'xilonen': 'TF'};
 const SPRITE_ANIM = {
+  danika: { k: 0.367, walk: 1.2, src: 'img/sprite/danika-anim.webp', f: {"guard": [2, 2, 195, 245, 112, 244], "upper": [199, 2, 187, 244, 143, 244], "burst": [388, 2, 237, 242, 112, 236], "idle2": [627, 2, 180, 241, 119, 241], "hang": [809, 2, 150, 241, 93, 241, 1.08], "idle1": [961, 2, 180, 239, 119, 239], "blink": [1143, 2, 177, 234, 119, 234], "atk1": [1322, 2, 251, 232, 129, 226], "fall": [1575, 2, 199, 225, 114, 225], "skill": [2, 249, 309, 222, 176, 222], "windup": [313, 249, 211, 217, 150, 217], "hurt": [526, 249, 241, 213, 115, 213], "atk2": [769, 249, 274, 210, 136, 210], "atk3": [1045, 249, 246, 207, 140, 199], "heavy": [1293, 249, 271, 202, 124, 202], "jump": [1566, 249, 207, 195, 148, 195], "run1": [1775, 249, 227, 191, 189, 191], "run4": [2, 473, 217, 181, 172, 181], "run2": [221, 473, 223, 180, 181, 180], "run3": [446, 473, 229, 168, 189, 168]} },
+  danikaanchor: { k: 0.4, walk: 1.2, src: 'img/sprite/danikaanchor-anim.webp', f: {"idle1": [0, 0, 84, 186, 42, 186]} },
+  danikachain: { k: 0.372, walk: 1.2, src: 'img/sprite/danikachain-anim.webp', f: {"burst": [2, 2, 244, 255, 115, 250], "upper": [248, 2, 170, 244, 123, 244], "blink": [420, 2, 168, 235, 124, 235], "idle1": [590, 2, 183, 234, 136, 234], "idle2": [775, 2, 184, 234, 134, 234], "hang": [961, 2, 151, 234, 93, 234, 1.08], "atk2": [1114, 2, 200, 225, 150, 225], "guard": [1316, 2, 181, 223, 132, 223], "atk1": [1499, 2, 192, 223, 131, 223], "fall": [1693, 2, 208, 223, 126, 223], "windup": [2, 259, 184, 220, 126, 220], "skill": [188, 259, 312, 217, 178, 217], "hurt": [502, 259, 255, 214, 136, 214], "heavy": [759, 259, 231, 205, 149, 205], "jump": [992, 259, 204, 202, 144, 202], "atk3": [1198, 259, 210, 200, 149, 200], "run1": [1410, 259, 239, 188, 201, 188], "run4": [1651, 259, 220, 188, 183, 188], "run3": [2, 481, 226, 176, 189, 176], "run2": [230, 481, 216, 161, 178, 161]} },
+  anastasia: { k: 0.3857, walk: 1.2, src: 'img/sprite/anastasia-anim.webp', f: {"upper": [2, 2, 137, 253, 79, 253], "blink": [141, 2, 162, 244, 96, 244], "idle2": [305, 2, 159, 243, 95, 243], "idle1": [466, 2, 164, 242, 100, 242], "guard": [632, 2, 192, 240, 112, 240], "burst": [826, 2, 244, 238, 125, 238], "skill": [1072, 2, 186, 232, 107, 232], "hang": [1260, 2, 102, 225, 47, 225, 1.12], "atk3": [1364, 2, 209, 217, 102, 217], "jump": [1575, 2, 197, 216, 121, 216], "fall": [1774, 2, 200, 216, 103, 216], "atk2": [2, 257, 209, 212, 114, 212], "run3": [213, 257, 172, 210, 130, 210], "run1": [387, 257, 187, 209, 153, 209], "windup": [576, 257, 221, 204, 127, 204], "run2": [799, 257, 203, 200, 144, 200], "atk1": [1004, 257, 225, 194, 132, 194], "hurt": [1231, 257, 191, 193, 49, 193], "run4": [1424, 257, 194, 192, 148, 192], "heavy": [1620, 257, 265, 179, 142, 179]} },
+  anastasiaspear: { k: 0.3857, walk: 1.2, src: 'img/sprite/anastasiaspear-anim.webp', f: {"skill": [2, 2, 177, 274, 104, 261], "upper": [181, 2, 148, 259, 70, 259], "burst": [331, 2, 249, 258, 114, 258], "hang": [582, 2, 121, 249, 63, 249, 1.12], "idle2": [705, 2, 214, 238, 95, 238], "idle1": [921, 2, 216, 235, 105, 235], "blink": [1139, 2, 222, 235, 109, 235], "guard": [1363, 2, 221, 232, 119, 232], "fall": [1586, 2, 197, 221, 109, 221], "jump": [1785, 2, 185, 214, 130, 214], "hurt": [2, 278, 189, 205, 55, 205], "atk2": [193, 278, 238, 197, 119, 197], "run3": [433, 278, 199, 195, 147, 195], "run1": [634, 278, 202, 191, 151, 191], "atk1": [838, 278, 252, 190, 138, 190], "run4": [1092, 278, 212, 189, 144, 189], "windup": [1306, 278, 210, 189, 131, 189], "heavy": [1518, 278, 270, 182, 147, 182], "run2": [1790, 278, 219, 179, 159, 179], "atk3": [2, 485, 278, 177, 127, 177]} },
   mitya: { k: 0.37333, walk: 1.0, src: 'img/sprite/mitya-anim.webp', f: { idle1: [491, 2, 146, 234, 96.0, 232.0], idle2: [639, 2, 148, 234, 80.0, 232.0], blink: [789, 2, 149, 233, 92.0, 231.0], guard: [1450, 2, 182, 228, 100.0, 226.0], hurt: [287, 2, 202, 238, 72.0, 236.0], run1: [1300, 248, 240, 165, 191.0, 163.0], run2: [1108, 248, 190, 190, 144.0, 188.0], run3: [563, 248, 204, 202, 156.0, 200.0], run4: [769, 248, 183, 197, 134.0, 195.0], upper: [150, 2, 135, 243, 87.0, 241.0], windup: [1100, 2, 167, 229, 104.0, 227.0], atk1: [181, 248, 188, 216, 101.0, 214.0], atk2: [1634, 2, 199, 220, 97.0, 218.0], atk3: [2, 248, 177, 217, 106.0, 215.0], heavy: [1835, 2, 203, 218, 102.0, 216.0], jump: [954, 248, 152, 192, 105.0, 190.0], fall: [371, 248, 190, 209, 102.0, 207.0], hang: [2, 2, 146, 244, 73.0, 242.0], skill: [1269, 2, 179, 229, 95.0, 227.0], burst: [940, 2, 158, 231, 82.0, 229.0] } },   // (2026-11-11) the user's sheet made from the Mitya prompt (his living scarf in every frame)
   naviaburst: {k: 0.33414, walk: 1.0, src: "img/sprite/naviaburst-anim.webp", f: {"burst": [0, 0, 213, 281, 127.0, 279.0], "idle1": [0, 0, 213, 281, 127.0, 279.0]}},   // Navia's burst pose: her umbrella open (one frame, 2026-11-11)
   durinburst: {k: 0.20653, walk: 1.0, src: "img/sprite/durinburst-anim.webp", f: {"burst": [0, 0, 639, 417, 336.0, 415.0], "idle1": [0, 0, 639, 417, 336.0, 415.0]}},   // Durin's burst pose, after his main illustration (one frame, 2026-11-11)
@@ -9834,7 +10254,7 @@ const SPRITE_ANIM = {
 };
 // The drawn frames are fetched only for the characters that are picked (with the extra sets some of them use), not all at start-up.
 const SPRITE_ANIM_IMG = {}, ANIM_LOADING = {};
-const ANIM_EXTRA = { cyno: ['cynojackal'], tartaglia: ['tartagliablades'], sandrone: ['florinia'], wanderer: ['wandererfly'], durin: ['durinburst'], navia: ['naviaburst'] };   // the jackal, the twin blades, her machine, the Wanderer flying
+const ANIM_EXTRA = { danika: ['danikachain', 'danikaanchor'], anastasia: ['anastasiaspear'], cyno: ['cynojackal'], tartaglia: ['tartagliablades'], sandrone: ['florinia'], wanderer: ['wandererfly'], durin: ['durinburst'], navia: ['naviaburst'] };   // the jackal, the twin blades, her machine, the Wanderer flying
 // A failed or stalled fetch (a slow or patchy connection, often on phones) is tried again, up to 4 times, so a fighter doesn't stay
 // the drawn stand-in for the whole match. The frames are asked for ahead of the many small pictures of the select screen.
 const ANIM_TRIES = {};
@@ -9873,7 +10293,11 @@ function animFrame(f, o, moving, air, ph, t, id = f.def.id) {   // id: the atlas
   const a = f.act;
   if (a) {
     const p = 1 - a.t / a.dur;
+    if (f.def.id === 'danika' && a.kind === 'burst' && a.dur === DAN.sky.T) {   // (V317) up, arms high as it whirls, the sweep, drawn back, the slam
+      const e = a.dur - a.t; return e < 0.04 ? 'burst' : e < 0.3 ? 'jump' : e < 0.58 ? 'hang' : e < 0.68 ? 'windup' : e < 0.86 ? 'atk1' : e < 1 ? 'windup' : 'atk3';
+    }
     if (a.kind === 'burst') return 'burst';
+    if (id === 'danikachain' && a.kind === 'skill') return 'fall';   // arms thrown wide while the anchor wheels round her on its chain
     if (a.kind === 'skill' || a.kind === 'dash') return 'skill';
     if (a.kind === 'adash') return 'jump';
     if (a.kind === 'atk') {
@@ -9881,7 +10305,7 @@ function animFrame(f, o, moving, air, ph, t, id = f.def.id) {   // id: the atlas
       if (a.plunge) return 'jump';
       if (a.charged) {
         if (WEAPON[f.def.id].heavy && !(f.buff && f.buff.blades)) return p < 0.3 ? 'windup' : p < 0.36 ? 'atk1' : p < 0.42 ? 'atk2' : 'atk3';   // greatsword: overhead, then all the way down into the ground as the hit lands
-        if (WEAPON[f.def.id].cls === 'polearm' && f.def.id !== 'arlecchino' && !(f.buff && f.buff.musou)) {   // the polearm flurry (5 thrusts, 0.085 s apart from 0.08 s):
+        if (wclsOf(f) === 'polearm' && f.def.id !== 'arlecchino' && !(f.buff && f.buff.musou)) {   // the polearm flurry (5 thrusts, 0.085 s apart from 0.08 s):
           const tt = p * a.dur - 0.08, i = Math.floor(tt / 0.085);                                          // drawn back between thrusts, straight and high in turn, the last one the sweeping finisher
           if (tt < 0) return 'windup';
           if (i >= 4) return 'atk3';
@@ -10140,6 +10564,7 @@ function drawFighter(f, t, o = {}) {
   clawHands = jackal;
   emptyHand = WEAPON[d.id].cls === 'catalyst' && d.id !== 'wriothesley';
   waterBlades = d.id === 'tartaglia' && !o.pose && !!(f.buff && f.buff.blades);
+  iceSpear = d.id === 'anastasia' && !o.pose && !!(f.buff && f.buff.spear);
   shunBlade = d.id === 'ayato' && !o.pose && !!(f.buff && f.buff.shun);
   syringeOut = d.id === 'sigewinne' && !o.pose && !!(f.buff && f.buff.syringe);
   musouSword = d.id === 'raiden' && (!!(f.buff && f.buff.musou) || o.pose === 'burst' || !!(f.act && f.act.kind === 'burst'));
@@ -10166,7 +10591,9 @@ function drawFighter(f, t, o = {}) {
   const wfly = d.id === 'wanderer' && (!o.pose || o.pose === 'burst') && !!(f.buff && f.buff.fly);   // the Wanderer hovering: his hatless flying frames (his burst's cut-in too)
   const burstAtlas = { durin: 'durinburst', navia: 'naviaburst' }[d.id];   // a pose of their own for the burst (Durin's wings, Navia's umbrella)
   const durinB = !!burstAtlas && !!SPRITE_ANIM_IMG[burstAtlas] && (o.pose === 'burst' || (!o.pose && d.id === 'navia' && game && (f.umbrellaUntil || 0) > game.time && !f.act && f.onGround && Math.abs(f.vx) < 60 && f.hitstun <= 0) || (!o.pose && !!f.act && f.act.kind === 'burst' && f.hitstun <= 0 && !(f.frozen > 0) && !(f.stone > 0)));   // his burst: the wings-spread pose
-  const anim = durinB ? burstAtlas : wfly && SPRITE_ANIM_IMG.wandererfly ? 'wandererfly' : jackal && SPRITE_ANIM_IMG.cynojackal ? 'cynojackal' : waterBlades && SPRITE_ANIM_IMG.tartagliablades ? 'tartagliablades' : SPRITE_ANIM_IMG[d.id] ? d.id : null, spr = !anim && SPRITE_IMG[d.id] ? d.id : null; spriteBody = !!(spr || anim); animWeapon = !!anim;
+  const anaSpear = d.id === 'anastasia' && !!(f.buff && f.buff.spear) && !!SPRITE_ANIM_IMG.anastasiaspear;   // (V315) her ice-spear stance (her cut-in too)
+  const danChain = d.id === 'danika' && !!game && !!SPRITE_ANIM_IMG.danikachain && (!!danAnchor(f, true) || (!o.pose && !!f.act && (f.act.kind === 'skill' || (f.act.kind === 'burst' && f.act.dur === DAN.sky.T))));   // (V316) her Storm Anchor is out: she swings it on its chain, no weapon in her hands
+  const anim = danChain ? 'danikachain' : anaSpear ? 'anastasiaspear' : durinB ? burstAtlas : wfly && SPRITE_ANIM_IMG.wandererfly ? 'wandererfly' : jackal && SPRITE_ANIM_IMG.cynojackal ? 'cynojackal' : waterBlades && SPRITE_ANIM_IMG.tartagliablades ? 'tartagliablades' : SPRITE_ANIM_IMG[d.id] ? d.id : null, spr = !anim && SPRITE_IMG[d.id] ? d.id : null; spriteBody = !!(spr || anim); animWeapon = !!anim;
   const body = fl ? WH : (d.body || d.color), dark = fl ? WH : d.dark, skin = fl ? WH : d.skin, hair = fl ? WH : d.hair;
   const sw = pose ? 0 : f.sway;
 
@@ -10237,6 +10664,7 @@ function drawFighter(f, t, o = {}) {
     if (!o.tint && !fxPass && !plain) {   // a rim of the element's colour along the back and top edge, so the figure stands off the picture behind
       ctx.save(); ctx.translate(-1.7, -1.5); ctx.globalAlpha = baseAlpha * 0.8; drawAnim(anim, fr, { tint: EL[d.el].color }); ctx.restore();
     }
+    if (anim === 'anastasiaspear' && !o.tint) drawSpearLight(fr, t, baseAlpha);
     drawAnim(anim, fr, { flash: !o.tint && f.flash > 0 ? clamp(f.flash / 0.08, 0.35, 1) : 0, tint: o.tint || null });
     if (maskLit) drawVaresaMask(anim, fr, t);
     if (lift) ctx.restore();
@@ -10302,6 +10730,8 @@ function drawFighter(f, t, o = {}) {
     case 'odette': hairBack(-10, 13, 56, len => { ctx.fillStyle = fl ? WH : '#5a7ad0'; rr(-6.5, len - 14, 13, 14, 5.5); ctx.fill(); }); break;   // long, pale blue fading darker
     case 'vodyanitsa': hairBack(-10, 15, 64, len => { ctx.fillStyle = fl ? WH : '#7fd0d8'; rr(-7.5, len - 16, 15, 16, 6.5); ctx.fill(); }); break;   // very long sea-green hair
     case 'mitya': hairBack(-9, 14, 20); break;   // short, fluffy and messy
+    case 'anastasia': hairBack(-8, 15, 62, len => { ctx.fillStyle = fl ? WH : '#ffffff'; rr(-2, 6, 3, len - 14, 1.5); ctx.fill(); }); hairBack(-14, 11, 54); break;   // long silver waves
+    case 'danika': hairBack(-12, 10, 66, len => { ctx.fillStyle = fl ? WH : '#c0303a'; rr(-5.5, 3, 11, 5, 2); ctx.fill(); ctx.fillStyle = fl ? WH : '#2f7a90'; rr(-3, len - 18, 6, 18, 3); ctx.fill(); }); break;   // a long low ponytail, red tie
     case 'vesna': hairBack(-8, 12, 50); hairBack(-14, 10, 44); break;   // long golden curls
     case 'linnea': hairBack(-11.5, 8, 18); break;
     case 'mavuika':   // long, full hair with flame-coloured ends
@@ -10528,6 +10958,18 @@ function drawFighter(f, t, o = {}) {
       ctx.fillStyle = fl ? WH : '#d8c4ff'; ctx.fillRect(-18, -30 + bob + wv * 1.3, 3, 2);
       break;
     }
+    case 'anastasia': {   // a crown of ice and a pointed ear
+      ctx.fillStyle = fl ? WH : '#eaf6ff'; ctx.beginPath(); ctx.moveTo(-10, -65 + bob);
+      for (const [x, y] of [[-8, -73], [-5, -67], [-2, -78], [1, -67], [4, -75], [7, -66]]) ctx.lineTo(x, y + bob);
+      ctx.lineTo(9, -64 + bob); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = fl ? WH : '#7fc0ff'; ctx.beginPath(); ctx.arc(-2, -68 + bob, 1.6, 0, 7); ctx.fill();
+      ctx.fillStyle = fl ? WH : d.skin; ctx.beginPath(); ctx.moveTo(-2, -54 + bob); ctx.lineTo(-11, -60 + bob); ctx.lineTo(-3, -50 + bob); ctx.closePath(); ctx.fill();
+      break;
+    }
+    case 'danika':   // a white maid headdress with a frill, black ribbon
+      ctx.fillStyle = fl ? WH : '#f4f4fa'; ctx.beginPath(); ctx.ellipse(0, -66 + bob, 11, 3.6, -0.1, 0, 7); ctx.fill();
+      for (let i = -2; i <= 2; i++) { ctx.beginPath(); ctx.arc(i * 4.4, -69 + bob, 2.2, 0, 7); ctx.fill(); }
+      ctx.fillStyle = fl ? WH : '#141420'; ctx.fillRect(-9, -65 + bob, 18, 1.8); break;
     case 'vesna':   // a silver tiara with a green stone
       ctx.fillStyle = fl ? WH : '#dfe6f0'; ctx.beginPath(); ctx.moveTo(-8, -66 + bob); ctx.lineTo(-4, -72 + bob); ctx.lineTo(0, -68 + bob); ctx.lineTo(4, -73 + bob); ctx.lineTo(8, -66 + bob); ctx.closePath(); ctx.fill();
       ctx.fillStyle = fl ? WH : '#3fd0a8'; ctx.beginPath(); ctx.arc(0, -68 + bob, 1.6, 0, 7); ctx.fill(); break;
@@ -10689,7 +11131,8 @@ function drawFighter(f, t, o = {}) {
     ctx.fillStyle = f.guardLock > 0 ? '#ff6a5c' : k > 0.5 ? '#9fd4ff' : k > 0.25 ? '#ffd24d' : '#ff6a5c'; rr(-20, 6, Math.max(3, 40 * k), 5, 2.5); ctx.fill();
   }
   // markers above head
-  const top = -Math.max(80, SPRITE_IMG[d.id] ? SPRITE_META[d.id][3] * SPRITE_K + 4 : 0) * S;
+  const crowned = !!game && (iceSpear || !!anaCrownOf(f));   // (V315) an ice crown over the head: the marks go above it; Anastasia's tiara is tall too
+  const top = -Math.max(crowned ? 126 : ({ anastasia: 94, danika: 88 }[d.id] || 80), SPRITE_IMG[d.id] ? SPRITE_META[d.id][3] * SPRITE_K + 4 : 0) * S;
   if (f.aura) {
     const col = EL[f.aura.el].color;
     ctx.fillStyle = 'rgba(8,10,24,.8)'; ctx.beginPath(); ctx.arc(0, top - 8, 10, 0, 7); ctx.fill();
@@ -13937,6 +14380,8 @@ Object.assign(CUTIN, {
   odette: { ...CUTIN.eula, from: '#0a1240', to: '#86c8ff', line: '마지막 막을 올리겠어요.' },
   vodyanitsa: { ...CUTIN.furina, from: '#061a36', to: '#3fa9ff', line: '노래가 끝나면, 함께 가라앉자.' },
   mitya: { ...CUTIN.raiden, from: '#100a26', to: '#a970ff', line: '규칙은, 깨라고 있는 거야.' },
+  anastasia: { ...CUTIN.ganyu, from: '#0a1240', to: '#bfe6ff', line: '눈 덮인 이 나라에, 새로운 세상을.' },
+  danika: { ...CUTIN.eula, from: '#100a22', to: '#9a6cff', line: '먼지 한 톨 남기지 않겠습니다.' },
   vesna: { ...CUTIN.venti, from: '#08262a', to: '#62e6b4', line: '차리차를 위하여!' },
   linnea: { ...CUTIN.zhongli, from: '#2a1a08', to: '#f5b83d', line: '루미, 가자!' },
 });
@@ -14007,6 +14452,8 @@ const CINE = {
   odette: { c: [-2.4, -2, -0.25], s: [1.6, 10, 0.45, 16] },
   vodyanitsa: { c: [-0.5, 10, -0.05], s: [-0.2, 18, 0.15, 8] },
   mitya: { c: [-0.5, 10, -0.05], s: [-0.2, 18, 0.15, 8] },
+  anastasia: { c: [-1.0, 0, -0.12], s: [-1.0, 4, -0.05, 0], bow: true },
+  danika: { c: [-2.6, -3, -0.25], s: [1.7, 10, 0.45, 16] },
   vesna: { c: [-2.4, -2, -0.25], s: [1.6, 10, 0.45, 16] },
   linnea: { c: [-1.0, 0, -0.12], s: [-1.0, 4, -0.05, 0], bow: true },
 };
@@ -14264,7 +14711,7 @@ function drawChestBlade(f, e, t) {
 // a gathering round them and a pair of strikes beside them, picked from the library below and drawn in the character's own colour.
 // CINE_FX[id] = [gathering, strike]; since 2026-11-16 no gathering and no strike is used by two characters (the user's request).
 // Without an entry: their element's pair (EL_FX).
-const CINE_FX = { diluc: ['flames', 'column'], hutao: ['butterflies', 'spirit'], klee: ['clovers', 'explosion'], lyney: ['cards', 'hatpop'], mavuika: ['sunrays', 'sunflare'], arlecchino: ['crosses', 'bloodscythe'], durin: ['scales', 'firebreath'], yoimiya: ['sparks', 'firework'], dehya: ['firering', 'punchflame'], mona: ['constellation', 'orbfall'], furina: ['spotlights', 'fountain'], xingqiu: ['blades', 'rainswords'], neuvillette: ['serpent', 'geyser'], nilou: ['ribbons', 'lotus'], mualani: ['sharks', 'wave'], columbina: ['moons', 'moonbeam'], sigewinne: ['bubbles', 'bubblepop'], tartaglia: ['riptide', 'whale'], yelan: ['threads', 'dice'], ayato: ['seigaiha', 'flurry'], kokomi: ['jellyfish', 'jellyburst'], vodyanitsa: ['helix', 'whirlpool'], raiden: ['bolts', 'skybolt'], yae: ['foxfire', 'toriibolt'], clorinde: ['bullets', 'gunshot'], cyno: ['pyramids', 'claws'], keqing: ['thundermarks', 'slashx'], flins: ['lanterns', 'ghostflame'], varesa: ['ringropes', 'divebomb'], ineffa: ['hexes', 'drone'], mitya: ['orbitals', 'fusion'], ganyu: ['iceblooms', 'arrows'], eula: ['shards', 'lightfall'], wriothesley: ['chains', 'icepunch'], citlali: ['stars', 'starfall'], skirk: ['voidrifts', 'riftcut'], sandrone: ['gears', 'beam'], qiqi: ['talismans', 'spike'], shenhe: ['cranes', 'frostseal'], ayaka: ['petals', 'fan'], escoffier: ['cutlery', 'cloche'], odette: ['snowflakes', 'swanwings'], venti: ['feathers', 'whirlwind'], kazuha: ['maples', 'risingcut'], wanderer: ['kasarings', 'windbullets'], aether: ['glyphs', 'gustsphere'], varka: ['crescents', 'windfang'], xiao: ['spears', 'plunge'], mizuki: ['dreamclouds', 'dreampuff'], jean: ['dandelions', 'lightcross'], vesna: ['swallows', 'birdflock'], zhongli: ['geoseals', 'meteor'], albedo: ['alchemy', 'geoflower'], navia: ['parasols', 'shrapnel'], lumine: ['halos', 'crystals'], zibai: ['trispheres', 'steed'], itto: ['rocks', 'shockwave'], chiori: ['needles', 'stitches'], xilonen: ['equalizer', 'soundwave'], linnea: ['gems', 'pillar'], nahida: ['dreamframes', 'framesnap'], tighnari: ['leaves', 'clusterbloom'], kinich: ['pixels', 'pixelblast'], alhaitham: ['prisms', 'mirrorbeams'], nefer: ['eyes', 'shadowgrasp'], lauma: ['antlers', 'vines'] };
+const CINE_FX = { diluc: ['flames', 'column'], hutao: ['butterflies', 'spirit'], klee: ['clovers', 'explosion'], lyney: ['cards', 'hatpop'], mavuika: ['sunrays', 'sunflare'], arlecchino: ['crosses', 'bloodscythe'], durin: ['scales', 'firebreath'], yoimiya: ['sparks', 'firework'], dehya: ['firering', 'punchflame'], mona: ['constellation', 'orbfall'], furina: ['spotlights', 'fountain'], xingqiu: ['blades', 'rainswords'], neuvillette: ['serpent', 'geyser'], nilou: ['ribbons', 'lotus'], mualani: ['sharks', 'wave'], columbina: ['moons', 'moonbeam'], sigewinne: ['bubbles', 'bubblepop'], tartaglia: ['riptide', 'whale'], yelan: ['threads', 'dice'], ayato: ['seigaiha', 'flurry'], kokomi: ['jellyfish', 'jellyburst'], vodyanitsa: ['helix', 'whirlpool'], raiden: ['bolts', 'skybolt'], yae: ['foxfire', 'toriibolt'], clorinde: ['bullets', 'gunshot'], cyno: ['pyramids', 'claws'], keqing: ['thundermarks', 'slashx'], flins: ['lanterns', 'ghostflame'], varesa: ['ringropes', 'divebomb'], ineffa: ['hexes', 'drone'], mitya: ['orbitals', 'fusion'], anastasia: ['starcrowns', 'icelance'], danika: ['anchorchains', 'anchorslam'], ganyu: ['iceblooms', 'arrows'], eula: ['shards', 'lightfall'], wriothesley: ['chains', 'icepunch'], citlali: ['stars', 'starfall'], skirk: ['voidrifts', 'riftcut'], sandrone: ['gears', 'beam'], qiqi: ['talismans', 'spike'], shenhe: ['cranes', 'frostseal'], ayaka: ['petals', 'fan'], escoffier: ['cutlery', 'cloche'], odette: ['snowflakes', 'swanwings'], venti: ['feathers', 'whirlwind'], kazuha: ['maples', 'risingcut'], wanderer: ['kasarings', 'windbullets'], aether: ['glyphs', 'gustsphere'], varka: ['crescents', 'windfang'], xiao: ['spears', 'plunge'], mizuki: ['dreamclouds', 'dreampuff'], jean: ['dandelions', 'lightcross'], vesna: ['swallows', 'birdflock'], zhongli: ['geoseals', 'meteor'], albedo: ['alchemy', 'geoflower'], navia: ['parasols', 'shrapnel'], lumine: ['halos', 'crystals'], zibai: ['trispheres', 'steed'], itto: ['rocks', 'shockwave'], chiori: ['needles', 'stitches'], xilonen: ['equalizer', 'soundwave'], linnea: ['gems', 'pillar'], nahida: ['dreamframes', 'framesnap'], tighnari: ['leaves', 'clusterbloom'], kinich: ['pixels', 'pixelblast'], alhaitham: ['prisms', 'mirrorbeams'], nefer: ['eyes', 'shadowgrasp'], lauma: ['antlers', 'vines'] };
 const EL_FX = { pyro: ['flames', 'column'], hydro: ['helix', 'geyser'], cryo: ['shards', 'spike'], anemo: ['crescents', 'whirlwind'], geo: ['rocks', 'pillar'], dendro: ['leaves', 'vines'], electro: ['bolts', 'skybolt'] };
 const cineFxOf = f => CINE_FX[f.def.id] || EL_FX[f.def.el] || EL_FX.geo;
 const TAU = Math.PI * 2;
@@ -14803,6 +15250,23 @@ Object.assign(CG, {
       else { ctx.beginPath(); ctx.arc(0, 0, L * 0.9, 0, TAU); ctx.stroke(); ctx.beginPath(); ctx.arc(0, 0, L * 0.55, 0, TAU); ctx.stroke(); } }); });
     cgMotes(cx, cy, R, t, S, on, 8, P.wt, 0.6, true);
   },
+  starcrowns(cx, cy, R, t, b, S, on, P) {   // Anastasia: six-point ice stars turning round her on a tilted ring, a crown taking shape above
+    for (let i = 0; i < 6; i++) { const a = t * 1.3 + i * TAU / 6, x = cx + Math.cos(a) * R, y = cy + Math.sin(a) * R * 0.35, r = (7 + 3 * Math.sin(t * 3 + i)) * S;
+      ctx.globalAlpha = on * (0.55 + 0.45 * Math.sin(a) ** 2); ctx.fillStyle = i % 2 ? P.wt : '#ffffff'; ctx.beginPath();
+      for (let k = 0; k < 12; k++) { const u = k * Math.PI / 6 + t, rr = k % 2 ? r * 0.35 : r; ctx.lineTo(x + Math.cos(u) * rr, y + Math.sin(u) * rr); }
+      ctx.closePath(); ctx.fill(); }
+    const k = easeOut(Math.min(1, b * 1.4)), hy = cy - R * 0.95;
+    ctx.globalAlpha = on * k; ctx.fillStyle = '#eef8ff'; ctx.beginPath(); ctx.moveTo(cx - 20 * S, hy + 6 * S);
+    for (const [x, y] of [[-20, -6], [-13, 1], [-7, -14], [0, -2], [0, -22], [0, -2], [7, -14], [13, 1], [20, -6]]) ctx.lineTo(cx + x * S, hy + y * S);
+    ctx.lineTo(cx + 20 * S, hy + 6 * S); ctx.closePath(); ctx.fill();
+    glow(cx, hy - 4 * S, 34 * S, '#ffe6a0', 0.4 * on * k); glow(cx, cy, R * 0.6, P.c1, 0.22 * on);
+  },
+  anchorchains(cx, cy, R, t, b, S, on, P) {   // Danika: chains wheeling round her, a small anchor at each end, violet sparks along them
+    for (let i = 0; i < 2; i++) { const a = t * 2.4 + i * Math.PI, x = cx + Math.cos(a) * R, y = cy + Math.sin(a) * R * 0.4;
+      drawChain(cx, cy, x, y, 0, on * 0.9);
+      ctx.save(); ctx.translate(x, y); ctx.rotate(a + Math.PI / 2); ctx.translate(0, 26 * S); drawAnchor(0.6 * S, on, b > 0.8); ctx.restore(); }
+    glow(cx, cy, R * 0.55, P.c1, 0.25 * on);
+  },
   snowflakes(cx, cy, R, t, b, S, on, P) {   // Odette: big snowflakes drifting down round her, turning
     for (let i = 0; i < 12; i++) { const u = (t * 0.3 + hash1(i * 4.7)) % 1, x = cx + (hash1(i * 2.1) - 0.5) * R * 1.8 + Math.sin(t * 1.5 + i) * 10 * S, y = cy - R * 0.9 + u * R * 1.7, r = (5 + 5 * hash1(i * 1.9)) * S;
       ctx.globalAlpha = Math.sin(u * Math.PI) * on; ctx.strokeStyle = i % 3 ? P.wt : '#ffffff'; ctx.lineWidth = 1.2 * S; ctx.beginPath();
@@ -15107,6 +15571,30 @@ Object.assign(CS, {
     cgAt(x, gy - 6 * S - lift, -0.25 * Math.min(1, q * 2), () => { ctx.fillStyle = cgRgba(P.wt, 0.7); ctx.beginPath(); ctx.arc(0, 0, r, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.arc(0, -r - 4 * S, 4 * S, 0, TAU); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.ellipse(-r * 0.45, -r * 0.5, r * 0.12, r * 0.28, 0.6, 0, TAU); ctx.fill(); });
     for (let i = 0; i < 4; i++) { const u = (q * 1.2 + i / 4) % 1, sx = x + (i - 1.5) * 12 * S, by = gy - 10 * S; ctx.globalAlpha = al * (1 - u) * 0.8; ctx.strokeStyle = P.lt; ctx.lineWidth = 2.5 * S; ctx.beginPath(); ctx.moveTo(sx, by); ctx.bezierCurveTo(sx + 10 * S, by - 30 * S * u, sx - 10 * S, by - 60 * S * u, sx, by - 90 * S * u); ctx.stroke(); }
     for (let i = 0; i < 6; i++) { ctx.globalAlpha = al * Math.abs(Math.sin(q * 12 + i)); ctx.fillStyle = '#fff2b0'; cgStar(x + (hash1(seed + i) - 0.5) * 70 * S, gy - 14 * S - hash1(seed + i * 2) * 50 * S, 5 * S, 0); }
+  },
+  icelance(x, gy, q, al, S, P, seed, sd) {   // Anastasia: a great spear of ice plunging from the sky into the ground, spikes of ice bursting out round it
+    const d = easeOut(Math.min(1, q * 3)), k = clamp((q - 0.33) / 0.67, 0, 1), tipY = gy - 260 * S * (1 - d);
+    ctx.save(); ctx.translate(x, tipY); ctx.globalAlpha = al;
+    glow(0, -60 * S, 70 * S, P.c1, al * 0.5);
+    ctx.fillStyle = '#e8f6ff'; ctx.fillRect(-4 * S, -200 * S, 8 * S, 150 * S);
+    ctx.fillStyle = '#ffffff'; ctx.strokeStyle = P.c1; ctx.lineWidth = 1.5 * S;
+    ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-15 * S, -50 * S); ctx.lineTo(0, -40 * S); ctx.lineTo(15 * S, -50 * S); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.restore();
+    if (k > 0) {
+      for (let i = 0; i < 9; i++) { const u = (i - 4) * 0.33, L = (40 + 26 * hash1(seed + i)) * S * easeOut(Math.min(1, k * 4));
+        cgAt(x, gy, u, () => { ctx.globalAlpha = al * (1 - k); ctx.fillStyle = i % 2 ? P.wt : '#ffffff'; ctx.beginPath(); ctx.moveTo(-6 * S, 0); ctx.lineTo(0, -L); ctx.lineTo(6 * S, 0); ctx.closePath(); ctx.fill(); }); }
+      glow(x, gy - 20 * S, 110 * S * (1 - k * 0.5), P.c1, al * (1 - k) * 0.7);
+    }
+  },
+  anchorslam(x, gy, q, al, S, P, seed, sd) {   // Danika: an anchor swung over on its chain and driven into the ground, lightning cracking out
+    const sw = easeOut(Math.min(1, q * 2.6)), a = -Math.PI * 0.9 + sw * Math.PI * 0.9, L = 120 * S, hx = x - sd * 40 * S, hy = gy - 90 * S;
+    const ax = hx + sd * Math.cos(a) * L * -1, ay = hy + Math.sin(a) * L + (sw >= 1 ? 0 : 0);
+    drawChain(hx, hy, ax, ay, 0, al);
+    ctx.save(); ctx.translate(ax, ay); ctx.rotate(sd * (a + Math.PI / 2)); ctx.translate(0, 30 * S); drawAnchor(0.9 * S, al, sw >= 1); ctx.restore();
+    if (sw >= 1) { const k = clamp((q - 0.38) / 0.6, 0, 1); ctx.globalAlpha = al * (1 - k); ctx.strokeStyle = '#e6dcff'; ctx.lineWidth = 2.2 * S; ctx.beginPath();
+      for (let i = 0; i < 6; i++) { const u = (i - 2.5) * 0.5; let px = ax, py = gy; ctx.moveTo(px, py);
+        for (let j = 1; j <= 4; j++) { px = ax + Math.sin(u) * j * 28 * S * (0.4 + k) + (hash1(seed + i * 7 + j) - 0.5) * 14 * S; py = gy - Math.cos(u) * j * 10 * S * (0.4 + k); ctx.lineTo(px, py); } }
+      ctx.stroke(); glow(ax, gy - 10 * S, 80 * S * (1 - k * 0.5), P.c1, al * (1 - k) * 0.7); }
   },
   swanwings(x, gy, q, al, S, P) {   // Odette: a swan's wings of frost unfolding upward
     const op = easeOut(Math.min(1, q * 2.5)), cy = gy - 50 * S;
@@ -15897,6 +16385,161 @@ function drawShow(h, t) {
       }
       break;
     }
+    case 'anaCrown': {   // (V313) in main-damage mode: her own crown of ice spikes, lit gold, little stars circling it
+      if (game.fighters[o.idx] !== o) break;
+      drawIceCrown(fade, T, 1, 0);
+      break;
+    }
+    case 'anaSup': {   // support mode: the crown over every fighter of her side on the stage
+      for (const m of anaAllies(o)) {
+        ctx.save(); ctx.translate(m.x - h.x, m.y - h.y - 104 * m.def.scale + Math.sin(T * 2.4 + m.idx) * 3);
+        drawIceCrown(fade, T + m.idx, 0.9 * m.def.scale, h.cast || 0); ctx.restore();
+      }
+      break;
+    }
+    case 'anaIcicle': {   // ice dropped from the sky: a long crystal point falling, a pale trail behind it
+      const a = Math.atan2(h.vy || 1, h.vx || 0);
+      glow(0, 0, 30, '#9fd8ff', 0.5);
+      ctx.save(); ctx.rotate(a); ctx.globalCompositeOperation = 'source-over';
+      const tg = ctx.createLinearGradient(-90, 0, 0, 0); tg.addColorStop(0, 'rgba(200,235,255,0)'); tg.addColorStop(1, 'rgba(220,245,255,.7)');
+      ctx.fillStyle = tg; ctx.fillRect(-90, -3, 90, 6);
+      ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#7fb6ff'; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(26, 0); ctx.lineTo(-8, -8); ctx.lineTo(-22, 0); ctx.lineTo(-8, 8); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
+      break;
+    }
+    case 'anaLance': {   // her burst in main-damage mode: a great spear of ice over her, its spot marked on the ground; thrown; then stuck there, cracking
+      const stuck = h.hitAt != null, k = stuck ? clamp((h.age - h.hitAt) / 0.8, 0, 1) : 0, sc = ANA.lanceS * (stuck ? 1 : 0.35 + 0.65 * easeOut(h.charge || 0));
+      if (!h.thrown) {   // the mark where it will land
+        ctx.save(); ctx.translate(h.tx - h.x, h.ty - h.y); ctx.globalAlpha = 0.35 + 0.25 * Math.sin(T * 14); ctx.strokeStyle = '#bfe6ff'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.ellipse(0, 0, ANA.lanceR * 0.8, 16, 0, 0, 7); ctx.stroke(); ctx.globalAlpha = 0.25; ctx.beginPath(); ctx.ellipse(0, 0, ANA.lanceR * 0.4, 8, 0, 0, 7); ctx.stroke(); ctx.restore();
+      }
+      if (stuck) {   // spikes of ice burst out round where it struck
+        ctx.save(); ctx.translate(h.tx - h.x, h.ty - h.y); ctx.globalAlpha = 1 - k;
+        for (let i = 0; i < 9; i++) { const u = (i - 4) * 0.34, L = (50 + 30 * ((i * 7) % 3)) * easeOut(Math.min(1, k * 5));
+          ctx.save(); ctx.rotate(u); ctx.fillStyle = i % 2 ? '#cfeaff' : '#ffffff'; ctx.beginPath(); ctx.moveTo(-7, 0); ctx.lineTo(0, -L); ctx.lineTo(7, 0); ctx.closePath(); ctx.fill(); ctx.restore(); }
+        ctx.restore();
+      }
+      ctx.save(); ctx.rotate(h.ang); ctx.scale(sc, sc); ctx.globalAlpha = stuck ? 1 - k : 1;
+      glow(20, 0, 110, '#9fd8ff', 0.6 * (stuck ? 1 - k : 1));
+      ctx.globalCompositeOperation = 'source-over';
+      const sg = ctx.createLinearGradient(-130, 0, 70, 0); sg.addColorStop(0, '#8fb8ee'); sg.addColorStop(1, '#f4fcff');
+      ctx.fillStyle = sg; ctx.beginPath(); ctx.moveTo(-130, -5); ctx.lineTo(70, -6); ctx.lineTo(70, 6); ctx.lineTo(-130, 5); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#7fb6ff'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(64, -20); ctx.lineTo(130, 0); ctx.lineTo(64, 20); ctx.lineTo(78, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#dff2ff';
+      for (const sgn2 of [-1, 1]) { ctx.beginPath(); ctx.moveTo(56, sgn2 * 5); ctx.lineTo(36, sgn2 * 30); ctx.lineTo(66, sgn2 * 8); ctx.closePath(); ctx.fill(); ctx.stroke(); }
+      ctx.fillStyle = '#7fb6ff'; ctx.fillRect(-136, -8, 10, 16);
+      ctx.restore();
+      if (!stuck && Math.sin(T * 9) > 0.6) { ctx.globalAlpha = 1; ctx.drawImage(glowSpr('#ffffff'), Math.cos(h.ang) * 100 * sc - 7, Math.sin(h.ang) * 100 * sc - 7, 14, 14); }
+      break;
+    }
+    case 'anaBless': {   // her burst in support mode: a great crown of light rises over her, snowflakes and stars wheeling out
+      const u = easeOut(clamp(age / 0.5, 0, 1));
+      ctx.save(); ctx.translate(0, -60 - 40 * u); ctx.scale(1.6 + u, 1.6 + u); drawIceCrown(fade, T, 1, 1 - u); ctx.restore();
+      ctx.globalAlpha = fade;
+      for (let i = 0; i < 10; i++) { const a = T * 1.4 + i * 0.628, r = 40 + 150 * u;
+        ctx.drawImage(glowSpr(i % 2 ? '#ffe6a0' : '#dff6ff'), Math.cos(a) * r - 6, Math.sin(a) * r * 0.45 - 6, 12, 12); }
+      break;
+    }
+    case 'danAnchor': {   // (V314) the Storm Anchor hovering by the active fighter of her slot; on her swings it sweeps out in front of her on its chain
+      danAnchorDraw(h, game.fighters[o.idx], T, fade);
+      break;
+    }
+    case 'danPurge': case 'danProtect': {   // Will to Purge / Protect: a ring of violet lightning and a four-point star of light (gold-edged for Protect)
+      const u = easeOut(clamp(age / 0.35, 0, 1)), al = 1 - clamp((age - 0.25) / 0.45, 0, 1), gold = h.show === 'danProtect';
+      glow(0, 0, 160 * u, gold ? '#ffe6a0' : '#b48cff', 0.5 * al);
+      ctx.save(); ctx.globalAlpha = al; ctx.strokeStyle = '#e6dcff'; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(0, 0, 175 * u, 95 * u, 0, 0, 7); ctx.stroke();
+      ctx.fillStyle = gold ? '#fff4d0' : '#ffffff'; ctx.beginPath();
+      for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4 - Math.PI / 2, r = k % 2 ? 10 * u : 70 * u; ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r); }
+      ctx.closePath(); ctx.fill(); ctx.restore();
+      break;
+    }
+    case 'vesSummon': {   // The Art of Victory: three spirit blades wheel once round her and are gone
+      const u = clamp(age / 0.5, 0, 1);
+      for (let k = 0; k < 3; k++) { const a = u * 6.6 + k * 2.094, x = Math.cos(a) * 95, y = Math.sin(a) * 38;
+        ctx.save(); ctx.translate(x, y); ctx.rotate(a + Math.PI / 2); ctx.globalAlpha = fade; glow(0, 0, 26, '#62e6b4', 0.5 * fade);
+        ctx.globalCompositeOperation = 'source-over'; ctx.fillStyle = '#e8fff4'; ctx.beginPath(); ctx.moveTo(0, -34); ctx.lineTo(5, 0); ctx.lineTo(0, 10); ctx.lineTo(-5, 0); ctx.closePath(); ctx.fill(); ctx.restore(); }
+      ctx.globalAlpha = 0.5 * fade; ctx.strokeStyle = '#9ff5d0'; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(0, 0, 95, 38, 0, u * 6.6 - 1.6, u * 6.6); ctx.stroke();
+      break;
+    }
+    case 'vesDash': {   // Windborne Sword: a streak of wind along her path, a bright cut line across it (wider at higher levels)
+      const lv = h.lv || 1, k = clamp(age / h.life, 0, 1), L = (h.x1 - h.x0) / 2;
+      ctx.save(); ctx.globalAlpha = (1 - k) * 0.6; const g2 = ctx.createLinearGradient(-L, 0, L, 0);
+      g2.addColorStop(0, 'rgba(98,230,180,0)'); g2.addColorStop(1, 'rgba(200,255,232,.9)'); ctx.fillStyle = g2; ctx.fillRect(Math.min(-L, L), -10 - lv * 4, Math.abs(2 * L), 20 + lv * 8);
+      ctx.globalAlpha = 1 - k; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2 + lv; ctx.beginPath(); ctx.moveTo(-L * 1.1, 12 + lv * 4); ctx.lineTo(L * 1.1, -12 - lv * 4); ctx.stroke();
+      if (lv >= 2) { ctx.strokeStyle = '#9ff5d0'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(-L, -16); ctx.lineTo(L, 16); ctx.stroke(); }
+      ctx.restore();
+      break;
+    }
+    case 'vesPinion': {   // a wind pinion: a pale-green feather-blade swooping in on them
+      const u = clamp(age / 0.14, 0, 1), d2 = h.sdir || 1;
+      ctx.save(); ctx.translate(-d2 * 60 * (1 - u), -40 * (1 - u)); ctx.rotate(d2 * 0.6); ctx.globalAlpha = fade; glow(0, 0, 22, '#62e6b4', 0.5);
+      ctx.globalCompositeOperation = 'source-over'; ctx.fillStyle = '#dfffee'; ctx.beginPath(); ctx.ellipse(0, 0, 18, 5, 0, 0, 7); ctx.fill(); ctx.restore();
+      break;
+    }
+    case 'danWhirl': {   // Scouring Anchor: one great wheel of the anchor round her, nearer and bigger in front, a ribbon of light behind it
+      const at = t => { const u = clamp((age - t) / 0.46, 0, 1), a = -2.2 + 9.6 * (1 - Math.pow(1 - u, 1.6)), R = 172 * Math.min(1, 0.35 + u * 2.4) * (u > 0.8 ? 1 - (u - 0.8) * 1.2 : 1); return [d * Math.cos(a) * R, Math.sin(a) * R * 0.42, d * Math.cos(a) * R * 0.6, Math.sin(a) * R * 0.25, Math.sin(a)]; };
+      const p = at(0), s = 1 + 0.22 * p[4];
+      danTrail(t => at(t), 14, 0.011, fade);
+      drawChain(0, 0, p[2], p[3], 0, fade);
+      danHang((p[0] + p[2]) / 2, (p[1] + p[3]) / 2, Math.atan2(p[1] - p[3], p[0] - p[2]) - Math.PI / 2, s, fade, true);
+      break;
+    }
+    case 'danAura': {   // her burst: horns of lightning standing up on both sides of her, as in her illustration
+      const gr = easeOut(clamp(age / 0.22, 0, 1)), al = Math.min(1, age * 9) * clamp((h.life - age) / 0.45, 0, 1);
+      ctx.translate(0, 44);
+      glow(0, -34, 130 * gr, '#5a6cff', 0.5 * al); glow(0, -10, 80 * gr, '#9fe6ff', 0.5 * al);
+      danHorn(-d, 128 * gr, 158 * gr, 40, al, T, 1); danHorn(d, 104 * gr, 116 * gr, 30, al, T, 4);
+      for (let i = 0; i < 4; i++) {   // smaller ones licking up in turn
+        const ph = T / 0.4 + i * 0.27, c = Math.floor(ph), u = ph - c, r = hash1(i * 7.1 + c * 3.3); if (u > 0.85) continue;
+        danHorn(i % 2 ? 1 : -1, (46 + 60 * r) * gr, (60 + 70 * r) * easeOut(u / 0.85) * gr, 17, al * Math.sin(Math.PI * u / 0.85), T, i * 2 + c);
+      }
+      break;
+    }
+    case 'danAuraF': {   // and in front of her: long forked bolts and little shards thrown up
+      const al = Math.min(1, age * 9) * clamp((h.life - age) / 0.45, 0, 1);
+      ctx.globalCompositeOperation = 'lighter';
+      for (let i = 0; i < 5; i++) {
+        const ph = T / 0.3 + hash1(i * 5.3), c = Math.floor(ph), u = ph - c, s0 = i * 17.3 + c * 5.9; if (u > 0.5) continue;
+        const sx = (hash1(s0) - 0.5) * 220, up = 70 + 110 * hash1(s0 + 1); strokeBolt(boltPath(sx * 0.45, 40, sx, 40 - up, 4, up * 0.13, s0), al * (1 - u / 0.5), 2);
+      }
+      ctx.globalCompositeOperation = 'source-over'; ctx.fillStyle = '#e4ddff';
+      for (let i = 0; i < 9; i++) { const u = (T * 1.3 + i / 9) % 1, x = (hash1(i * 3.1) - 0.5) * 230, y = 40 - u * 170; ctx.globalAlpha = al * Math.sin(Math.PI * u); ctx.save(); ctx.translate(x, y); ctx.rotate(T * 4 + i); ctx.beginPath(); ctx.moveTo(0, -5); ctx.lineTo(2.2, 0); ctx.lineTo(0, 5); ctx.lineTo(-2.2, 0); ctx.closePath(); ctx.fill(); ctx.restore(); }
+      break;
+    }
+    case 'danHorns': {   // where the anchor lands: the same horns torn up out of the ground
+      const u = clamp(age / h.life, 0, 1), gr = easeOut(clamp(age / 0.16, 0, 1)), al = 1 - smooth01((u - 0.35) / 0.65);
+      glow(0, -20, 190 * gr, '#6a7cff', 0.55 * al);
+      danHorn(-1, 175 * gr, 190 * gr, 46, al, T, 2); danHorn(1, 175 * gr, 170 * gr, 44, al, T, 5); danHorn(-1, 88 * gr, 112 * gr, 26, al, T, 7); danHorn(1, 92 * gr, 126 * gr, 26, al, T, 9);
+      break;
+    }
+    case 'danSky': {   // the anchor itself in her burst: whirled overhead, swept through them, slammed down huge and left standing there
+      const B = DAN.sky, f = o, d2 = h.sdir || 1, on = game.fighters[f.idx], out = danAnchor(f, true), end = age >= B.T;
+      const hx = h.x, hy = h.y;
+      const at = t => { const [a, R, s] = danSkyPath(h, t), c = Math.cos(a) * d2, q = Math.sin(a); return [c * R, q * R, c * (R - 66 * s), q * (R - 66 * s), s, Math.atan2(q, c) - Math.PI / 2, c, q]; };
+      if (h.slammed) {
+        const p = at(B.slam), s = p[4], tx = h.tx - hx, ty = h.ty + 8 - hy, k = clamp((age - B.slam) / 0.5, 0, 1), cx = tx - p[6] * 48 * s, cy = ty - p[7] * 48 * s, sh = Math.sin(age * 70) * 0.05 * (1 - k);
+        if (end && out && on === f) {   // K's own anchor is out: it springs back to her from here
+          if (!h.gone) { h.gone = true; const v = DAN_VIS.get(f); if (v) { v.x = h.x + cx; v.y = h.y + cy; v.rot = p[5]; v.vx = 0; v.vy = -500; v.vr = d2 * 9; } }
+          break;
+        }
+        const al = end ? 1 - smooth01((age - B.T) / 0.55) : 1;
+        if (age < B.slam + 0.12) danTrail(t => at(Math.min(B.slam, age) - t), 14, 0.011, 1 - (age - B.slam) / 0.12);
+        glow(cx, cy, 110, '#8a7cff', 0.5 * al);
+        if (!end) { const hd = [d2 * 10, 48]; drawChain(hd[0], hd[1], cx - p[6] * 46 * s, cy - p[7] * 46 * s, 0, 1); }
+        danHang(cx, cy, p[5] + sh, s, al, age < B.slam + 0.15);
+        ctx.save(); ctx.globalCompositeOperation = 'lighter'; crackle(tx, ty - 60, 90, T, 5); ctx.restore();
+        break;
+      }
+      if (age < 0.04) break;
+      const p = at(age), s = p[4], cx = p[0] - p[6] * 48 * s, cy = p[1] - p[7] * 48 * s;
+      danTrail(t => at(Math.max(0, age - t)), 16, 0.011, Math.min(1, age * 5));
+      glow(cx, cy, 60 * s, '#9a6cff', 0.45);
+      const hd = age < 0.3 ? [16, 20] : age < 0.58 ? [0, -22] : age < 0.68 ? [-20, -4] : age < 0.86 ? [13, 43] : age < 1 ? [-20, -4] : [10, 48];   // her hands in the drawn frame
+      drawChain(d2 * hd[0], hd[1], cx - p[6] * 46 * s, cy - p[7] * 46 * s, 0, 1);
+      danHang(cx, cy, p[5], s, 1, true);
+      break;
+    }
     case 'mityaStar': {   // the ornate four-point star left floating above him after his burst
       const bob = Math.sin(T * 2.4) * 4, al = fade, R0 = 30;
       ctx.translate(0, bob); glow(0, 0, 44, '#a970ff', 0.55 * al);
@@ -16441,7 +17084,7 @@ const REGIONS = [
   ['fontaine', '폰타인', '#6cbcff', 'furina neuvillette lyney navia wriothesley clorinde sigewinne escoffier'],
   ['natlan', '나타', '#ff8a5a', 'mavuika kinich mualani citlali xilonen varesa'],
   ['nodkrai', '노드크라이', '#b8c4ff', 'lauma ineffa flins nefer linnea'],
-  ['snezhnaya', '스네즈나야', '#9fe6ff', 'tartaglia arlecchino columbina sandrone odette vesna vodyanitsa mitya'],
+  ['snezhnaya', '스네즈나야', '#9fe6ff', 'tartaglia arlecchino columbina sandrone odette vesna vodyanitsa mitya anastasia danika'],
   ['beyond', '그 밖', '#cdd5f7', 'aether lumine skirk'],
 ];
 const REGION_OF = {};
@@ -16570,7 +17213,7 @@ const PORTRAIT_SRC = { diluc: 'img/diluc.webp', mona: 'img/mona.webp', raiden: '
   yelan: 'img/yelan.webp', xiao: 'img/xiao.webp', ayaka: 'img/ayaka.webp', ayato: 'img/ayato.webp',
   yoimiya: 'img/yoimiya.webp', kokomi: 'img/kokomi.webp', itto: 'img/itto.webp', dehya: 'img/dehya.webp', chiori: 'img/chiori.webp', xilonen: 'img/xilonen.webp',
   mizuki: 'img/mizuki.webp', varesa: 'img/varesa.webp', ineffa: 'img/ineffa.webp', lauma: 'img/lauma.webp', escoffier: 'img/escoffier.webp',
-  jean: 'img/jean.webp', odette: 'img/odette.webp', vodyanitsa: 'img/vodyanitsa.webp', vesna: 'img/vesna.webp', linnea: 'img/linnea.webp', mitya: 'img/mitya.webp' };
+  jean: 'img/jean.webp', odette: 'img/odette.webp', vodyanitsa: 'img/vodyanitsa.webp', vesna: 'img/vesna.webp', linnea: 'img/linnea.webp', mitya: 'img/mitya.webp', anastasia: 'img/anastasia.webp', danika: 'img/danika.webp' };
 const PORTRAIT_IMG = {};
 function loadPortraits() {
   for (const id in PORTRAIT_SRC) {
@@ -16963,8 +17606,10 @@ const KIT = {   // short on purpose: one or two plain sentences per move (the de
   jean: { cd: 6.0, skill: '짧게: 바람으로 상대를 멀리 날립니다. 꾹: 회오리로 상대를 끌어와 붙잡고, 떼면 모은 만큼 더 멀리 날립니다(최대 2.5초).', burst: '바람을 터뜨리고 즉시 8% 회복, 5초 동안 크게 회복하는 민들레 들판을 남깁니다(최대 25%).' },
   odette: { cd: 8.0, skill: '회전하며 세 번 베고, 6초 동안 곁에서 함께 춤추며 공격하는 분신을 부릅니다.', burst: '얼음 파랑새 다섯 마리를 날린 뒤 앞을 크게 벱니다.' },
   mitya: { cd: 12.0, skill: '탐지 융합로를 띄웁니다(10초). 6초 안에 다시 누르면 안정↔과열 모드 전환. 번개 공격 2번마다 융합 비콘 1개(최대 5). 안정: 비콘으로 별 초전도 사격. 과열: 강공격이 비콘을 모두 터뜨리는 「융합 폭발」.', burst: '주변에 번개 폭발을 일으키고 융합 비콘 3개를 바로 얻습니다.' },
+  anastasia: { cd: 10.0, skill: '짧게 누르면 서포터 모드: 10초 동안 얼음 왕관이 나와 아군 머리 위에도 뜨고, 그동안 아군이 상대를 때릴 때마다 상대 위 하늘에서 얼음이 떨어집니다(0.55초에 한 번까지). 길게 누르면 메인 딜 모드: 10초 동안 얼음 창을 들고 창 캐릭터처럼 가까이서 싸웁니다(평타 얼음, 사거리 증가).', burst: '메인 딜 모드면 하늘로 날아올라 거대한 얼음 창을 상대가 있는 자리에 내리꽂습니다. 그 밖에는 10초 동안 아군 전체가 주는 피해 +25%, 얼음 왕관도 다시 10초.' },
+  danika: { cd: 10.0, skill: '사슬 닻을 휘둘러 주변을 치고 15초 동안 「폭풍의 닻」을 불러냅니다. 닻은 나가 있는 캐릭터를 따라다니고, 근처의 상대는 번개·얼음 피해를 15% 더 받습니다. 교체로 쉬는 동안: 동료의 번개·얼음 공격이 맞으면 닻이 협공(1.5초에 한 번, 정화 의지 +50). 직접 싸울 때: 평타가 닻 휘두르기(번개, 정화 의지 +25, 강공격 없음). 의지 100이면 스킬 = 「정화의 의지」(큰 번개 폭발, 메이드: 청소부, 5번 쓰면 닻이 사라짐), 교체해 들어오면 「수호의 의지」(폭발+방어막+닻 시간 갱신, 메이드: 왕실 수호).', burst: '번개 아우라를 두르고 하늘로 뛰어올라, 사슬 닻을 크게 휘둘러 상대를 후려친 뒤 거대한 닻을 상대 자리에 내리꽂습니다. 왕실 수호면 12초 동안 파티 공격력 +15%, 청소부(또는 아직 형태 없음)면 정화 의지가 가득 차고 12초 동안 「정화의 의지」 피해 +50%.' },
   vodyanitsa: { cd: 9.0, skill: '8초 동안 노래하는 물방울이 따라다니며 물 구슬을 쏘고, 쏠 때마다 조금 회복합니다.', burst: '큰 물결을 일으킵니다. 물방울이 있으면 더 강합니다.' },
-  vesna: { cd: 7.0, skill: '8초 바람 검 상태(평타에 바람). 다시 누를 때마다 바람 검기 1→2→3단계, 3단계 뒤 끝납니다.', burst: '정령 검 여덟 자루가 차례로 상대에게 떨어집니다.' },
+  vesna: { cd: 9.0, skill: '정령 검이 주변을 베고 12초 「무장 태세」(검의 정수 2개, 최대 3). 태세 중 평타는 바람이 되고, 맞힐 때마다 바람 깃이 함께 치며 두 번마다 정수 +1. 태세 중 스킬 = 「바람의 검」(정수 1개): 상대를 꿰뚫고 지나가는 돌진 베기, 쓸수록 1→2(정령 검 1자루)→3단계(큰 베기 + 정령 검 연속 베기). 3단계를 세 번 쓰면 태세가 끝나고 재사용 9초.', burst: '정령 검 여덟 자루가 차례로 상대에게 떨어집니다. 태세 중이면 검의 정수 +1.' },
   linnea: { cd: 9.0, skill: '루미가 나와 결정을 쏩니다. 다시 누를 때마다 루미가 커지며 내려찍고, 세 번째가 가장 셉니다.', burst: '루미가 앞을 크게 내려치고, 회복한 뒤 6초 동안 계속 회복합니다.' },
   xiao: { cd: 2.2, skill: '바람을 타고 상대를 꿰뚫어 지나갑니다. 2.5초 안에 한 번 더 쓸 수 있고 두 번째가 더 셉니다(공중 가능).', burst: '8초 야차 가면: 바람 평타 +25%, 공중 평타는 내리꽂기가 됩니다.' },
 };
@@ -17008,6 +17653,13 @@ function fighterStatus(f) {
   if (f.aeon) s.push('영원한 잔향');
   if ((f.moonFloat || 0) > game.time) s.push('달빛 부유');
   if (f.def.id === 'mitya') { const r = mityaReactor(f); if (r) s.push(r.hot ? '융합로 과열' : '융합로 안정'); if (f.beacons) s.push('융합 비콘 ' + f.beacons); }
+  if (f.buff && f.buff.spear) s.push('얼음 창');
+  if (game.hits && anaCrownOf(f)) s.push('얼음 왕관');
+  if ((f.anaBoostUntil || 0) > game.time) s.push('여제의 축복');
+  if (f.def.id === 'danika' && danAnchor(f, true)) s.push('폭풍의 닻');
+  if (f.def.id === 'danika') { s.push('정화 의지 ' + Math.round(f.danWill || 0)); if (f.danForm) s.push(f.danForm === 'guard' ? '메이드: 왕실 수호' : '메이드: 청소부'); }
+  if (f.buff && f.buff.vesna) s.push('무장 태세 · 검의 정수 ' + (f.buff.ess || 0) + (f.buff.lv ? ' · 바람의 검 ' + f.buff.lv + '단계' : ''));
+  if ((f.danAtkUntil || 0) > game.time) s.push('정화 의식');
   if (f.def.id === 'columbina' && f.moonPh) s.push(['초승달', '반달', '보름달'][f.moonPh - 1]);
   if (f.def.id === 'citlali' && f.opal >= 1) s.push('오팔 ' + Math.floor(f.opal));
   if (f.blazeUntil > game.time) s.push('불꽃 표식');
