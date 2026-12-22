@@ -201,7 +201,10 @@ button { font-family: inherit; }
 .tour-e.me::after { content: '나'; margin-left: auto; font-size: 10px; padding: 0 5px; border-radius: 5px; background: var(--gold); color: #000; font-weight: 700; }
 .tour-e.tbd { color: var(--muted); }
 .tour-champ { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; }
-.tour-champ img { width: 100%; max-width: 150px; aspect-ratio: 1; object-fit: cover; object-position: top; border-radius: 12px; border: 2px solid var(--gold); }
+.tour-face { position: relative; overflow: hidden; display: block; width: 100%; max-width: 150px; aspect-ratio: 1; border-radius: 12px; border: 2px solid var(--gold); }
+.tour-face img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top; }
+.tour-champ { justify-content: center; }
+.tour-champ .tour-face + b { position: static; }
 .tour-champ b { font-size: 18px; color: var(--gold); }
 @media (max-width: 640px) { .tour-bracket { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .trav-pick { position: absolute; inset: 8px; z-index: 5; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 16px;
@@ -1455,6 +1458,21 @@ const CHARS = [
   { id: 'danika', name: '다니카', title: '겨울 궁전의 그림자', el: 'electro', color: '#9a6cff', body: '#1e1e2a', dark: '#0c0c14', hair: '#1f5a70', eye: '#8fe0e8', skin: '#fbeee8',
     speed: 330, jump: 760, weight: 1.05, atk: 1.12, jumps: 2, grav: 1, scale: 1.04, reach: 1.25, aiRange: 80,
     skill: '청소용 닻', burst: '세상을 정화하는 의식', desc: '대검 번개형(겨울 궁전의 메이드장). 스킬로 사슬 닻을 휘두르고 「폭풍의 닻」을 불러냅니다. 닻은 나가 있는 캐릭터를 따라다니며, 교체로 쉬는 동안엔 동료의 번개·얼음 공격에 맞춰 협공하고, 직접 싸울 땐 평타가 닻 휘두르기가 됩니다. 「정화 의지」가 가득 차면 스킬로 「정화의 의지」, 교체해 들어오면 「수호의 의지」가 나갑니다.' },
+  { id: 'nicole', name: '니콜', title: '소리 없는 천사', el: 'pyro', color: '#ffb48a', body: '#cfdcf8', dark: '#3a4a9a', hair: '#f0cdb0', eye: '#7a86d8', skin: '#fdf0ea',
+    speed: 315, jump: 770, weight: 0.88, atk: 1.02, jumps: 2, grav: 1, scale: 1.0, reach: 1.0, aiRange: 200,
+    skill: '성언 묵시·미현의 빛', burst: '성언 묵시·하늘 계단', desc: '법구 불 지원형(마녀회). 스킬로 보호막을 치고 파티 전체의 공격력을 올립니다. 같은 캐릭터가 3초 이상 나가 있으면 버프가 더 강해집니다. 필살기 뒤에는 내 편이 때릴 때마다 비밀 환영이 그 캐릭터의 원소로 협공합니다.' },
+  { id: 'xianyun', name: '한운', title: '류운차풍진군', el: 'anemo', color: '#6fd8c4', body: '#1c2a30', dark: '#0c1418', hair: '#1c3a48', eye: '#6fb8c8', skin: '#fbeee6',
+    speed: 325, jump: 800, weight: 0.93, atk: 1.07, jumps: 2, grav: 0.95, scale: 1.05, reach: 1.0, aiRange: 190,
+    skill: '아침 학구름', burst: '밤을 수놓는 대나무별', desc: '법구 바람형. 학구름을 타고 최대 3번까지 연달아 뛰어오르고, 공중에서 공격하면 충격파로 내려찍습니다. 많이 뛸수록 강합니다. 필살기는 대나무별을 불러 파티를 회복시키고, 내 편의 낙하 공격마다 바람 충격을 더합니다.' },
+  { id: 'bennett', name: '베넷', title: '시련의 불꽃', el: 'pyro', color: '#ff8a4a', body: '#e8e0d2', dark: '#4a382c', hair: '#dccfb4', eye: '#6fc08a', skin: '#fbe6d6',
+    speed: 340, jump: 775, weight: 0.97, atk: 1.08, jumps: 2, grav: 1, scale: 0.97, reach: 1.02, aiRange: 64,
+    skill: '열정 과부하', burst: '아름다운 여정', desc: '한손검 불 지원형. 스킬은 짧게 누르면 한 번 베고, 누르고 있으면 2연격, 더 오래 누르면 폭발하는 3연격이 됩니다. 필살기는 불꽃 영역을 펼쳐 안에 있는 내 편을 회복시키고 공격력을 올립니다.' },
+  { id: 'kachina', name: '카치나', title: '메아리의 아이', el: 'geo', color: '#f5b83d', body: '#e8843a', dark: '#4a3424', hair: '#d2c4a8', eye: '#4ac0e0', skin: '#fbe2cc',
+    speed: 330, jump: 760, weight: 0.9, atk: 1.02, jumps: 2, grav: 1, scale: 0.88, reach: 1.15, aiRange: 68,
+    skill: '쌩쌩이 출격!', burst: '진지한 순간!', desc: '장병기 바위형. 드릴 「쌩쌩이」를 불러 땅을 계속 내리치게 합니다. 스킬을 다시 누르면 올라타고, 타고 있는 동안 빨라지며 공격이 드릴 찍기로 바뀝니다. 필살기는 바위 충격과 함께 쌩쌩이가 강해지는 영역을 펼칩니다.' },
+  { id: 'fischl', name: '피슬', title: '단죄의 황녀', el: 'electro', color: '#a47cff', body: '#3a2a5e', dark: '#1c1430', hair: '#f0cf90', eye: '#7fd08a', skin: '#fcebe0',
+    speed: 325, jump: 775, weight: 0.9, atk: 1.0, jumps: 2, grav: 1, scale: 0.98, reach: 1.0, aiRange: 260,
+    skill: '밤을 순찰하는 그림자 날개', burst: '암야의 환상', desc: '활 번개형. 밤까마귀 오즈를 불러 상대를 계속 쏘게 합니다. 화살이 맞을 때마다 오즈가 함께 쏩니다. 필살기는 스스로 오즈가 되어 날아가 번개를 내리꽂고, 끝난 자리에 오즈를 남깁니다.' },
   { id: 'vesna', name: '베스나', title: '봄의 검', el: 'anemo', color: '#62e6b4', body: '#2a7a7a', dark: '#163a3a', hair: '#f2d27a', eye: '#4ab0c0', skin: '#fdeee8',
     speed: 340, jump: 790, weight: 1.0, atk: 1.2, jumps: 2, grav: 1, scale: 1.0, reach: 1.05, aiRange: 76,
     skill: '승리의 기술', burst: '차리차를 위하여!', desc: '한손검 근접형(봄의 검). 스킬로 정령 검을 불러 주변을 베고 「무장 태세」에 들어갑니다. 평타가 바람이 되고 맞힐 때마다 바람 깃이 함께 칩니다. 태세 중 스킬은 「검의 정수」를 써서 상대를 꿰뚫고 지나가는 돌진 베기 「바람의 검」(1→2→3단계)이 됩니다.' },
@@ -3446,6 +3464,7 @@ function applyHit(h, t) {
   const dirX = h.radial ? (Math.sign(t.x - c.x) || o.dir) : (h.proj ? (Math.sign(h.vx) || h.sdir) : h.sdir);
   let dmg = h.dmg * o.def.atk * (o.buff ? o.buff.mul : 1), kbMul = h.kb, broke = false;
   dmg *= kitDmgMul(o, t, h);   // (V312)
+  if (o.idx >= 0) dmg *= kitDmgMul319(o);   // (V319)
   if (o.reso || t.reso) dmg *= resoDmg(o, t);
   const armor = t.idx >= 0 && dehyaArmored(t);   // Dehya in her sanctuary or her burst
   if (armor) dmg *= 0.75;
@@ -3680,7 +3699,7 @@ const WEAPON = {
   yoimiya: { cls: 'bow', len: 22 }, kokomi: { cls: 'catalyst', len: 14 }, itto: { cls: 'sword', len: 58, heavy: true }, dehya: { cls: 'sword', len: 56, heavy: true },
   chiori: { cls: 'sword', len: 44 }, xilonen: { cls: 'sword', len: 44 }, mizuki: { cls: 'catalyst', len: 14 }, varesa: { cls: 'catalyst', len: 14 },
   ineffa: { cls: 'polearm', len: 76 }, lauma: { cls: 'catalyst', len: 14 }, escoffier: { cls: 'polearm', len: 76 },
-  jean: { cls: 'sword', len: 44 }, odette: { cls: 'sword', len: 44 }, vodyanitsa: { cls: 'catalyst', len: 14 }, mitya: { cls: 'catalyst', len: 14 }, anastasia: { cls: 'bow', len: 22 }, danika: { cls: 'sword', len: 56, heavy: true }, vesna: { cls: 'sword', len: 46 }, linnea: { cls: 'bow', len: 22 },
+  jean: { cls: 'sword', len: 44 }, odette: { cls: 'sword', len: 44 }, vodyanitsa: { cls: 'catalyst', len: 14 }, mitya: { cls: 'catalyst', len: 14 }, anastasia: { cls: 'bow', len: 22 }, danika: { cls: 'sword', len: 56, heavy: true }, nicole: { cls: 'catalyst', len: 14 }, xianyun: { cls: 'catalyst', len: 14 }, bennett: { cls: 'sword', len: 44 }, kachina: { cls: 'polearm', len: 58 }, fischl: { cls: 'bow', len: 22 }, vesna: { cls: 'sword', len: 46 }, linnea: { cls: 'bow', len: 22 },
 };
 // Bows and catalysts attack from range. Two catalyst users stay melee: Wriothesley boxes with his gauntlets and Nefer kicks.
 // which set of hit sounds an attacker's basic attacks use
@@ -3783,6 +3802,11 @@ const SKILL_SWING = {
   mitya: { w: [-0.6, -6, -0.1, -2], s: [0.0, 14, 0.15, 6] },
   anastasia: { w: [0.0, 0, -0.05, -2], s: [0.0, 8, 0.1, 4] },
   danika: { w: [-2.1, -4, -0.3, -6], s: [1.4, 10, 0.4, 14] },
+  nicole: { w: [-0.7, -6, -0.1, -2], s: [-0.1, 13, 0.12, 5] },
+  xianyun: { w: [-1.2, -4, -0.15, -3], s: [0.2, 13, 0.2, 7] },
+  bennett: { w: [-1.9, -4, -0.25, -5], s: [1.3, 11, 0.35, 13] },
+  kachina: { w: [-1.5, -6, -0.2, -4], s: [0.6, 13, 0.25, 9] },
+  fischl: { w: [0.0, 0, -0.05, -2], s: [0.0, 8, 0.1, 4] },
   vesna: { w: [-1.0, -2, -0.2, -3], s: [-2.2, 8, -0.1, 0] },
   linnea: { w: [0.0, 0, -0.05, -2], s: [0.0, 8, 0.1, 4] },
 };
@@ -3878,6 +3902,11 @@ const FINISH_FX = {
   mitya(f, x, y) { puff(x, y, '#e2d0ff', 18, 260, 0.6, 4); spark(x, y, '#a970ff', 58); },
   anastasia(f, x, y) { puff(x, y, '#e8f8ff', 20, 260, 0.6, 4); spark(x, y, '#9fd8ff', 60); flare(x, y, 70, '#dff6ff', { rays: 12, life: 0.4 }); },
   danika(f, x, y) { puff(x, y, '#e0d0ff', 18, 280, 0.6, 4); spark(x, y, '#9a6cff', 64); bolt(x - 40, y - 60, x, y, '#c8a8ff'); },
+  nicole(f, x, y) { puff(x, y, '#ffe6d0', 18, 250, 0.6, 4); flare(x, y, 62, '#ffc89a', { rays: 8, life: 0.35 }); },
+  xianyun(f, x, y) { puff(x, y, '#c8fff0', 20, 270, 0.6, 4); spark(x, y, '#6fd8c4', 56); },
+  bennett(f, x, y) { puff(x, y, '#ffb06a', 20, 280, 0.6, 4, -160); spark(x, y, '#ff7a3a', 62); },
+  kachina(f, x, y) { puff(x, y, '#ffe08a', 18, 280, 0.6, 5, 200); spark(x, y, '#f5b83d', 60); },
+  fischl(f, x, y) { puff(x, y, '#d8c4ff', 16, 260, 0.6, 4); spark(x, y, '#a47cff', 58); bolt(x + 30, y - 60, x, y, '#c8a8ff'); },
   vesna(f, x, y) { puff(x, y, '#e8fff4', 14, 280, 0.5, 3); spark(x, y, '#62e6b4', 62); },
   linnea(f, x, y) { puff(x, y, '#ffe9a8', 14, 240, 0.5, 4); spark(x, y, '#f5b83d', 56); },
   ayato(f, x, y) { puff(x, y, '#9fd4ff', 18, 260, 0.5, 4, 300); spark(x, y, '#4a8fe0', 60); },
@@ -4001,16 +4030,16 @@ function plunge(f) {
          h.done = true; h.dead = true;
          if (o.act && o.act.plunge) o.act.t = Math.min(o.act.t, 0.16);
          hb({ owner: o, shape: 'circle', x: o.x, y: o.y - 20, r: 105, life: 0.12, dmg: 5.5, kb: 1.3, ang: 60, el, radial: true, vis: 'boom' });
-         dust(o.x, o.y, 12, 260); puff(o.x, o.y - 10, EL[el].color, 20, 320, 0.5, 4, -150); game.shake = Math.max(game.shake, 9); SFX.play('heavy');
+         dust(o.x, o.y, 12, 260); puff(o.x, o.y - 10, EL[el].color, 20, 320, 0.5, 4, -150); game.shake = Math.max(game.shake, 9); SFX.play('heavy'); xyPlume(o);
        } });
   SFX.play('swing');
 }
 // (V300, the user) Shenhe's skill drags the one it hits back to just in front of her over ~0.32 s, frost trailing them.
 // Done by steering their speed each tick, so walls and platforms still stop them; bosses and the fixed training dummy are not moved.
-function shenPull(f, t) {
+function shenPull(f, t, cols) {   // cols: another's pull (Danika's anchor), in those colours, no word shown
   if (!t || t.dead || t.boss || trainFixed(t) || t === f) return;
   t.act = null; t.combo = 0; t.hitstun = Math.max(t.hitstun, 0.42); t.hang = null;
-  ftext(t.x, t.y - 96, '끌어당김', '#dff6ff', 14, 0.6);
+  if (!cols) ftext(t.x, t.y - 96, '끌어당김', '#dff6ff', 14, 0.6);
   hb({ owner: f, x: t.x, y: t.y, w: 0, h: 0, life: 0.32, harmless: true, persist: true, vis: 'none',
        onTick: h => {
          if (t.dead || f.dead) { h.dead = true; return; }
@@ -4019,9 +4048,9 @@ function shenPull(f, t) {
          t.hitstun = Math.max(t.hitstun, 0.2);
          t.vx = clamp(dx * 9, -1500, 1500);
          t.vy = t.onGround && dy > -20 ? Math.min(t.vy, 0) : clamp(dy * 7 - 80, -900, 900);
-         if (Math.random() < 0.7) puff(t.x + rnd(-10, 10), t.y - rnd(16, 60), Math.random() < 0.5 ? '#dff6ff' : '#a8d8f0', 1, 40, 0.4, 3);
+         if (Math.random() < 0.7) puff(t.x + rnd(-10, 10), t.y - rnd(16, 60), (cols || ['#dff6ff', '#a8d8f0'])[Math.random() < 0.5 ? 0 : 1], 1, 40, 0.4, 3);
        } });
-  hb({ owner: f, x: f.x, y: f.y, w: 0, h: 0, life: 0.32, harmless: true, persist: true, vis: 'shenTether', tgt: t, from: f });
+  if (!cols) hb({ owner: f, x: f.x, y: f.y, w: 0, h: 0, life: 0.32, harmless: true, persist: true, vis: 'shenTether', tgt: t, from: f });
 }
 // A second infusion (Varka's skill): right behind each swing's hit comes a light one carrying the other element, so both land on the target.
 function secondEl(f, h) {
@@ -4049,6 +4078,8 @@ function doAttack(f) { atkTag = true; try { return doAttack0(f); } finally { atk
 function doAttack0(f) {
   f.stat.moves.atk++;
   if (f.buff && f.buff.rush) { varesaRush(f); return; }
+  if (f.buff && f.buff.cloud && !f.onGround) { xianWave(f); return; }   // (V319) Xianyun off her clouds
+  if (f.buff && f.buff.ride) { kaStomp(f); return; }   // Kachina on her drill
   if (f.def.id === 'danika' && danAnchor(f, true)) { danSwing(f); return; }   // (V314) her anchor swings   // Varesa masked: every basic attack is the grabbing rush
   if (f.ks && !f.upHeld && kinichLoop(f)) return;   // Kinich in Nightsoul's Blessing: the Loop Shot (out of reach: his plain attack)
   if (f.buff && f.buff.yaksha && !f.onGround) { plunge(f); return; }
@@ -4056,9 +4087,9 @@ function doAttack0(f) {
   if (f.downHeld && !f.onGround && highUp(f)) { plunge(f); return; }
   const n = (f.comboT > 0 && f.combo < 3) ? f.combo + 1 : 1, s = f.def.id === 'nefer' && n === 3 ? NEFER_FLIP : ATK[n];
   const heavy = WEAPON[f.def.id].heavy, caster = WEAPON[f.def.id].cls === 'catalyst' && isRanged(f.def.id);
-  const slow = heavy ? 1.35 : caster ? orbPace(f) : 1;   // claymores swing slower and hit harder; orbs come out at a steadier pace
+  const slow = f.def.id === 'danika' ? 1.12 : heavy ? 1.35 : caster ? orbPace(f) : 1;   // claymores swing slower and hit harder; orbs come out at a steadier pace
   f.combo = n; f.comboT = s.dur * slow + 0.3;
-  startAct(f, 'atk', s.dur * slow, { slow: 0.3 });
+  startAct(f, 'atk', s.dur * slow, { slow: f.def.id === 'danika' ? 0.6 : 0.3 });
   if (rainOn(f)) rainSwords(f);
   if (f.buff && f.buff.gun) { shootBullet(f, n, s); return; }   // Clorinde in her stance
   const blades = f.buff && f.buff.blades, spear = !!(f.buff && f.buff.spear);   // Tartaglia's stance, Anastasia's spear: melee instead of arrows
@@ -4075,7 +4106,7 @@ function doAttack0(f) {
   if (f.onGround) f.vx = f.dir * (n === 3 ? 280 : 150);
   const bel = (f.buff && f.buff.el) || (f.mir && f.mir.n ? 'dendro' : null);   // Hu Tao's buff puts her element on every hit (and Alhaitham's mirrors make his dendro)
   const wide = f.buff && f.buff.reach || 1, rm = f.def.reach * wide;   // Nilou's skill doubles the reach of her basic attacks
-  const mh = hb({ owner: f, follow: true, ox: s.ox * rm, oy: 34, w: s.w * rm, h: s.h * (wide > 1 ? 1.5 : 1), delay: s.delay * slow, life: s.life * slow, dmg: s.dmg * (heavy ? 1.4 : 1), kb: s.kb, ang: s.ang,
+  const mh = hb({ owner: f, follow: true, ox: s.ox * rm, oy: 34, w: s.w * rm, h: s.h * (wide > 1 ? 1.5 : 1), delay: s.delay * slow, life: s.life * slow, dmg: s.dmg * (f.def.id === 'danika' ? 1.2 : heavy ? 1.4 : 1), kb: s.kb, ang: s.ang,
        el: bel || (n === 3 ? f.def.el : null), vis: f.def.id === 'arlecchino' ? (bel ? 'none' : 'slash') : f.def.id === 'nefer' ? 'kick' : f.buff && f.buff.jackal ? 'claw' : wclsOf(f) === 'polearm' && n < 3 && !(f.buff && f.buff.musou) ? 'thrust' : 'slash', color: bel || n === 3 ? EL[f.def.el].color : '#e8ecff',
        onStart: n === 3 ? h => { const c = hbCenter(h); FINISH_FX[f.def.id](f, c.x, c.y); }
          : f.def.id === 'arlecchino' && bel ? h => { const c = hbCenter(h); puff(c.x, f.y - 4, '#ff7a3a', 5, 120, 0.4, 3, -260); } : null });   // her burning swings leave little flames at her feet
@@ -4098,6 +4129,8 @@ const NEFER_QUICK = 6, NEFER_HOLD = 0.12;   // after her skill: for NEFER_QUICK 
 function heldAttack(f) {
   f.stat.moves.heavy++;
   if (f.act && f.act.plunge) return;   // this press already started a plunge (Xiao's mask): not a second move, even after landing
+  if (f.buff && f.buff.ride) { kaStomp(f); return; }
+  if (f.buff && f.buff.cloud && !f.onGround) { xianWave(f); return; }
   if (f.onGround || (f.buff && f.buff.fly)) doCharged(f);   // hovering Wanderer: his charged attack in the air
   else if (highUp(f) || (f.buff && f.buff.yaksha)) plunge(f);   // too low (one jump, one uppercut): nothing
 }
@@ -4106,7 +4139,7 @@ function doCharged(f) {
   try { chargedAttack(f); } finally { hbSrc = prev; }
 }
 function chargedAttack(f) {
-  if (f.def.id === 'danika' && danAnchor(f, true)) { danSwing(f); return; }   // (V314) no charged attack while the anchor is out
+  if (f.def.id === 'danika' && danAnchor(f, true)) { danThrow(f); return; }   // (V318) the anchor thrown out on its chain
   const id = f.def.id, wp = WEAPON[id], cls = wclsOf(f), foe = foeOf(f), S = f.def.scale;
   const el = (f.buff && f.buff.el) || f.def.el, col = EL[el].color;
   const wide = f.buff && f.buff.reach || 1, rm = f.def.reach * wide;
@@ -4173,9 +4206,9 @@ function chargedAttack(f) {
     if (f.onGround) f.vx = f.dir * 320;
     hb({ owner: f, follow: true, ox: 50 * rm, oy: 36, w: 96 * rm, h: 64, delay: 0.26, life: 0.12, dmg: 11, kb: 1.6, ang: 32, el, vis: 'slash', color: col, onStart: fx });
   } else if (wp.heavy) {   // claymore: slow, wide, hits hard
-    act('atk', 0.85, 0.1);
+    const q = id === 'danika' ? 0.75 : 1; act('atk', 0.85 * q, q < 1 ? 0.35 : 0.1);   // (V318) Danika's comes out sooner
     if (f.onGround) f.vx = f.dir * 220;
-    secondEl(f, hb({ owner: f, follow: true, ox: 62 * rm, oy: 44, w: 170 * rm, h: 130, delay: 0.36, life: 0.16, dmg: 14, kb: 1.75, ang: 40, el, vis: 'slashbig', color: col,
+    secondEl(f, hb({ owner: f, follow: true, ox: 62 * rm, oy: 44, w: 170 * rm, h: 130, delay: 0.36 * q, life: 0.16, dmg: 14, kb: 1.75, ang: 40, el, vis: 'slashbig', color: col,
          onStart: h => { fx(h); game.shake = Math.max(game.shake, 8); SFX.play('heavy'); } }));
   } else if (id === 'arlecchino') {   // a short dash forward, then one wide sweep of the scythe
     act('atk', 0.56, 0);
@@ -5269,21 +5302,74 @@ const SKILLS = {
     hb({ owner: f, follow: true, ox: 0, oy: 0, w: 0, h: 0, life: 0.3, harmless: true, persist: true, vis: 'none', onEnd: h => anaChoose(h.owner, !!h.owner.skillHeld) });
     puff(f.x, f.y - 60, '#dff6ff', 10, 160, 0.4, 3);
   },
+  nicole(f) {   // (V319) Revelation: a circle of pyro light round her, a shield on her, and the party's attack up for NIC.boon s
+    startAct(f, 'skill', 0.42, { slow: 0.3 }); f.cd = NIC.cd;
+    hb({ owner: f, shape: 'circle', follow: true, radial: true, ox: 0, oy: 40, r: 135, delay: 0.12, life: 0.12, dmg: NIC.hit, kb: 0.85, ang: 62, el: 'pyro', persist: true, vis: 'none', onStart: () => SFX.play('heavy') });
+    hb({ owner: f, x: f.x, y: f.y, life: 0.95, harmless: true, persist: true, vis: 'shUnder', show: 'nicSeal' });
+    f.shield = Math.max(f.shield, NIC.shield); f.shieldT = 7; f.shieldEl = 'pyro'; nicHalo(f);
+  },
+  xianyun(f) {   // Cloud Transmogrification: up to three leaps on clouds; an attack in the air drops her with a shock of wind
+    const n = f.buff && f.buff.cloud ? f.buff.n + 1 : 1; if (n > 3) return;
+    startAct(f, 'skill', 0.24, { slow: 0.7 });
+    f.buff = { t: 4, mul: 1, cloud: true, n, speed: 1.15, cdAfter: XY.miss };
+    f.vy = -(640 - 30 * n); f.vx = f.dir * (n === 1 ? 260 : 340); f.onGround = false; f.jumps = Math.max(f.jumps, 1); f.upUsed = false; f.cd = n < 3 ? 0.22 : 0.6;
+    hb({ owner: f, shape: 'circle', follow: true, radial: true, ox: 0, oy: 30, r: 78, delay: 0.02, life: 0.16, dmg: XY.leap, kb: 0.35, ang: 78, el: 'anemo', persist: true, vis: 'none' });
+    for (const h of game.hits) if (h.owner === f && h.show === 'xyWings') h.dead = true;
+    hb({ owner: f, x: f.x, y: f.y, life: 0.7, harmless: true, persist: true, vis: 'shUnder', show: 'xyCloud', n });
+    hb({ owner: f, follow: true, ox: 0, oy: 38, x: f.x, y: f.y, life: 4, harmless: true, persist: true, vis: 'shUnder', show: 'xyWings', n, onTick: h => { const o = h.owner; if (!(o.buff && o.buff.cloud) && !(o.act && o.act.plunge)) h.life = Math.min(h.life, h.age - h.delay + 0.2); } });
+    SFX.play('jump');
+  },
+  bennett(f) {   // Passion Overload: a tap cuts once; held, two cuts that throw them up; held longer, three with an explosion that sends him back too
+    startAct(f, 'skill', BEN.max + 0.1, { slow: 0.25 }); f.cd = BEN.cd[0];
+    hb({ owner: f, follow: true, ox: 30, oy: 44, x: f.x, y: f.y, w: 0, h: 0, life: BEN.max + 0.2, harmless: true, persist: true, vis: 'shOver', show: 'benCharge', hold: 0,
+         onTick: (h, dt) => {
+           const o = h.owner;
+           if (game.fighters[o.idx] !== o || o.dead || !o.act || o.act.kind !== 'skill') { h.dead = true; return; }
+           h.hold += dt; h.lv = h.hold < BEN.t1 ? 0 : h.hold < BEN.t2 ? 1 : 2;
+           if (h.lv !== (h.lv0 || 0)) { h.lv0 = h.lv; flare(o.x + o.dir * 24, o.y - 44, 34 + 18 * h.lv, '#ffb04a', { rays: 8, life: 0.25 }); puff(o.x, o.y - 30, '#ff8a3a', 8 + 6 * h.lv, 200, 0.4, 3, -200); }
+           if (o.skillHeld && h.hold < BEN.max) return;
+           h.dead = true; const lv = h.lv; o.cd = Math.max(o.cd, BEN.cd[lv]); o.cdMax = o.cd;
+           const cut = (delay, dmg, kb, ang, w, last) => hb({ owner: o, follow: true, ox: 52, oy: 40, w, h: 88, delay, life: 0.1, dmg, kb, ang, el: 'pyro', persist: true, vis: 'slashbig', color: '#ff8a3a',
+             onStart: () => { if (o.onGround) o.vx = o.dir * 260; puff(o.x + o.dir * 50, o.y - 36, '#ffb04a', 8, 220, 0.4, 3, -200); SFX.play(last ? 'heavy' : 'swing'); } });
+           if (lv === 0) { startAct(o, 'skill', 0.32, { slow: 0.25 }); cut(0.04, 6.5, 1.1, 50, 116, true); }
+           else if (lv === 1) { startAct(o, 'skill', 0.48, { slow: 0.2 }); cut(0.04, 3.5, 0.15, 70, 122); cut(0.22, 6.5, 1.2, 78, 130, true); }
+           else {
+             startAct(o, 'skill', 0.78, { slow: 0.1 }); cut(0.04, 3.2, 0.12, 60, 124); cut(0.2, 3.6, 0.15, 70, 130);
+             hb({ owner: o, follow: true, shape: 'circle', radial: true, ox: 60, oy: 40, r: 125, delay: 0.42, life: 0.12, dmg: 9, kb: 1.5, ang: 52, el: 'pyro', persist: true, vis: 'boom', color: '#ff8a3a',
+                  onStart: b => { const c = hbCenter(b); flare(c.x, c.y, 110, '#ffd08a', { rays: 12, life: 0.4, streak: true }); puff(c.x, c.y, '#ff7a2a', 24, 360, 0.6, 5, -160); o.vx = -o.dir * 330; o.vy = -300; o.onGround = false; game.shake = Math.max(game.shake, 9); SFX.play('heavy'); } });   // the blast throws him back as well
+           }
+         } });
+  },
+  kachina(f) {   // Go, Turbo Twirly!: the drill comes out and pounds the ground; pressed again she rides it, once more and she gets off
+    const h = liveHit(f, 'kaDrill', true);
+    startAct(f, 'skill', 0.3, { slow: 0.4 }); f.cd = 0.45;
+    if (h && f.buff && f.buff.ride) { f.buff = null; f.vy = -420; f.onGround = false; h.fire = 0.5; const gp = groundBelow({ x: h.x, y: h.y - 10 }); if (gp) h.y = gp.y; SFX.play('jump'); return; }
+    if (h) { if (Math.abs(h.x - f.x) > 40) puff(h.x, h.y - 20, '#ffe08a', 10, 200, 0.4, 3); h.x = f.x; h.y = f.y; kaRide(f, h); return; }
+    kaDrill(f); SFX.play('swing');
+    hb({ owner: f, x: f.x, y: f.y, life: 0.28, w: 0, h: 0, harmless: true, persist: true, vis: 'none', onEnd: () => { const d = liveHit(f, 'kaDrill', true); if (d && f.skillHeld && !f.dead && game.fighters[f.idx] === f && !(f.buff && f.buff.ride)) kaRide(f, d); } });   // held: straight onto it
+  },
+  fischl(f) {   // Nightrider: Oz comes out ahead of her with a burst of lightning and keeps shooting. Pressed again: he flies to where she is now
+    const oz = liveHit(f, 'fiOz', true), x = f.x + f.dir * 62, y = f.y - 74;
+    startAct(f, 'skill', 0.36, { slow: 0.3 }); f.cd = oz ? 2 : 1.5;
+    if (oz) { oz.x = x; oz.y = y; oz.fire = Math.min(oz.fire, 0.3); puff(x, y, '#c8a8ff', 12, 220, 0.4, 3); } else fiOz(f, x, y, FI.life);
+    hb({ owner: f, shape: 'circle', x, y: y + 34, r: 84, delay: 0.08, life: 0.1, dmg: oz ? 2 : FI.in, kb: oz ? 0.3 : 0.9, ang: 55, el: 'electro', radial: true, persist: true, fiFx: true, vis: 'boom', color: '#b48cff',
+         onStart: () => { bolt(x, y - 70, x, y + 40, '#d8c4ff'); SFX.play('heavy'); } });
+  },
   danika(f) {   // (V314) Scouring Anchor / Will to Purge
     const an = danAnchor(f, true);
     if (an && (f.danWill || 0) >= 100) {   // Will to Purge -> Maid: Cleaner
-      startAct(f, 'skill', 0.42, { slow: 0.25 }); f.cd = Math.max(f.cd, 0.6);
+      startAct(f, 'skill', 0.32, { slow: 0.75 }); f.cd = Math.max(f.cd, 0.6);
       f.danWill = 0; f.danForm = 'clean'; an.purges = (an.purges || 0) + 1; an.purgeAt = game.time;
       danBlast(f, f.x, f.y, DAN.purge * ((f.danPurgeUntil || 0) > game.time ? 1.5 : 1), 'danPurge');
       if (an.purges >= DAN.purges) { an.life = an.age - an.delay + 0.3; }   // the fifth one uses the anchor up
       return;
     }
     if (f.cd > 0.05 && an) return;
-    startAct(f, 'skill', 0.45, { slow: 0.25 }); f.cd = DAN.cd;
+    startAct(f, 'skill', 0.34, { slow: 0.7 }); f.cd = DAN.cd;
     hb({ owner: f, shape: 'circle', follow: true, radial: true, ox: 0, oy: 40, r: 150, delay: 0.14, life: 0.12, dmg: DAN.slam, kb: 0.9, ang: 65, el: 'electro', persist: true, danFx: true, vis: 'none',
          onStart: () => { game.shake = Math.max(game.shake, 5); SFX.play('heavy'); } });
     hb({ owner: f, follow: true, ox: 0, oy: 40, x: f.x, y: f.y, life: 0.5, harmless: true, persist: true, vis: 'shOver', show: 'danWhirl' });
-    if (an) return;   // pressed again while it is out: the swing, but no new anchor (its time is not renewed)
+    if (an) { an.life = an.age - an.delay + DAN.life; return; }   // (V318) pressed again while it is out: the swing, and its time starts over
     f.danWill = f.danWill || 0; f.danForm = null;
     hb({ owner: f, x: f.x, y: f.y - 70, delay: 0.3, life: DAN.life, harmless: true, persist: true, vis: 'shOver', show: 'danAnchor', danAnchor: true, purges: 0,
          onTick: (h, dt) => {   // it follows whoever of her slot is on the stage, hovering behind their shoulder
@@ -5457,6 +5543,7 @@ function kitOnHit(h, o, t, dmg) {   // after a blow lands (see the note above si
   const g = game; if (o.idx < 0 || !o.def) return;
   const basic = h.basic && !h.kitFx;
   kitOnHit312(h, o, t, basic);   // (V312)
+  kitOnHit319(h, o, t, basic);   // (V319)
   if (o.def.id === 'zibai') {
     const b = o.buff && o.buff.zb ? o.buff : null;
     if (b && basic) {
@@ -5610,11 +5697,17 @@ function danSkyPath(h, e) {   // where the anchor is in her burst: [angle (as if
   else { const v = clamp((e - B.sweep) / (B.slam - B.sweep), 0, 1); g = 0.45 * v + 0.55 * v * v; R = v < 0.45 ? lerp(D, 185, smooth01(v / 0.45)) : lerp(185, D, smooth01((v - 0.45) / 0.5)); s = lerp(1.25, 2.1, smooth01(v * 1.2)); }
   return [at + g * Math.PI * 2, R, s];
 }
-function danSwingPath(n, t) {   // her three swings, each starting where the last one ended: over the top and down, up from below and round behind, over again into the ground
-  const u = clamp(t / 0.27, 0, 1), e = 1 - Math.pow(1 - u, 2.2), k = clamp((t - 0.27) / 0.15, 0, 1);
+function danSwingPath(n, t, h) {
+  if (n === 4) { const u = clamp(t / 0.2, 0, 1), k = clamp((t - 0.2) / 0.16, 0, 1); return [lerp(1.25, -1.9, 1 - Math.pow(1 - u, 2)) - 0.5 * easeOut(k), lerp(105, 178, smooth01(u * 1.7)) - 50 * k, 1.15]; }   // hauled up overhead
+  if (n === 5) {   // thrown straight out, held a moment, hauled back
+    const L = (h && h.swingReach) || 340, o = clamp((t - 0.05) / 0.12, 0, 1), b = smooth01((t - 0.24) / 0.22);
+    return [Math.atan2(-((h && h.swingLift) || 0), L), lerp(lerp(70, L, 1 - Math.pow(1 - o, 2)), 95, b), 1.2];
+  }
+  t *= 1.45;   // (V318) faster than they were drawn at first   // her three swings, each starting where the last one ended: over the top and down, up from below and round behind, over again into the ground
+  const u = clamp(t / 0.27, 0, 1), e = 1 - Math.pow(1 - u, 3), k = clamp((t - 0.27) / 0.15, 0, 1);
   if (n === 2) return [lerp(1.3, -2.5, e) - 0.35 * easeOut(k), lerp(110, 176, smooth01(u * 1.8)) - 45 * k, 1.05];
-  if (n === 3) return [lerp(-2.85, 0.62, e), lerp(120, 186, smooth01(u * 1.6)), lerp(1.05, 1.4, smooth01(u * 1.5))];
-  return [lerp(-2.7, 1.0, e) + 0.3 * easeOut(k), lerp(100, 174, smooth01(u * 1.7)) - 45 * k, 1.05];
+  if (n === 3) return [lerp(-2.4, 0.62, e), lerp(120, 186, smooth01(u * 1.6)), lerp(1.05, 1.4, smooth01(u * 1.5))];
+  return [lerp(-2.3, 1.0, e) + 0.3 * easeOut(k), lerp(100, 174, smooth01(u * 1.7)) - 45 * k, 1.05];
 }
 const DAN_VIS = new WeakMap();   // where the anchor is drawn (looks only: the game itself uses the hitbox's own place, so both sides of an online match agree)
 function danHang(cx, cy, rot, s, al, hot) { ctx.save(); ctx.translate(cx, cy); ctx.rotate(rot); ctx.translate(0, 38 * s); drawAnchor(s, al, hot); ctx.restore(); }   // the anchor by its middle, rot 0 = hanging straight
@@ -5654,16 +5747,18 @@ function danAnchorDraw(h, on, T, fade) {   // (V317) the Storm Anchor: loose and
   if (own && o.act && o.act.kind === 'burst' && o.act.dur === DAN.sky.T) return;   // she has it in her hands (danSky)
   const sw = gt - (h.swingAt ?? -9), la = gt - (h.lashAt ?? -9), pu = gt - (h.purgeAt ?? -9);
   let s = 0.82, hot = false, hand = null, path = null;
-  if (own && sw >= 0 && sw < 0.42 && o.hitstun <= 0) {
-    const d2 = h.swingDir || 1, n = h.swingN || 1, cx = on.x, cy = on.y - 52, fl = on.onGround ? on.y + 2 : 1e9;
-    path = t => { const [a, R, sz] = danSwingPath(n, Math.max(0, t)), c = Math.cos(a) * d2, q = Math.sin(a) * 0.9; return [cx + c * R, Math.min(fl, cy + q * R), cx + c * (R - 62 * sz), Math.min(fl - 8, cy + q * (R - 62 * sz)), Math.atan2(q, c) - Math.PI / 2, sz, c, q]; };
-    hand = sw < 0.118 ? [-20, -74] : n === 2 ? [-1, -78] : n === 3 ? [10, -22] : [13, -27]; hand = [on.x + d2 * hand[0], on.y + hand[1]];
-    const p = path(sw); s = p[5]; hot = sw < 0.3;
-    const b = smooth01(sw / 0.06), tx = p[0] - p[6] * 48 * s, ty = p[1] - p[7] * 48 * s, nx = lerp(v.x, tx, b), ny = lerp(v.y, ty, b);
+  if (own && o.act && o.act.plunge) {   // diving: the anchor goes down first, point under her feet
+    v.x = lerp(v.x, on.x + on.dir * 4, 0.6); v.y = lerp(v.y, on.y - 12, 0.6); v.rot = 0; v.vr = on.dir * 5; v.vx = 0; v.vy = 500; hot = true; s = 1.25; hand = [on.x, on.y - 50];
+  } else if (own && sw >= 0 && sw < (h.swingDur || 0.42) && o.hitstun <= 0) {
+    const d2 = h.swingDir || 1, n = h.swingN || 1, D0 = h.swingDur || 0.42, cx = on.x, cy = on.y - 52 - (n < 4 ? (h.swingLift || 0) * 0.75 : 0), fl = on.onGround ? on.y + 2 : 1e9;
+    path = t => { const [a, R, sz] = danSwingPath(n, Math.max(0, t), h), c = Math.cos(a) * d2, q = Math.sin(a) * 0.9; return [cx + c * R, Math.min(fl, cy + q * R), cx + c * (R - 62 * sz), Math.min(fl - 8, cy + q * (R - 62 * sz)), Math.atan2(q, c) - Math.PI / 2, sz, c, q]; };
+    hand = n === 4 ? [8, -98] : n === 5 ? (sw < 0.1 ? [-20, -74] : [10, -22]) : sw < D0 * 0.28 ? [-20, -74] : n === 2 ? [-1, -78] : n === 3 ? [10, -22] : [13, -27]; hand = [on.x + d2 * hand[0], on.y + hand[1]];
+    const p = path(sw); s = p[5]; hot = sw < D0 * 0.75;
+    const b = smooth01(sw / 0.045), tx = p[0] - p[6] * 48 * s, ty = p[1] - p[7] * 48 * s, nx = lerp(v.x, tx, b), ny = lerp(v.y, ty, b);
     if (dt > 0) { v.vx = clamp((nx - v.x) / dt, -1100, 1100); v.vy = clamp((ny - v.y) / dt, -900, 900); }
-    v.x = nx; v.y = ny; v.rot = p[4]; v.vr = (n === 2 ? -1 : 1) * d2 * 6;
-    danTrail(t => { const q = path(sw - t); return [q[0] - h.x, q[1] - h.y, q[2] - h.x, q[3] - h.y]; }, 12, 0.0095, sw < 0.3 ? 1 : 1 - (sw - 0.3) / 0.12);
-    if (n === 3 && sw > 0.2 && sw < 0.4 && fl < 1e8) { ctx.save(); ctx.translate(on.x + d2 * 150 - h.x, on.y - h.y); const k = (sw - 0.2) / 0.2; for (const q of [-1, 1]) danHorn(q, 46, 74 * easeOut(Math.min(1, k * 2)), 17, 1 - k, T, q + 3); ctx.restore(); }   // the third one bites into the ground
+    v.x = nx; v.y = ny; v.rot = p[4]; v.vr = (n === 2 || n === 4 ? -1 : 1) * d2 * 6;
+    danTrail(t => { const q = path(sw - t); return [q[0] - h.x, q[1] - h.y, q[2] - h.x, q[3] - h.y]; }, 12, 0.008, sw < D0 * 0.7 ? 1 : 1 - (sw - D0 * 0.7) / (D0 * 0.3));
+    if (n === 3 && sw > 0.15 && sw < 0.35 && fl < 1e8 && Math.abs(h.swingLift || 0) < 40) { ctx.save(); ctx.translate(on.x + d2 * 150 - h.x, on.y - h.y); const k = (sw - 0.15) / 0.2; for (const q of [-1, 1]) danHorn(q, 46, 74 * easeOut(Math.min(1, k * 2)), 17, 1 - k, T, q + 3); ctx.restore(); }   // the third one bites into the ground
   } else if (pu >= 0 && pu < 0.5) {   // wheeled round her once and a half as the light bursts
     const at = t => { const u = clamp((pu - t) / 0.5, 0, 1), a = -0.6 + 9.4 * (1 - Math.pow(1 - u, 1.7)), R = 60 + 110 * Math.sin(Math.PI * Math.min(1, u * 0.85 + 0.1)); return [on.x + Math.cos(a) * R, on.y - 46 + Math.sin(a) * R * 0.5, on.x + Math.cos(a) * R * 0.62, on.y - 46 + Math.sin(a) * R * 0.31, a]; };
     const p = at(0), nx = p[0], ny = p[1]; s = 1; hot = true;
@@ -5718,16 +5813,42 @@ function danProtect(m) {   // switched in at full Will: Will to Protect -> Maid:
   danBlast(m, m.x, m.y, DAN.protect, 'danProtect');
   m.shield = Math.max(m.shield, DAN.shield); m.shieldT = 12; m.shieldEl = 'electro';
 }
-function danSwing(f) {   // on the field with her anchor: the basic attack swings it on its chain (3 in a row, no charged attack)
+function danAim(f, range, up) {   // she turns to an opponent near her (unless a direction is held), and the swing leans up or down towards them: how far, in pixels (up is positive)
+  const t = foeOf(f); if (!t || t.dead) return 0;
+  const dx = t.x - f.x, dy = f.y - t.y;
+  if (Math.abs(dx) > range || Math.abs(dy) > up + 90) return 0;
+  if (!f.faceLock && Math.abs(dx) > 14) f.dir = sgn(dx);
+  return (dx * f.dir > -30) ? clamp(dy, -up, up) : 0;
+}
+function danMark(an, f, n, dur, lift) { an.swingAt = game.time; an.swingN = n; an.swingDir = f.dir; an.swingDur = dur; an.swingLift = lift; }
+function danSwing(f) {   // on the field with her anchor: the basic attack swings it on its chain (3 in a row). (V318) quick, she keeps walking, and it follows the opponent's height
   const an = danAnchor(f, true);
-  const n = (f.comboT > 0 && f.combo < 3) ? f.combo + 1 : 1, s = ATK[n];
-  f.combo = n; f.comboT = 0.42 + 0.3;
-  startAct(f, 'atk', 0.42, { slow: 0.3 });
-  if (f.onGround) f.vx = f.dir * (n === 3 ? 220 : 110);
-  an.swingAt = game.time; an.swingN = n; an.swingDir = f.dir;
-  hb({ owner: f, follow: true, ox: 86, oy: n === 2 ? 26 : 40, w: 180, h: n === 3 ? 120 : 90, delay: 0.12, life: 0.1, dmg: s.dmg * 1.1, kb: s.kb * (n === 3 ? 1.15 : 1), ang: s.ang,
+  if (f.upHeld) {   // up + attack: hauled up from the ground over her head, lifting her with it (once until she lands)
+    danAim(f, 150, 200); startAct(f, 'atk', 0.38, { slow: 0.75, up: true }); f.combo = 3; f.comboT = 0;
+    if (!f.upUsed) { f.vy = -640; f.onGround = false; f.upUsed = true; }
+    danMark(an, f, 4, 0.36, 0);
+    hb({ owner: f, follow: true, ox: 34, oy: 92, w: 176, h: 160, delay: 0.05, life: 0.16, dmg: 6.2, kb: 1.15, ang: 84, el: 'electro', danSwing: true, vis: 'none' });
+    SFX.play('swing'); return;
+  }
+  if (f.downHeld && !f.onGround && highUp(f)) { plunge(f); return; }   // down + attack high up: down onto them behind the anchor
+  const n = (f.comboT > 0 && f.combo < 3) ? f.combo + 1 : 1, s = ATK[n], dur = [0, 0.3, 0.3, 0.4][n];
+  const lift = f.downHeld && !f.onGround ? -70 : danAim(f, 230, 95);
+  f.combo = n; f.comboT = dur + 0.35;
+  startAct(f, 'atk', dur, { slow: 0.8 });
+  if (f.onGround && Math.abs(f.vx) < 170) f.vx = f.dir * (n === 3 ? 220 : 130);
+  danMark(an, f, n, dur, lift);
+  hb({ owner: f, follow: true, ox: 88, oy: (n === 2 ? 34 : 42) + lift * 0.85, w: 196, h: n === 3 ? 128 : 108, delay: n === 3 ? 0.09 : 0.065, life: 0.1, dmg: s.dmg, kb: s.kb * (n === 3 ? 1.15 : 1), ang: s.ang,
        el: 'electro', danSwing: true, vis: 'none', onStart: h => { const c = hbCenter(h); spark(c.x, c.y, '#b48cff', 20); if (n === 3) game.shake = Math.max(game.shake, 5); } });
   SFX.play('swing');
+}
+function danThrow(f) {   // held attack: the anchor is thrown out along its chain and hauls back whoever it catches
+  const an = danAnchor(f, true), lift = danAim(f, 400, 130), foe = foeOf(f), T = 0.5;
+  startAct(f, 'atk', T, { slow: 0.35, charged: true }); f.combo = 3; f.comboT = 0;
+  danMark(an, f, 5, T, lift); an.swingReach = 340;
+  if (foe && !foe.dead && (foe.x - f.x) * f.dir > 60) an.swingReach = clamp((foe.x - f.x) * f.dir + 40, 170, 340);
+  hb({ owner: f, follow: true, ox: 170, oy: 44 + lift, w: 340, h: 92, delay: 0.13, life: 0.11, dmg: 8, kb: 0.2, ang: 60, el: 'electro', danSwing: true, vis: 'none',
+       onHit: (h, t) => shenPull(f, t, ['#d8d0ff', '#9a80ff']) });
+  SFX.play('heavy');
 }
 function vesDash(f, lv) {   // Windborne Sword: a dash cut straight through the opponent (or ahead), the wind cutting where she passed
   const foe = foeOf(f), near = foe && !foe.dead && Math.abs(foe.x - f.x) < 300 && Math.abs(foe.y - f.y) < 120;
@@ -5776,7 +5897,7 @@ function kitOnHit312(h, o, t, basic) {
       danWill(D, 50);
     }
   }
-  if (h.danSwing && !t.dead) danWill(o, (o.danForm === 'clean' ? 35 : 25));   // her own anchor swings
+  if (h.danSwing && !t.dead) danWill(o, (o.danForm === 'clean' ? 25 : 20));   // her own anchor swings
   if (o.def.id === 'vesna' && o.buff && o.buff.vesna && basic && !h.vesFx && !t.dead) {   // Armed for Action: a wind pinion strikes with her
     hb({ owner: o, shape: 'circle', x: t.x, y: t.y - 40, r: 40, delay: 0.08, life: 0.06, dmg: VES.pin, kb: 0.1, ang: 60, el: 'anemo', persist: true, vesFx: true, kitFx: true,
          track: t, trackY: true, vis: 'shOver', show: 'vesPinion', sdir: o.dir });
@@ -5831,6 +5952,148 @@ function drawChain(x0, y0, x1, y1, sag, al) {   // a chain of little links along
     ctx.save(); ctx.translate(x, y); ctx.rotate(Math.atan2(dy, dx)); ctx.strokeStyle = i % 2 ? '#b8a8d8' : '#e8e0ff';
     ctx.beginPath(); ctx.ellipse(0, 0, 5.5, i % 2 ? 1.4 : 3, 0, 0, 7); ctx.stroke(); ctx.restore();
   }
+  ctx.restore();
+}
+// (V319) Nicole, Xianyun, Bennett, Kachina, Fischl
+const NIC = { cd: 12, hit: 5, shield: 9, boon: 12, up: 3, k1: 1.1, k2: 1.2, q: 9, pray: 12, every: 2.4, n: 5, co: 3.4 };
+const XY = { cd: 8, miss: 6, leap: 2.2, wave: 4, waveN: 2.2, q: 8, heal: 8, life: 12, stacks: 8, plume: 4.5, drip: 1.5 };
+const BEN = { t1: 0.3, t2: 0.9, max: 1.4, cd: [5, 7.5, 10], life: 8, r: 150, heal: 1.1, boost: 1.2, q: 11 };
+const KA = { life: 12, every: 2, hit: 3.6, r: 92, stomp: 5.8, cd: 9, ride: 1.4, q: 11, zone: 12, zoneR: 230, zk: 1.35 };
+const FI = { life: 10, every: 1.1, dmg: 1.7, range: 520, cd: 4, co: 0.9, coGap: 0.6, in: 5, q0: 4, q: 10, fly: 1.25 };
+const liveHit = (o, k, own) => game && game.hits.find(h => h[k] && !h.dead && h.age >= h.delay && (own ? h.owner === o : h.owner.idx === o.idx)) || null;
+function nicHalo(f) {   // Nicole's blessing over whoever of hers is on the stage: the same one there for NIC.up s, and it grows stronger
+  for (const h of game.hits) if (h.owner === f && h.nicHalo) h.dead = true;
+  hb({ owner: f, x: f.x, y: f.y - 100, life: NIC.boon, harmless: true, persist: true, vis: 'shOver', show: 'nicHalo', nicHalo: true, who: null, on: 0, up: false,
+       onTick: (h, dt) => {
+         const on = game.fighters[h.owner.idx];
+         if (h.who !== on) { h.who = on; h.on = 0; h.up = false; }
+         h.on += dt;
+         if (!h.up && h.on >= NIC.up) { h.up = true; h.upAt = h.age; flare(on.x, on.y - 96, 60, '#ffe0b0', { rays: 10, life: 0.4 }); puff(on.x, on.y - 60, '#ffe6c8', 14, 190, 0.6, 3, -160); }
+         h.x = on.x; h.y = on.y - 100 * on.def.scale;
+       } });
+}
+function xianWave(f) {   // out of the Cloud Transmogrification: she drops and breaks the ground, wider and harder the more she leapt
+  const n = f.buff.n, foe = foeOf(f); f.buff = null; f.cd = Math.max(f.cd, XY.cd); f.cdMax = f.cd;
+  f.held = true; f.buf.heavy = 0;
+  startAct(f, 'atk', 0.75, { slow: 0, plunge: true }); f.combo = 3; f.comboT = 0;
+  f.vx = !foe.dead && Math.abs(foe.x - f.x) < 340 ? clamp((foe.x - f.x) * 3.2, -620, 620) : f.vx * 0.3; f.vy = 1450;
+  hb({ owner: f, follow: true, ox: 0, oy: 20, w: 74, h: 88, life: 0.75, dmg: 2, kb: 0.3, ang: 300, el: 'anemo', vis: 'shOver', show: 'xyDive',
+       onTick: h => {
+         const o = h.owner; if (!o.onGround || h.done) return;
+         h.done = true; h.dead = true; if (o.act && o.act.plunge) o.act.t = Math.min(o.act.t, 0.16);
+         hb({ owner: o, shape: 'circle', x: o.x, y: o.y - 24, r: 95 + 30 * n, life: 0.12, dmg: XY.wave + XY.waveN * n, kb: 1.05 + 0.12 * n, ang: 64, el: 'anemo', radial: true, persist: true, vis: 'none' });
+         hb({ owner: o, x: o.x, y: o.y, life: 0.7, harmless: true, persist: true, vis: 'shOver', show: 'xyWave', n });
+         dust(o.x, o.y, 12, 280); game.shake = Math.max(game.shake, 6 + 2 * n); SFX.play('heavy'); xyPlume(o);
+       } });
+  SFX.play('swing');
+}
+function xyPlume(o) {   // Starwicker (her burst): each plunge of hers and her party's breaks into a second, wider blow of wind
+  const b = liveHit(o, 'xyBird'); if (!b || b.n <= 0) return;
+  b.n--; b.cast = 0.4;
+  hb({ owner: o, shape: 'circle', x: o.x, y: o.y - 30, r: 165, delay: 0.1, life: 0.1, dmg: XY.plume, kb: 0.5, ang: 75, el: 'anemo', radial: true, persist: true, kitFx: true, vis: 'none' });
+  hb({ owner: o, x: o.x, y: o.y, delay: 0.06, life: 0.7, harmless: true, persist: true, vis: 'shOver', show: 'xyWave', n: 3.4 });
+}
+function benField(o) { const h = liveHit(o, 'benField'); return h && game.fighters[o.idx] === o && Math.abs(o.x - h.x) < h.r && Math.abs(o.y - 40 - h.y) < h.r ? h : null; }
+function kaStrike(h, o, x, y, dmg, r, kb) {   // the drill coming down: harder and wider inside Kachina's field
+  const z = liveHit(o, 'kaZone'), k = z && Math.abs(x - z.x) < z.r ? KA.zk : 1;
+  h.hitAt = h.age;
+  hb({ owner: o, shape: 'circle', x, y: y - 28, r: r * (k > 1 ? 1.3 : 1), life: 0.1, dmg: dmg * k, kb, ang: 66, el: 'geo', radial: true, persist: true, vis: 'none' });
+  hb({ owner: o, x, y, life: 0.5, harmless: true, persist: true, vis: 'shOver', show: 'kaCrack', big: k > 1 });
+  puff(x, y - 8, '#ffe08a', 10, 240, 0.45, 4, 220); dust(x, y, 6, 180); SFX.play('heavy');
+}
+function kaStomp(f) {   // riding: up on the drill and down on them
+  const h0 = liveHit(f, 'kaDrill', true); if (!h0) { f.buff = null; return; }
+  startAct(f, 'atk', 0.52, { slow: 0.7 }); f.combo = 3; f.comboT = 0;
+  if (f.onGround) { f.vy = -300; f.onGround = false; f.vx = f.dir * 330; }
+  hb({ owner: f, follow: true, ox: 0, oy: 0, w: 0, h: 0, life: 0.26, harmless: true, persist: true, vis: 'none',
+       onEnd: () => { if (f.dead || !f.buff || !f.buff.ride || h0.dead) return; f.vy = Math.max(f.vy, 500); kaStrike(h0, f, f.x + f.dir * 14, f.y, KA.stomp, KA.r + 12, 0.95); game.shake = Math.max(game.shake, 5); } });
+  SFX.play('swing');
+}
+function kaDrill(f) {
+  for (const h of game.hits) if (h.owner === f && h.kaDrill) { h.quiet = true; h.dead = true; }
+  const x = f.x + f.dir * 74, gp = groundBelow({ x, y: f.y - 30 }), near = gp && gp.y - f.y < 160, gx = near ? x : f.x, gy = near ? gp.y : f.y;
+  hb({ owner: f, x: gx, y: gy, life: KA.life, harmless: true, persist: true, vis: 'shOver', show: 'kaDrill', kaDrill: true, fire: 0.5, hitAt: -9, riding: false,
+    onTick: (h, dt) => {
+      const o = h.owner;
+      h.riding = game.fighters[o.idx] === o && !o.dead && !!(o.buff && o.buff.ride);
+      if (h.riding) { h.x = o.x; h.y = o.y; h.sdir = o.dir; h.fire = Math.max(h.fire, 0.8); if (o.onGround && Math.abs(o.vx) > 60 && Math.random() < 0.4) dust(o.x - o.dir * 12, o.y, 1, 120); return; }
+      h.fire -= dt; if (h.fire > 0) return;
+      h.fire = KA.every; kaStrike(h, game.fighters[o.idx], h.x, h.y, KA.hit, KA.r, 0.35);
+    },
+    onEnd: h => { const o = h.owner; if (h.quiet) return; if (o.buff && o.buff.ride) o.buff = null; o.cd = Math.max(o.cd, KA.cd); o.cdMax = o.cd; puff(h.x, h.y - 20, '#ffe08a', 14, 220, 0.5, 4); } });
+  puff(gx, gy - 20, '#ffe08a', 16, 260, 0.5, 4); dust(gx, gy, 8, 200);
+}
+function kaRide(f, h) { f.buff = { t: Math.max(0.5, h.life - (h.age - h.delay)), mul: 1, ride: true, speed: KA.ride }; if (f.onGround) { f.vy = -260; f.onGround = false; } puff(h.x, h.y - 20, '#ffe08a', 10, 200, 0.4, 3); SFX.play('jump'); }
+function fiOz(f, x, y, life) {   // Oz, the night raven: he keeps his post and shoots at whoever comes in range (damage only: it never stops what they are doing)
+  for (const h of game.hits) if (h.owner === f && h.fiOz) { h.quiet = true; h.dead = true; }
+  puff(x, y, '#c8a8ff', 16, 240, 0.5, 4);
+  return hb({ owner: f, x, y, life, harmless: true, persist: true, vis: 'shOver', show: 'fiOz', fiOz: true, fire: 0.45, next: 0,
+    onTick: (h, dt) => {
+      const o = h.owner, t = foeOf(o); h.cast = Math.max(0, (h.cast || 0) - dt); if (t && !t.dead) h.sdir = t.x < h.x ? -1 : 1;
+      h.fire -= dt; if (h.fire > 0 || !t || t.dead || Math.hypot(t.x - h.x, t.y - 34 - h.y) > FI.range) return;
+      h.fire = FI.every; ozShoot(h, o, t, FI.dmg);
+    },
+    onEnd: h => { if (h.quiet) return; puff(h.x, h.y, '#c8a8ff', 12, 200, 0.5, 3); h.owner.cd = Math.max(h.owner.cd, FI.cd); h.owner.cdMax = h.owner.cd; } });
+}
+function ozShoot(h, o, t, dmg) {
+  const a = Math.atan2(t.y - 34 - h.y, t.x - h.x); h.cast = 0.25;
+  hb({ owner: o, proj: true, shape: 'circle', r: 14, x: h.x + Math.cos(a) * 16, y: h.y + Math.sin(a) * 16, vx: Math.cos(a) * 900, vy: Math.sin(a) * 900, life: 0.7, dmg, kb: 0, noKb: true, noLaunch: true, chip: true, ang: 30,
+       el: 'electro', persist: true, kitFx: true, fiFx: true, vis: 'bead', color: '#c8a8ff', trail: true });
+}
+function kitOnHit319(h, o, t, basic) {
+  const g = game; if (t.dead || t === o || sameSide(o, t)) return;
+  if (!h.nicFx) {   // Nicole's prayer: her visions strike with whoever is on the stage, in that one's element
+    const p = liveHit(o, 'nicPray');
+    if (p && p.n > 0 && g.fighters[o.idx] === o && g.time >= (p.next || 0)) {
+      p.n--; p.next = g.time + NIC.every; p.cast = 0.35;
+      hb({ owner: o, shape: 'circle', x: t.x, y: t.y - 34, r: 76, delay: 0.24, life: 0.08, dmg: NIC.co, kb: 0.35, ang: 66, el: o.def.el, radial: true, persist: true, kitFx: true, nicFx: true, track: t, trackY: true, vis: 'boom', color: EL[o.def.el].color });
+      hb({ owner: o, x: t.x, y: t.y - 40, life: 0.75, harmless: true, persist: true, track: t, trackY: true, vis: 'shOver', show: 'nicVision', col: EL[o.def.el].color, sdir: o.dir });
+    }
+  }
+  if (o.def.id === 'fischl' && basic && !h.fiFx) { const z = liveHit(o, 'fiOz', true); if (z && g.time >= z.next && Math.hypot(t.x - z.x, t.y - z.y) < FI.range + 80) { z.next = g.time + FI.coGap; ozShoot(z, o, t, FI.co); } }
+}
+function kitDmgMul319(o) {
+  let k = 1; const n = liveHit(o, 'nicHalo');
+  if (n) k *= n.up && n.who === o ? NIC.k2 : NIC.k1;
+  if (benField(o)) k *= BEN.boost;
+  return k;
+}
+// their looks: a mechanical crane, Kachina's drill, the raven Oz, a pair of feathered wings
+function drawFeatherWing(sx, len, n, open, c1, c2, al) {   // one wing from the origin, up and out to the side sx
+  for (let i = n - 1; i >= 0; i--) { const u = i / (n - 1), a = lerp(-1.35, 0.35, u) * open - 0.35 * (1 - open), L = len * (1 - 0.45 * u);
+    ctx.save(); ctx.scale(sx, 1); ctx.rotate(a); ctx.globalAlpha = al * (0.95 - 0.25 * u); const gr = ctx.createLinearGradient(0, 0, L, 0); gr.addColorStop(0, c2); gr.addColorStop(1, c1); ctx.fillStyle = gr;
+    ctx.beginPath(); ctx.moveTo(0, -2); ctx.quadraticCurveTo(L * 0.55, -L * 0.17, L, 0); ctx.quadraticCurveTo(L * 0.55, L * 0.1, 0, 3); ctx.closePath(); ctx.fill(); ctx.restore(); }
+}
+function drawRaven(s, t, al, cast) {   // Oz facing right, at the origin
+  const fl = Math.sin(t * 9) * 0.5;
+  ctx.save(); ctx.globalCompositeOperation = 'source-over'; ctx.scale(s, s);
+  glow(0, 0, 34 + 16 * cast, '#8a5cf0', (0.35 + 0.4 * cast) * al);
+  for (const sg of [-1, 1]) { ctx.save(); ctx.translate(-2, -3); ctx.rotate(-0.25 + fl * 0.6); ctx.globalAlpha = al * (sg < 0 ? 0.75 : 1);
+    ctx.fillStyle = sg < 0 ? '#3a2470' : '#2a1a50'; ctx.beginPath(); ctx.moveTo(4, 0); ctx.quadraticCurveTo(-4 + sg * 5, -20, -18 + sg * 9, -34); for (let i = 0; i < 4; i++) ctx.lineTo(-22 + sg * 7 - i * 2, -22 + i * 7); ctx.lineTo(-8, 5); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = '#9a6cff'; ctx.lineWidth = 1.1; ctx.stroke(); ctx.restore(); }
+  ctx.globalAlpha = al; ctx.fillStyle = '#1c1238'; ctx.beginPath(); ctx.moveTo(-26, 7); ctx.quadraticCurveTo(-12, -6, 6, -6); ctx.quadraticCurveTo(14, -13, 19, -7); ctx.lineTo(28, -3); ctx.lineTo(18, 0); ctx.quadraticCurveTo(10, 10, -8, 8); ctx.lineTo(-28, 13); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = '#7a50e0'; ctx.lineWidth = 1; ctx.stroke();
+  ctx.fillStyle = '#ffe08a'; ctx.beginPath(); ctx.moveTo(18, -6); ctx.lineTo(29, -3); ctx.lineTo(18, -1); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#e8d8ff'; ctx.beginPath(); ctx.arc(14, -6, 2, 0, 7); ctx.fill();
+  ctx.restore();
+}
+function drawCraneBot(s, t, al, cast) {   // Starwicker: a little crane of bamboo and jade
+  const fl = Math.sin(t * 5) * 0.35;
+  ctx.save(); ctx.globalCompositeOperation = 'source-over'; ctx.scale(s, s);
+  glow(0, 0, 36 + 20 * cast, '#6fd8c4', (0.35 + 0.45 * cast) * al);
+  for (const sg of [-1, 1]) { ctx.save(); ctx.translate(-2, -2); ctx.rotate(fl * sg * 0.6); drawFeatherWing(sg, 34, 5, 1, '#e8fff6', '#2a9a8a', al); ctx.restore(); }
+  ctx.globalAlpha = al; ctx.fillStyle = '#d8b45a'; ctx.beginPath(); ctx.ellipse(0, 3, 13, 9, 0, 0, 7); ctx.fill(); ctx.fillStyle = '#1f7a70'; ctx.fillRect(-9, 0, 18, 3.5);
+  ctx.strokeStyle = '#2a9a8a'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(9, -2); ctx.quadraticCurveTo(18, -8, 14, -17); ctx.stroke();
+  ctx.fillStyle = '#d8b45a'; ctx.beginPath(); ctx.arc(14, -18, 4, 0, 7); ctx.fill(); ctx.beginPath(); ctx.moveTo(17, -20); ctx.lineTo(28, -17); ctx.lineTo(17, -16); ctx.closePath(); ctx.fill(); ctx.fillStyle = '#e0443a'; ctx.beginPath(); ctx.arc(13, -21.5, 2, 0, 7); ctx.fill();
+  ctx.restore();
+}
+function drawDrill(s, spin, al) {   // Turbo Twirly standing on its point at the origin, 55 tall: a striped cone, a wide cream-and-dark rim, round ears
+  ctx.save(); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = al; ctx.scale(s, s);
+  ctx.save(); ctx.fillStyle = '#e08a2a'; ctx.beginPath(); ctx.moveTo(0, 2); ctx.lineTo(-19, -24); ctx.lineTo(19, -24); ctx.closePath(); ctx.fill();
+  ctx.clip(); ctx.strokeStyle = '#ffd24a'; ctx.lineWidth = 4; for (let i = -1; i < 5; i++) { const y = -28 + ((i * 9 + spin * 24) % 36 + 36) % 36; ctx.beginPath(); ctx.moveTo(-22, y - 5); ctx.lineTo(22, y + 5); ctx.stroke(); } ctx.restore();
+  ctx.fillStyle = '#4a3424'; rr(-27, -30, 54, 8, 3); ctx.fill(); ctx.fillStyle = '#f0e2c4'; const q = ((spin * 14) % 18 + 18) % 18; for (let i = 0; i < 3; i++) { const x = -27 + i * 18 + q; ctx.fillRect(x, -29, Math.max(0, Math.min(9, 26 - x)), 6); }
+  ctx.fillStyle = '#f0e2c4'; rr(-22, -44, 44, 15, 6); ctx.fill(); ctx.fillStyle = '#a0522d'; ctx.fillRect(-14, -40, 6, 6); ctx.fillRect(8, -40, 6, 6); ctx.fillStyle = '#ffd24a'; ctx.beginPath(); ctx.moveTo(-4, -33); ctx.lineTo(0, -39); ctx.lineTo(4, -33); ctx.closePath(); ctx.fill();
+  for (const x of [-15, 15]) { ctx.fillStyle = '#4a3424'; ctx.beginPath(); ctx.arc(x, -48, 7, 0, 7); ctx.fill(); ctx.fillStyle = '#ff9a3a'; ctx.beginPath(); ctx.arc(x, -48, 4, 0, 7); ctx.fill(); }
   ctx.restore();
 }
 function healSide(o, amt, col) {
@@ -6673,6 +6936,61 @@ const BURSTS = {
     if (f.danForm === 'guard') for (const m of game.teams[f.idx]) m.danAtkUntil = game.time + DAN.rite;   // Royal Guard: the party's attack up
     else { f.danWill = 100; f.danPurgeUntil = game.time + DAN.rite; }   // Cleaner (or no form yet): Will filled, Purge stronger
   } },
+  nicole: { name: '성언 묵시·하늘 계단', fn(f) {   // (V319) a stair of light opens over her and falls as fire; then her visions strike with her side NIC.n times
+    hb({ owner: f, x: f.x, y: f.y, life: 1.7, harmless: true, persist: true, vis: 'shUnder', show: 'nicStairs', sdir: f.dir });
+    hb({ owner: f, shape: 'circle', follow: true, radial: true, ox: 0, oy: 40, r: 195, delay: 0.3, life: 0.14, dmg: NIC.q, kb: 1.35, ang: 58, el: 'pyro', persist: true, vis: 'boom', color: '#ffc08a',
+         onStart: h => { const o = h.owner; flare(o.x, o.y - 50, 140, '#ffe0b8', { rays: 16, life: 0.5, streak: true }); game.shake = Math.max(game.shake, 11); SFX.play('heavy'); } });
+    for (const h of game.hits) if (h.owner === f && h.nicPray) h.dead = true;
+    hb({ owner: f, x: f.x, y: f.y - 60, life: NIC.pray, delay: 0.3, harmless: true, persist: true, vis: 'shUnder', show: 'nicPray', nicPray: true, n: NIC.n,
+         onTick: (h, dt) => { const on = game.fighters[h.owner.idx]; h.cast = Math.max(0, (h.cast || 0) - dt); h.x = lerp(h.x, on.x - on.dir * 26, Math.min(1, dt * 7)); h.y = lerp(h.y, on.y - 62, Math.min(1, dt * 7)); h.sdir = on.dir; if (h.n <= 0 && h.cast <= 0) h.life = Math.min(h.life, h.age - h.delay + 0.3); } });
+  } },
+  xianyun: { name: '밤을 수놓는 대나무별', fn(f) {   // a gale round her, a heal, and Starwicker: it heals now and then, and every plunge of her side's lands twice
+    hb({ owner: f, shape: 'circle', follow: true, radial: true, ox: 0, oy: 40, r: 185, delay: 0.1, life: 0.14, dmg: XY.q, kb: 1.35, ang: 60, el: 'anemo', persist: true, vis: 'none', onStart: () => { game.shake = Math.max(game.shake, 10); SFX.play('heavy'); } });
+    hb({ owner: f, x: f.x, y: f.y - 40, life: 1.2, harmless: true, persist: true, vis: 'shUnder', show: 'xyGale', sdir: f.dir });
+    healSide(f, XY.heal, '#c8fff0');
+    for (const h of game.hits) if (h.owner === f && h.xyBird) h.dead = true;
+    hb({ owner: f, x: f.x, y: f.y - 110, delay: 0.2, life: XY.life, harmless: true, persist: true, vis: 'shOver', show: 'xyBird', xyBird: true, n: XY.stacks, heal: 1.5,
+         onTick: (h, dt) => { const on = game.fighters[h.owner.idx]; h.cast = Math.max(0, (h.cast || 0) - dt); h.sdir = on.dir; h.x = lerp(h.x, on.x - on.dir * 30, Math.min(1, dt * 6)); h.y = lerp(h.y, on.y - 104, Math.min(1, dt * 6));
+           h.heal -= dt; if (h.heal <= 0) { h.heal = 2.2; if (healSide(h.owner, XY.drip, '#c8fff0')) h.cast = 0.3; } } });
+    f.cd = 0;   // straight into her clouds
+  } },
+  bennett: { name: '아름다운 여정', fn(f) {   // he leaps and strikes the ground alight: a field that heals whoever of his stands in it and raises their attack
+    const gp = groundBelow(f), gy = gp && gp.y - f.y < 140 ? gp.y : f.y;
+    hb({ owner: f, shape: 'circle', follow: true, radial: true, ox: 0, oy: 40, r: 180, delay: 0.12, life: 0.14, dmg: BEN.q, kb: 1.45, ang: 58, el: 'pyro', persist: true, vis: 'boom', color: '#ff8a3a', onStart: () => { game.shake = Math.max(game.shake, 11); SFX.play('heavy'); } });
+    for (const h of game.hits) if (h.owner === f && h.benField) h.dead = true;
+    hb({ owner: f, shape: 'circle', x: f.x, y: gy - 50, r: BEN.r, delay: 0.12, life: BEN.life, harmless: true, persist: true, vis: 'shUnder', show: 'benField', benField: true, heal: 0.4,
+         onTick: (h, dt) => { const on = game.fighters[h.owner.idx]; h.heal -= dt; if (h.heal > 0) return; h.heal = 0.5; if (!on.dead && benField(on)) healSide(h.owner, BEN.heal, '#ffd0a0'); } });
+  } },
+  kachina: { name: '진지한 순간!', fn(f) {   // she brings the ground up round her; for KA.zone s the drill hits harder and wider inside the field
+    const gp = groundBelow(f), gy = gp && gp.y - f.y < 140 ? gp.y : f.y;
+    hb({ owner: f, shape: 'circle', follow: true, radial: true, ox: 0, oy: 40, r: 190, delay: 0.15, life: 0.14, dmg: KA.q, kb: 1.45, ang: 64, el: 'geo', persist: true, vis: 'none', onStart: () => { game.shake = Math.max(game.shake, 13); SFX.play('heavy'); dust(f.x, gy, 14, 320); } });
+    hb({ owner: f, x: f.x, y: gy, life: 1.1, harmless: true, persist: true, vis: 'shOver', show: 'kaRocks' });
+    for (const h of game.hits) if (h.owner === f && h.kaZone) h.dead = true;
+    hb({ owner: f, x: f.x, y: gy, r: KA.zoneR, delay: 0.2, life: KA.zone, harmless: true, persist: true, vis: 'shUnder', show: 'kaZone', kaZone: true });
+    const d = liveHit(f, 'kaDrill', true); if (d) d.life = d.age - d.delay + KA.life; else kaDrill(f);
+    if (f.buff && f.buff.ride) f.buff.t = KA.life;
+  } },
+  fischl: { name: '암야의 환상', fn(f, foe) {   // she turns into Oz, flies through the opponent with a stroke of lightning, and leaves him where she lands
+    const T0 = FI.fly, y0 = f.y;
+    f.act.t = f.act.dur = T0; f.act.slow = 0; f.act.vanish = [-1, 2]; f.onGround = false;
+    hb({ owner: f, shape: 'circle', follow: true, radial: true, ox: 0, oy: 40, r: 120, delay: 0.05, life: 0.1, dmg: FI.q0, kb: 0.2, ang: 70, el: 'electro', persist: true, fiFx: true, vis: 'boom', color: '#b48cff' });
+    hb({ owner: f, follow: true, ox: 0, oy: 40, x: f.x, y: f.y, life: T0, harmless: true, persist: true, vis: 'shOver', show: 'fiRaven', sdir: f.dir, vx0: f.dir * 300, vy0: -260,
+         onTick: (h, dt) => {
+           const o = h.owner, t = foe;
+           if (o.dead || !o.act || o.act.kind !== 'burst') { h.dead = true; return; }
+           const seek = t && !t.dead && !h.struck && h.age > 0.18, dx = seek ? t.x - o.x : 0, dy = seek ? t.y - 6 - o.y : 0, L = Math.hypot(dx, dy) || 1;
+           if (seek) { h.vx0 += (dx / L * 760 - h.vx0) * Math.min(1, dt * 9); h.vy0 += (dy / L * 620 - h.vy0) * Math.min(1, dt * 9); }
+           else if (h.struck) { h.vx0 *= 1 - Math.min(1, dt * 1.6); h.vy0 += (-90 - h.vy0) * Math.min(1, dt * 5); }
+           if (!groundBelow({ x: o.x + sgn(h.vx0) * 40, y: Math.min(o.y, y0) - 4 })) h.vx0 = 0;   // never out past the edge
+           o.vx = h.vx0; o.vy = h.vy0; o.onGround = false; o.inv = Math.max(o.inv, 0.1); if (Math.abs(h.vx0) > 40) o.dir = h.sdir = sgn(h.vx0);
+           if (seek && L < 62) {
+             h.struck = true; for (let k = 0; k < 3; k++) bolt(t.x + (k - 1) * 34, t.y - 330, t.x, t.y - 20, k === 1 ? '#f0e6ff' : '#a47cff');
+             hb({ owner: o, shape: 'circle', x: t.x, y: t.y - 34, r: 92, life: 0.12, dmg: FI.q, kb: 1.35, ang: 66, el: 'electro', radial: true, persist: true, fiFx: true, vis: 'boom', color: '#c8a8ff' });
+             flare(t.x, t.y - 34, 110, '#e0d0ff', { rays: 12, life: 0.4, streak: true }); game.shake = Math.max(game.shake, 11); SFX.play('heavy');
+           }
+         },
+         onEnd: h => { const o = h.owner; if (o.dead) return; o.vx *= 0.2; o.vy = Math.min(o.vy, -160); o.jumps = Math.max(o.jumps, 1); const z = fiOz(o, o.x - o.dir * 30, o.y - 72, FI.life); z.fire = 0.6; puff(o.x, o.y - 36, '#c8a8ff', 20, 260, 0.5, 4); } });
+  } },
   mitya: { name: '해석·융합의 이치', fn(f) {   // an electro blast all round him, and three Fusion Beacons at once
     hb({ owner: f, x: f.x, y: f.y - 46, life: 1.9, harmless: true, persist: true, vis: 'shOver', show: 'mityaBurst', sdir: f.dir });   // (looks: after his test-server burst)
     hb({ owner: f, follow: true, ox: 0, oy: 142, x: f.x, y: f.y, delay: 0.5, life: 4, harmless: true, persist: true, vis: 'shOver', show: 'mityaStar' });
@@ -7143,6 +7461,11 @@ function aiInput(f, foe, dt) {
           else if (d.id === 'danika') { const an = danAnchor(f, true); ok = an ? (f.danWill || 0) >= 100 && adx < 200 : adx < 220; }
           else if (d.id === 'vesna') ok = f.buff && f.buff.vesna ? (f.buff.ess || 0) >= 1 && Math.abs(dy) < 110 && adx < 280 : adx < 180;
           else if (d.id === 'linnea') ok = adx < 420;
+          else if (d.id === 'nicole') ok = adx < 460;
+          else if (d.id === 'xianyun') { const c = f.buff && f.buff.cloud; ok = c ? adx < 420 && f.vy > -160 : adx < 330; if (c && !f.onGround && adx < 170 && f.vy > -260 && groundBelow(f) && (f.buff.n >= 2 || Math.random() < 0.4)) { a.pAtk = true; ok = false; } }
+          else if (d.id === 'bennett') { ok = aligned && adx < 130; if (ok) a.skillHoldT = [0, 0.45, 1.0][Math.floor(Math.random() * (foe.hitstun > 0 ? 3 : 2))]; }
+          else if (d.id === 'kachina') { const dr = liveHit(f, 'kaDrill', true); ok = !dr ? adx < 340 : !(f.buff && f.buff.ride) && adx > 110 && Math.random() < 0.35; }
+          else if (d.id === 'fischl') { const z = liveHit(f, 'fiOz', true); ok = z ? Math.abs(z.x - foe.x) > FI.range : adx < 560; }
           if (ok && room < ({ diluc: 190, clorinde: f.buff && f.buff.gun ? 240 : 0, mavuika: 400, kinich: 260, skirk: 250, cyno: 240, durin: 320, varka: 310, yelan: 290, xiao: 220, varesa: 300, xilonen: 230, tartaglia: f.buff && f.buff.blades ? 210 : 0 }[d.id] || 0)) ok = false;   // would carry it off the ledge
           if (ok) { a.pSkill = true; if (!f.act) f.dir = sgn(dx); }
         }
@@ -9880,8 +10203,13 @@ function sideArt(def, side) {   // drawn at the screen's own resolution (q devic
   const b = c.getContext('2d'), im = ART_HD[def.id] || SIDE_IMG[def.id];
   b.scale(q, q); b.imageSmoothingEnabled = true; b.imageSmoothingQuality = 'high';
   if (im) {
-    const k = Math.min(340 / im.naturalWidth, 460 / im.naturalHeight), dw = im.naturalWidth * k, dh = im.naturalHeight * k;
-    b.drawImage(im, (340 - dw) / 2, 460 - dh, dw, dh);
+    const F = im === ART_HD[def.id] && ART_FACE[def.id], k = F ? Math.max(340 / im.naturalWidth, 400 / im.naturalHeight) : Math.min(340 / im.naturalWidth, 460 / im.naturalHeight), dw = im.naturalWidth * k, dh = im.naturalHeight * k;
+    if (F) {   // (V319) the face well inside, and low enough to stand clear of the ledges in front of it
+      const y = clamp(232 - F[1] * dh, 460 - dh, 150);
+      b.drawImage(im, clamp((side === 0 ? 160 : 180) - F[0] * dw, 340 - dw, 0), y, dw, dh);
+      if (y > 0) { b.globalCompositeOperation = 'destination-in'; const gt = b.createLinearGradient(0, y, 0, y + 70); gt.addColorStop(0, 'rgba(0,0,0,0)'); gt.addColorStop(1, 'rgba(0,0,0,1)'); b.fillStyle = gt; b.fillRect(0, 0, 340, 460); b.globalCompositeOperation = 'source-over'; }
+    }
+    else b.drawImage(im, (340 - dw) / 2, 460 - dh, dw, dh);
   } else {   // no illustration supplied for this character: element emblem and name
     const col = EL[def.el].color, gr = b.createRadialGradient(170, 220, 10, 170, 220, 170);
     gr.addColorStop(0, col); gr.addColorStop(1, 'rgba(0,0,0,0)');
@@ -10040,8 +10368,8 @@ function weapon(d, ang, ext = 0, draw = 0) {
       ctx.strokeStyle = '#3a1d6b'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(-8, 0); ctx.lineTo(56, 0); ctx.stroke();
       ctx.fillStyle = '#e6d2ff'; ctx.beginPath(); ctx.moveTo(54, -4); ctx.lineTo(74, 0); ctx.lineTo(54, 4); ctx.closePath(); ctx.fill();
       ctx.fillStyle = '#ff7ab8'; ctx.fillRect(48, 2, 3, 12); break;
-    case 'ganyu': case 'venti': case 'tighnari': case 'lyney': case 'sigewinne': case 'tartaglia': case 'yelan': case 'yoimiya': { // bow
-      const wood = { ganyu: '#f0c85a', venti: '#3fbf9a', tighnari: '#2f6b4a', lyney: '#9a3a5a', sigewinne: '#ff9ac0', tartaglia: '#3a6ad0', yelan: '#2f5fd0', yoimiya: '#c0392b' }[d.id], cord = { ganyu: '#e8f2ff', venti: '#d8ffee', tighnari: '#e8ffd8', lyney: '#ffe0e8', sigewinne: '#e8f6ff', tartaglia: '#cfe6ff', yelan: '#bfe6ff', yoimiya: '#ffe08a' }[d.id];
+    case 'ganyu': case 'venti': case 'tighnari': case 'lyney': case 'sigewinne': case 'tartaglia': case 'yelan': case 'yoimiya': case 'fischl': { // bow
+      const wood = { ganyu: '#f0c85a', venti: '#3fbf9a', tighnari: '#2f6b4a', lyney: '#9a3a5a', sigewinne: '#ff9ac0', tartaglia: '#3a6ad0', yelan: '#2f5fd0', yoimiya: '#c0392b', fischl: '#5a38b0' }[d.id], cord = { fischl: '#e0d0ff', ganyu: '#e8f2ff', venti: '#d8ffee', tighnari: '#e8ffd8', lyney: '#ffe0e8', sigewinne: '#e8f6ff', tartaglia: '#cfe6ff', yelan: '#bfe6ff', yoimiya: '#ffe08a' }[d.id];
       const ax = -10 + 24 * Math.cos(-1.05), ay = 24 * Math.sin(-1.05), nx = ax - 16 * draw;
       ctx.strokeStyle = wood; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(-10, 0, 24, -1.05, 1.05); ctx.stroke();
       ctx.strokeStyle = cord; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(nx, 0); ctx.lineTo(ax, -ay); ctx.stroke();
@@ -10304,6 +10632,7 @@ function animFrame(f, o, moving, air, ph, t, id = f.def.id) {   // id: the atlas
       if (a.up) return 'upper';
       if (a.plunge) return 'jump';
       if (a.charged) {
+        if (id === 'danikachain' && a.dur === 0.5) return p < 0.2 ? 'windup' : 'atk3';   // the anchor thrown out
         if (WEAPON[f.def.id].heavy && !(f.buff && f.buff.blades)) return p < 0.3 ? 'windup' : p < 0.36 ? 'atk1' : p < 0.42 ? 'atk2' : 'atk3';   // greatsword: overhead, then all the way down into the ground as the hit lands
         if (wclsOf(f) === 'polearm' && f.def.id !== 'arlecchino' && !(f.buff && f.buff.musou)) {   // the polearm flurry (5 thrusts, 0.085 s apart from 0.08 s):
           const tt = p * a.dur - 0.08, i = Math.floor(tt / 0.085);                                          // drawn back between thrusts, straight and high in turn, the last one the sweeping finisher
@@ -10634,6 +10963,7 @@ function drawFighter(f, t, o = {}) {
   ctx.globalAlpha = gone ? 0 : (o.alpha ?? 1) * ((f.inv > 0 && !plain && ((t * 14) | 0) % 2 === 0) ? 0.45 : 1);
   const baseAlpha = ctx.globalAlpha;
   if (hop) ctx.translate(0, -hop * S);
+  if (!pose && f.buff && f.buff.ride) ctx.translate(0, -44 + Math.sin(t * 26) * 0.9);   // (V319) up on her drill
   ctx.scale(dir * S * sx * (Math.abs(turn) < 0.2 ? (turn < 0 ? -0.2 : 0.2) : turn), S * sy);
   ctx.translate(lunge, 0); ctx.translate(0, -26); ctx.rotate(lean); ctx.translate(0, 26);
 
@@ -10732,6 +11062,13 @@ function drawFighter(f, t, o = {}) {
     case 'mitya': hairBack(-9, 14, 20); break;   // short, fluffy and messy
     case 'anastasia': hairBack(-8, 15, 62, len => { ctx.fillStyle = fl ? WH : '#ffffff'; rr(-2, 6, 3, len - 14, 1.5); ctx.fill(); }); hairBack(-14, 11, 54); break;   // long silver waves
     case 'danika': hairBack(-12, 10, 66, len => { ctx.fillStyle = fl ? WH : '#c0303a'; rr(-5.5, 3, 11, 5, 2); ctx.fill(); ctx.fillStyle = fl ? WH : '#2f7a90'; rr(-3, len - 18, 6, 18, 3); ctx.fill(); }); break;   // a long low ponytail, red tie
+    case 'nicole':   // (V319) long rose-gold hair, and a wing of amber light behind her
+      ctx.save(); ctx.translate(-6, -40 + bob); ctx.rotate(-0.2); drawFeatherWing(-1, 42, 4, 0.86 + 0.1 * Math.sin(t * 2.2), fl ? WH : '#ffd8a8', fl ? WH : '#ff9a5a', baseAlpha * 0.75); ctx.restore();
+      hairBack(-8, 13, 58, len => { ctx.fillStyle = fl ? WH : '#ffe6d0'; rr(-1.5, 6, 3, len - 14, 1.5); ctx.fill(); }); hairBack(-14, 9, 48); break;
+    case 'xianyun': hairBack(-11, 10, 60, len => { ctx.fillStyle = fl ? WH : '#2a9a8a'; rr(-5, len - 20, 10, 20, 4.5); ctx.fill(); ctx.fillStyle = fl ? WH : '#e0443a'; rr(-5, 4, 10, 4, 2); ctx.fill(); }); break;   // a long dark tail going jade at the ends
+    case 'bennett': hairBack(-10, 11, 13); break;
+    case 'kachina': hairBack(-12, 9, 36, len => { ctx.fillStyle = fl ? WH : '#8a7458'; rr(-4.5, len - 11, 9, 11, 4); ctx.fill(); }); break;   // a tail like a raccoon's
+    case 'fischl': hairBack(-7, 9, 40); hairBack(-14, 10, 46, len => { ctx.fillStyle = fl ? WH : '#4a2a80'; rr(-5, 1, 10, 4, 2); ctx.fill(); }); break;   // two golden tails, dark ribbons
     case 'vesna': hairBack(-8, 12, 50); hairBack(-14, 10, 44); break;   // long golden curls
     case 'linnea': hairBack(-11.5, 8, 18); break;
     case 'mavuika':   // long, full hair with flame-coloured ends
@@ -10958,6 +11295,26 @@ function drawFighter(f, t, o = {}) {
       ctx.fillStyle = fl ? WH : '#d8c4ff'; ctx.fillRect(-18, -30 + bob + wv * 1.3, 3, 2);
       break;
     }
+    case 'nicole':   // (V319) a gold circlet with little wings at the temples
+      ctx.strokeStyle = fl ? WH : '#ffd88a'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, -53 + bob, 12.6, Math.PI * 1.1, Math.PI * 1.9); ctx.stroke();
+      ctx.save(); ctx.translate(-9, -58 + bob); ctx.rotate(0.35); drawFeatherWing(-1, 17, 4, 0.8, fl ? WH : '#ffffff', fl ? WH : '#ffc890', baseAlpha); ctx.restore();   // a small folded wing at the temple, sweeping back
+      ctx.fillStyle = fl ? WH : '#7a86d8'; ctx.beginPath(); ctx.moveTo(4, -70 + bob); ctx.lineTo(7, -66 + bob); ctx.lineTo(4, -62 + bob); ctx.lineTo(1, -66 + bob); ctx.closePath(); ctx.fill(); break;   // the blue stone on the circlet
+    case 'xianyun':   // a crane hairpin of gold and red-rimmed glasses
+      ctx.fillStyle = fl ? WH : '#e6c15a'; ctx.beginPath(); ctx.moveTo(-10, -64 + bob); ctx.lineTo(-20, -76 + bob); ctx.lineTo(-13, -72 + bob); ctx.lineTo(-10, -82 + bob); ctx.lineTo(-5, -66 + bob); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = fl ? WH : '#e0443a'; ctx.lineWidth = 1.5; rr(0, -53 + bob, 6, 5, 2); ctx.stroke(); rr(7, -53 + bob, 5, 5, 2); ctx.stroke(); break;
+    case 'bennett':   // messy ash-blond tufts, black goggles pushed up
+      ctx.fillStyle = hair; for (const [x, a] of [[-8, -0.7], [-2, -0.15], [5, 0.35], [10, 0.8]]) { ctx.save(); ctx.translate(x, -66 + bob); ctx.rotate(a); ctx.beginPath(); ctx.moveTo(-4, 4); ctx.lineTo(0, -6); ctx.lineTo(4, 4); ctx.closePath(); ctx.fill(); ctx.restore(); }
+      ctx.fillStyle = fl ? WH : '#26211f'; ctx.fillRect(-12, -62 + bob, 24, 3); rr(-3, -65 + bob, 7, 7, 3); ctx.fill(); rr(5, -65 + bob, 7, 7, 3); ctx.fill(); ctx.fillStyle = fl ? WH : '#7ad08a'; ctx.beginPath(); ctx.arc(0.5, -61.5 + bob, 2, 0, 7); ctx.arc(8.5, -61.5 + bob, 2, 0, 7); ctx.fill(); break;
+    case 'kachina':   // a cream-and-gold cap with round ears
+      for (const x of [-9, 8]) { ctx.fillStyle = fl ? WH : '#efe2c8'; ctx.beginPath(); ctx.ellipse(x, -73 + bob, 6, 8, x < 0 ? -0.25 : 0.25, 0, 7); ctx.fill(); ctx.fillStyle = fl ? WH : '#5a4030'; ctx.beginPath(); ctx.ellipse(x, -73 + bob, 3.4, 5, x < 0 ? -0.25 : 0.25, 0, 7); ctx.fill(); }
+      ctx.fillStyle = fl ? WH : '#f6ecd6'; ctx.beginPath(); ctx.arc(0, -57 + bob, 13, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.fillStyle = fl ? WH : '#f0b030'; ctx.fillRect(-13, -61 + bob, 27, 3.5);
+      ctx.fillStyle = fl ? WH : '#e8843a'; ctx.beginPath(); ctx.arc(2, -65 + bob, 2.6, 0, 7); ctx.fill(); ctx.fillStyle = fl ? WH : '#9acb3a'; ctx.fillRect(-12, -42 + bob, 24, 4.5); break;
+    case 'fischl':   // black ribbons on the two tails, the patch over one eye
+      for (const sg of [-1, 1]) {   // the short puffs of hair the ribbons tie
+        ctx.fillStyle = hair; ctx.beginPath(); ctx.moveTo(sg * 10, -65 + bob); ctx.quadraticCurveTo(sg * 24, -72 + bob, sg * 25, -54 + bob); ctx.quadraticCurveTo(sg * 18, -58 + bob, sg * 11, -58 + bob); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = fl ? WH : '#241640'; ctx.save(); ctx.translate(sg * 11.5, -62 + bob); ctx.rotate(sg * 0.5); ctx.fillRect(-1.8, -5, 3.6, 10); ctx.restore();
+      }
+      ctx.beginPath(); ctx.ellipse(4, -51 + bob, 3.4, 3.8, 0, 0, 7); ctx.fill(); ctx.strokeStyle = fl ? WH : '#241640'; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.moveTo(-11, -58 + bob); ctx.lineTo(12, -49 + bob); ctx.stroke(); break;
     case 'anastasia': {   // a crown of ice and a pointed ear
       ctx.fillStyle = fl ? WH : '#eaf6ff'; ctx.beginPath(); ctx.moveTo(-10, -65 + bob);
       for (const [x, y] of [[-8, -73], [-5, -67], [-2, -78], [1, -67], [4, -75], [7, -66]]) ctx.lineTo(x, y + bob);
@@ -11132,7 +11489,7 @@ function drawFighter(f, t, o = {}) {
   }
   // markers above head
   const crowned = !!game && (iceSpear || !!anaCrownOf(f));   // (V315) an ice crown over the head: the marks go above it; Anastasia's tiara is tall too
-  const top = -Math.max(crowned ? 126 : ({ anastasia: 94, danika: 88 }[d.id] || 80), SPRITE_IMG[d.id] ? SPRITE_META[d.id][3] * SPRITE_K + 4 : 0) * S;
+  const top = -Math.max(crowned ? 126 : ({ anastasia: 94, danika: 88, nicole: 90, kachina: f.buff && f.buff.ride ? 134 : 90, xianyun: 88 }[d.id] || 80), SPRITE_IMG[d.id] ? SPRITE_META[d.id][3] * SPRITE_K + 4 : 0) * S;
   if (f.aura) {
     const col = EL[f.aura.el].color;
     ctx.fillStyle = 'rgba(8,10,24,.8)'; ctx.beginPath(); ctx.arc(0, top - 8, 10, 0, 7); ctx.fill();
@@ -14382,6 +14739,11 @@ Object.assign(CUTIN, {
   mitya: { ...CUTIN.raiden, from: '#100a26', to: '#a970ff', line: '규칙은, 깨라고 있는 거야.' },
   anastasia: { ...CUTIN.ganyu, from: '#0a1240', to: '#bfe6ff', line: '눈 덮인 이 나라에, 새로운 세상을.' },
   danika: { ...CUTIN.eula, from: '#100a22', to: '#9a6cff', line: '먼지 한 톨 남기지 않겠습니다.' },
+  nicole: { ...CUTIN.nahida, from: '#241440', to: '#ffb48a', line: '소리 없는 말씀이, 하늘로 오르는 계단이 되리니.' },
+  xianyun: { ...CUTIN.venti, from: '#04222c', to: '#6fd8c4', line: '이 몸이 만든 기관을 잘 보아 두거라.' },
+  bennett: { ...CUTIN.diluc, from: '#2a0c04', to: '#ff8a4a', line: '운이 나빠도, 모험은 멈추지 않아!' },
+  kachina: { ...CUTIN.venti, from: '#2a1a06', to: '#f5b83d', line: '무섭지만… 이번엔 내가 해낼 거야!' },
+  fischl: { ...CUTIN.raiden, from: '#140a2c', to: '#a47cff', line: '밤의 장막이여, 황녀의 날개가 되어라!' },
   vesna: { ...CUTIN.venti, from: '#08262a', to: '#62e6b4', line: '차리차를 위하여!' },
   linnea: { ...CUTIN.zhongli, from: '#2a1a08', to: '#f5b83d', line: '루미, 가자!' },
 });
@@ -14454,6 +14816,11 @@ const CINE = {
   mitya: { c: [-0.5, 10, -0.05], s: [-0.2, 18, 0.15, 8] },
   anastasia: { c: [-1.0, 0, -0.12], s: [-1.0, 4, -0.05, 0], bow: true },
   danika: { c: [-2.6, -3, -0.25], s: [1.7, 10, 0.45, 16] },
+  nicole: { c: [-1.0, 6, -0.1], s: [-0.9, 12, 0.05, 2] },
+  xianyun: { c: [-1.6, 4, -0.15], s: [0.2, 14, 0.2, 8] },
+  bennett: { c: [-2.4, -3, -0.2], s: [1.5, 11, 0.4, 15] },
+  kachina: { c: [-1.7, -4, -0.2], s: [0.9, 13, 0.3, 11] },
+  fischl: { c: [-1.0, 0, -0.12], s: [-1.0, 4, -0.05, 0], bow: true },
   vesna: { c: [-2.4, -2, -0.25], s: [1.6, 10, 0.45, 16] },
   linnea: { c: [-1.0, 0, -0.12], s: [-1.0, 4, -0.05, 0], bow: true },
 };
@@ -14711,7 +15078,7 @@ function drawChestBlade(f, e, t) {
 // a gathering round them and a pair of strikes beside them, picked from the library below and drawn in the character's own colour.
 // CINE_FX[id] = [gathering, strike]; since 2026-11-16 no gathering and no strike is used by two characters (the user's request).
 // Without an entry: their element's pair (EL_FX).
-const CINE_FX = { diluc: ['flames', 'column'], hutao: ['butterflies', 'spirit'], klee: ['clovers', 'explosion'], lyney: ['cards', 'hatpop'], mavuika: ['sunrays', 'sunflare'], arlecchino: ['crosses', 'bloodscythe'], durin: ['scales', 'firebreath'], yoimiya: ['sparks', 'firework'], dehya: ['firering', 'punchflame'], mona: ['constellation', 'orbfall'], furina: ['spotlights', 'fountain'], xingqiu: ['blades', 'rainswords'], neuvillette: ['serpent', 'geyser'], nilou: ['ribbons', 'lotus'], mualani: ['sharks', 'wave'], columbina: ['moons', 'moonbeam'], sigewinne: ['bubbles', 'bubblepop'], tartaglia: ['riptide', 'whale'], yelan: ['threads', 'dice'], ayato: ['seigaiha', 'flurry'], kokomi: ['jellyfish', 'jellyburst'], vodyanitsa: ['helix', 'whirlpool'], raiden: ['bolts', 'skybolt'], yae: ['foxfire', 'toriibolt'], clorinde: ['bullets', 'gunshot'], cyno: ['pyramids', 'claws'], keqing: ['thundermarks', 'slashx'], flins: ['lanterns', 'ghostflame'], varesa: ['ringropes', 'divebomb'], ineffa: ['hexes', 'drone'], mitya: ['orbitals', 'fusion'], anastasia: ['starcrowns', 'icelance'], danika: ['anchorchains', 'anchorslam'], ganyu: ['iceblooms', 'arrows'], eula: ['shards', 'lightfall'], wriothesley: ['chains', 'icepunch'], citlali: ['stars', 'starfall'], skirk: ['voidrifts', 'riftcut'], sandrone: ['gears', 'beam'], qiqi: ['talismans', 'spike'], shenhe: ['cranes', 'frostseal'], ayaka: ['petals', 'fan'], escoffier: ['cutlery', 'cloche'], odette: ['snowflakes', 'swanwings'], venti: ['feathers', 'whirlwind'], kazuha: ['maples', 'risingcut'], wanderer: ['kasarings', 'windbullets'], aether: ['glyphs', 'gustsphere'], varka: ['crescents', 'windfang'], xiao: ['spears', 'plunge'], mizuki: ['dreamclouds', 'dreampuff'], jean: ['dandelions', 'lightcross'], vesna: ['swallows', 'birdflock'], zhongli: ['geoseals', 'meteor'], albedo: ['alchemy', 'geoflower'], navia: ['parasols', 'shrapnel'], lumine: ['halos', 'crystals'], zibai: ['trispheres', 'steed'], itto: ['rocks', 'shockwave'], chiori: ['needles', 'stitches'], xilonen: ['equalizer', 'soundwave'], linnea: ['gems', 'pillar'], nahida: ['dreamframes', 'framesnap'], tighnari: ['leaves', 'clusterbloom'], kinich: ['pixels', 'pixelblast'], alhaitham: ['prisms', 'mirrorbeams'], nefer: ['eyes', 'shadowgrasp'], lauma: ['antlers', 'vines'] };
+const CINE_FX = { nicole: ['lightstairs', 'skygate'], xianyun: ['craneplumes', 'cranedive'], bennett: ['torchring', 'grandslash'], kachina: ['drillring', 'drilldrop'], fischl: ['ravenring', 'ravenstrike'], diluc: ['flames', 'column'], hutao: ['butterflies', 'spirit'], klee: ['clovers', 'explosion'], lyney: ['cards', 'hatpop'], mavuika: ['sunrays', 'sunflare'], arlecchino: ['crosses', 'bloodscythe'], durin: ['scales', 'firebreath'], yoimiya: ['sparks', 'firework'], dehya: ['firering', 'punchflame'], mona: ['constellation', 'orbfall'], furina: ['spotlights', 'fountain'], xingqiu: ['blades', 'rainswords'], neuvillette: ['serpent', 'geyser'], nilou: ['ribbons', 'lotus'], mualani: ['sharks', 'wave'], columbina: ['moons', 'moonbeam'], sigewinne: ['bubbles', 'bubblepop'], tartaglia: ['riptide', 'whale'], yelan: ['threads', 'dice'], ayato: ['seigaiha', 'flurry'], kokomi: ['jellyfish', 'jellyburst'], vodyanitsa: ['helix', 'whirlpool'], raiden: ['bolts', 'skybolt'], yae: ['foxfire', 'toriibolt'], clorinde: ['bullets', 'gunshot'], cyno: ['pyramids', 'claws'], keqing: ['thundermarks', 'slashx'], flins: ['lanterns', 'ghostflame'], varesa: ['ringropes', 'divebomb'], ineffa: ['hexes', 'drone'], mitya: ['orbitals', 'fusion'], anastasia: ['starcrowns', 'icelance'], danika: ['anchorchains', 'anchorslam'], ganyu: ['iceblooms', 'arrows'], eula: ['shards', 'lightfall'], wriothesley: ['chains', 'icepunch'], citlali: ['stars', 'starfall'], skirk: ['voidrifts', 'riftcut'], sandrone: ['gears', 'beam'], qiqi: ['talismans', 'spike'], shenhe: ['cranes', 'frostseal'], ayaka: ['petals', 'fan'], escoffier: ['cutlery', 'cloche'], odette: ['snowflakes', 'swanwings'], venti: ['feathers', 'whirlwind'], kazuha: ['maples', 'risingcut'], wanderer: ['kasarings', 'windbullets'], aether: ['glyphs', 'gustsphere'], varka: ['crescents', 'windfang'], xiao: ['spears', 'plunge'], mizuki: ['dreamclouds', 'dreampuff'], jean: ['dandelions', 'lightcross'], vesna: ['swallows', 'birdflock'], zhongli: ['geoseals', 'meteor'], albedo: ['alchemy', 'geoflower'], navia: ['parasols', 'shrapnel'], lumine: ['halos', 'crystals'], zibai: ['trispheres', 'steed'], itto: ['rocks', 'shockwave'], chiori: ['needles', 'stitches'], xilonen: ['equalizer', 'soundwave'], linnea: ['gems', 'pillar'], nahida: ['dreamframes', 'framesnap'], tighnari: ['leaves', 'clusterbloom'], kinich: ['pixels', 'pixelblast'], alhaitham: ['prisms', 'mirrorbeams'], nefer: ['eyes', 'shadowgrasp'], lauma: ['antlers', 'vines'] };
 const EL_FX = { pyro: ['flames', 'column'], hydro: ['helix', 'geyser'], cryo: ['shards', 'spike'], anemo: ['crescents', 'whirlwind'], geo: ['rocks', 'pillar'], dendro: ['leaves', 'vines'], electro: ['bolts', 'skybolt'] };
 const cineFxOf = f => CINE_FX[f.def.id] || EL_FX[f.def.el] || EL_FX.geo;
 const TAU = Math.PI * 2;
@@ -15261,6 +15628,28 @@ Object.assign(CG, {
     ctx.lineTo(cx + 20 * S, hy + 6 * S); ctx.closePath(); ctx.fill();
     glow(cx, hy - 4 * S, 34 * S, '#ffe6a0', 0.4 * on * k); glow(cx, cy, R * 0.6, P.c1, 0.22 * on);
   },
+  lightstairs(cx, cy, R, t, b, S, on, P) {   // (V319) Nicole: steps of light rising round her in a spiral, a halo above
+    for (let i = 0; i < 16; i++) { const a = i * 0.55 + t * 1.1, y = cy + R * 0.8 - i * R * 0.11, u = clamp(b * 2.4 - i * 0.09, 0, 1), x = cx + Math.cos(a) * R * 0.8; ctx.globalAlpha = on * u * (0.5 + 0.5 * (Math.sin(a) * 0.5 + 0.5)); ctx.fillStyle = i % 2 ? P.wt : '#ffffff'; ctx.fillRect(x - 16 * S, y, 32 * S * u, 3 * S); }
+    ctx.globalAlpha = on; ctx.strokeStyle = P.wt; ctx.lineWidth = 3 * S; ctx.beginPath(); ctx.ellipse(cx, cy - R * 0.95, 26 * S, 7 * S, 0, 0, TAU); ctx.stroke(); glow(cx, cy - R * 0.95, 44 * S, P.c1, 0.5 * on * Math.min(1, b));
+  },
+  craneplumes(cx, cy, R, t, b, S, on, P) {   // Xianyun: long jade feathers wheeling round her on the wind
+    for (let i = 0; i < 12; i++) { const a = t * 1.7 + i * TAU / 12, r = R * (0.75 + 0.2 * Math.sin(t * 2 + i)); cgAt(cx + Math.cos(a) * r, cy + Math.sin(a) * r * 0.45, a + 1.2, () => { ctx.globalAlpha = on * (0.55 + 0.45 * Math.sin(a)); ctx.fillStyle = i % 3 ? P.lt : '#ffffff'; ctx.beginPath(); ctx.moveTo(-20 * S, 0); ctx.quadraticCurveTo(0, -7 * S, 20 * S, 0); ctx.quadraticCurveTo(0, 6 * S, -20 * S, 0); ctx.fill(); }); }
+    glow(cx, cy, R * 0.6, P.c1, 0.22 * on);
+  },
+  torchring(cx, cy, R, t, b, S, on, P) {   // Bennett: a ring of torch flames lighting one by one
+    const n = 10; for (let i = 0; i < n; i++) { const a = i / n * TAU - Math.PI / 2 + t * 0.4, u = clamp(b * n * 1.3 - i, 0, 1), x = cx + Math.cos(a) * R * 0.85, y = cy + Math.sin(a) * R * 0.5, h = (18 + 5 * Math.sin(t * 17 + i * 2)) * S * u; if (u <= 0) continue;
+      ctx.globalAlpha = on; ctx.fillStyle = P.c1; ctx.beginPath(); ctx.moveTo(x - 7 * S * u, y); ctx.quadraticCurveTo(x - 6 * S, y - h * 0.6, x, y - h * 1.5); ctx.quadraticCurveTo(x + 6 * S, y - h * 0.6, x + 7 * S * u, y); ctx.closePath(); ctx.fill(); ctx.fillStyle = P.wt; ctx.beginPath(); ctx.ellipse(x, y - h * 0.35, 3 * S * u, h * 0.5, 0, 0, TAU); ctx.fill(); glow(x, y - h * 0.4, 22 * S, P.c1, 0.5 * on * u); }
+  },
+  drillring(cx, cy, R, t, b, S, on, P) {   // Kachina: little drills and gold chips running round her
+    for (let i = 0; i < 3; i++) { const a = t * 2.1 + i * TAU / 3; ctx.save(); ctx.translate(cx + Math.cos(a) * R * 0.85, cy + Math.sin(a) * R * 0.35 + 20 * S - Math.abs(Math.sin(t * 7 + i)) * 14 * S); drawDrill(0.62 * S, t * 4, on); ctx.restore(); }
+    ctx.fillStyle = P.wt; for (let i = 0; i < 14; i++) { const u = (t * 0.7 + hash1(i * 3.1)) % 1, a = i * 2.4; cgAt(cx + Math.cos(a) * R * (0.3 + 0.7 * u), cy + R * 0.4 - u * R, t * 4 + i, () => { ctx.globalAlpha = on * Math.sin(u * Math.PI); ctx.fillRect(-3 * S, -3 * S, 6 * S, 6 * S); }); }
+    glow(cx, cy, R * 0.55, P.c1, 0.22 * on);
+  },
+  ravenring(cx, cy, R, t, b, S, on, P) {   // Fischl: ravens circling her, black feathers falling
+    for (let i = 0; i < 4; i++) { const a = t * 1.9 + i * TAU / 4, dr = -Math.sin(a) >= 0 ? 1 : -1; ctx.save(); ctx.translate(cx + Math.cos(a) * R * 0.9, cy - R * 0.15 + Math.sin(a) * R * 0.32); ctx.scale(dr, 1); drawRaven(0.6 * S, t * 1.3 + i, on * (0.65 + 0.35 * Math.sin(a)), Math.min(1, b) * 0.5); ctx.restore(); }
+    for (let i = 0; i < 10; i++) { const u = (t * 0.35 + hash1(i * 2.9)) % 1; cgAt(cx + (hash1(i * 5.1) - 0.5) * R * 2 + Math.sin(t * 2 + i) * 9 * S, cy - R * 0.9 + u * R * 1.7, Math.sin(t * 2 + i), () => { ctx.globalAlpha = on * Math.sin(u * Math.PI); ctx.fillStyle = i % 2 ? '#5a38b0' : '#2a1a50'; ctx.beginPath(); ctx.ellipse(0, 0, 8 * S, 2.4 * S, 0, 0, TAU); ctx.fill(); }); }
+    glow(cx, cy, R * 0.55, P.c1, 0.2 * on);
+  },
   anchorchains(cx, cy, R, t, b, S, on, P) {   // Danika: chains wheeling round her, a small anchor at each end, violet sparks along them
     for (let i = 0; i < 2; i++) { const a = t * 2.4 + i * Math.PI, x = cx + Math.cos(a) * R, y = cy + Math.sin(a) * R * 0.4;
       drawChain(cx, cy, x, y, 0, on * 0.9);
@@ -15585,6 +15974,30 @@ Object.assign(CS, {
         cgAt(x, gy, u, () => { ctx.globalAlpha = al * (1 - k); ctx.fillStyle = i % 2 ? P.wt : '#ffffff'; ctx.beginPath(); ctx.moveTo(-6 * S, 0); ctx.lineTo(0, -L); ctx.lineTo(6 * S, 0); ctx.closePath(); ctx.fill(); }); }
       glow(x, gy - 20 * S, 110 * S * (1 - k * 0.5), P.c1, al * (1 - k) * 0.7);
     }
+  },
+  skygate(x, gy, q, al, S, P) {   // (V319) Nicole: a gate of light opens overhead and a stair of fire falls from it
+    const o2 = easeOut(Math.min(1, q * 3.5)), f2 = clamp((q - 0.25) / 0.5, 0, 1), top = gy - 230 * S; glow(x, top, 90 * S * o2, P.c1, al * 0.7);
+    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3 * S; ctx.globalAlpha = al; ctx.beginPath(); ctx.ellipse(x, top, 60 * S * o2, 14 * S * o2, 0, 0, TAU); ctx.stroke();
+    for (let i = 0; i < 11; i++) { const u = clamp(f2 * 1.6 - i * 0.06, 0, 1); if (u <= 0) continue; ctx.globalAlpha = al * u; ctx.fillStyle = i % 2 ? P.wt : P.lt; const w = (34 + i * 7) * S; ctx.fillRect(x - w / 2, top + i * 21 * S, w, 5 * S); }
+    if (f2 > 0.5) glow(x, gy - 10 * S, 120 * S, P.c1, al * (1.4 - f2));
+  },
+  cranedive(x, gy, q, al, S, P, seed, sd) {   // Xianyun: a crane of wind stooping out of the sky, the wind breaking where it lands
+    const d2 = Math.min(1, q * 2.8), y = gy - 260 * S * (1 - d2 * d2), k = clamp((q - 0.36) / 0.6, 0, 1);
+    if (k < 1) { ctx.save(); ctx.translate(x - sd * 120 * S * (1 - d2), y - 24 * S); ctx.scale(sd, 1); ctx.rotate(0.9 * (1 - k)); for (const g of [-1, 1]) drawFeatherWing(g, 95 * S, 7, 0.95, '#ffffff', P.c1, al * (1 - k)); ctx.globalAlpha = al * (1 - k); ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.ellipse(0, 4 * S, 8 * S, 24 * S, 0, 0, TAU); ctx.fill(); ctx.restore(); }
+    if (k > 0) for (let i = 0; i < 3; i++) { const r = (40 + 150 * easeOut(k) - i * 26) * S; if (r <= 0) continue; ctx.globalAlpha = al * (1 - k); ctx.strokeStyle = i ? P.lt : '#ffffff'; ctx.lineWidth = (5 - i) * S; ctx.beginPath(); ctx.ellipse(x, gy, r, r * 0.2, 0, 0, TAU); ctx.stroke(); }
+  },
+  grandslash(x, gy, q, al, S, P, seed, sd) {   // Bennett: one great burning cut from above, flames running out along the ground
+    const u = easeOut(Math.min(1, q * 3)), k = clamp((q - 0.3) / 0.7, 0, 1); ctx.lineCap = 'round';
+    for (const [w, c] of [[26, P.c1], [13, P.lt], [5, '#ffffff']]) { ctx.globalAlpha = al * (1 - k * 0.8); ctx.strokeStyle = c; ctx.lineWidth = w * S * (1 - k * 0.6); ctx.beginPath(); ctx.arc(x - sd * 40 * S, gy - 70 * S, 110 * S, -2.0, -2.0 + 2.5 * u); ctx.stroke(); }
+    for (let i = 0; i < 9; i++) { const xx = x + (i - 4) * 32 * S * easeOut(k), h = (40 + 34 * hash1(seed + i)) * S * Math.sin(Math.min(1, k * 1.3) * Math.PI); if (h <= 0) continue; ctx.globalAlpha = al; ctx.fillStyle = i % 2 ? P.c1 : P.lt; ctx.beginPath(); ctx.moveTo(xx - 11 * S, gy); ctx.quadraticCurveTo(xx - 6 * S, gy - h * 0.5, xx, gy - h); ctx.quadraticCurveTo(xx + 6 * S, gy - h * 0.5, xx + 11 * S, gy); ctx.fill(); }
+  },
+  drilldrop(x, gy, q, al, S, P, seed) {   // Kachina: a huge drill dropping point first, rock thrown up round it
+    const u = Math.min(1, q * 3), y = gy - 240 * S * (1 - u * u), k = clamp((q - 0.33) / 0.67, 0, 1); ctx.save(); ctx.translate(x, y + 14 * S * k); drawDrill(2.4 * S, q * 9, al); ctx.restore();
+    if (k > 0) for (let i = 0; i < 10; i++) { const a = -Math.PI * (i + 0.5) / 10, r = (40 + 120 * easeOut(k)) * S; cgAt(x + Math.cos(a) * r, gy + Math.sin(a) * r * 0.8 + 70 * S * k * k, i + k * 5, () => { ctx.globalAlpha = al * (1 - k); ctx.fillStyle = i % 2 ? P.lt : '#b0702a'; const z = (6 + 6 * hash1(seed + i)) * S; ctx.fillRect(-z, -z * 0.7, z * 2, z * 1.4); }); }
+  },
+  ravenstrike(x, gy, q, al, S, P, seed, sd) {   // Fischl: a great raven crossing, lightning coming down in its shadow
+    const u = Math.min(1, q * 1.5); ctx.save(); ctx.translate(x - sd * (170 - 340 * u) * S, gy - (190 - 60 * Math.sin(u * Math.PI)) * S); ctx.scale(sd, 1); drawRaven(2.2 * S, q * 3, al * Math.sin(u * Math.PI), 0.7); ctx.restore();
+    if (q > 0.3) { const k = clamp((q - 0.3) / 0.6, 0, 1), n = Math.floor(q * 26); ctx.globalAlpha = al * (1 - k); for (const [w, c] of [[7, P.c1], [2.4, '#ffffff']]) { ctx.strokeStyle = c; ctx.lineWidth = w * S; ctx.beginPath(); for (let b = -1; b <= 1; b++) { let px = x + b * 34 * S, py = gy - 230 * S; ctx.moveTo(px, py); for (let j = 1; j <= 7; j++) { py = gy - 230 * S + j * 33 * S; px = x + b * 34 * S * (1 - j / 7) + (j < 7 ? (hash1(seed + n + b * 9 + j) - 0.5) * 32 * S : 0); ctx.lineTo(px, py); } } ctx.stroke(); } glow(x, gy - 10 * S, 90 * S, P.c1, al * (1 - k)); }
   },
   anchorslam(x, gy, q, al, S, P, seed, sd) {   // Danika: an anchor swung over on its chain and driven into the ground, lightning cracking out
     const sw = easeOut(Math.min(1, q * 2.6)), a = -Math.PI * 0.9 + sw * Math.PI * 0.9, L = 120 * S, hx = x - sd * 40 * S, hy = gy - 90 * S;
@@ -16077,6 +16490,117 @@ function drawShow(h, t) {
   const o = h.owner, age = h.age - h.delay, q = clamp(age / h.life, 0, 1), fade = Math.max(0, Math.min(1, age * 6, (h.life - age) * 4)), d = h.sdir || o.dir || 1, T = h.age;
   ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
   switch (h.show) {
+    case 'nicSeal': {   // (V319) Nicole's skill: a ring of script and rays opening on the ground, feathers of flame rising
+      ctx.globalCompositeOperation = 'lighter'; const u = easeOut(clamp(age / 0.35, 0, 1)), R = 135 * u;
+      for (let i = 0; i < 3; i++) { ctx.globalAlpha = fade * (0.9 - i * 0.22); ctx.strokeStyle = ['#ffe6c0', '#ffb070', '#ffd8a0'][i]; ctx.lineWidth = 3 - i * 0.7; ctx.beginPath(); ctx.ellipse(0, -3, R * (1 - i * 0.17), R * (1 - i * 0.17) * 0.2, 0, 0, 7); ctx.stroke(); }
+      for (let i = 0; i < 16; i++) { const a = i / 16 * 6.283 + T * 1.4; ctx.globalAlpha = fade * 0.8; ctx.fillStyle = '#fff0d0'; const x = Math.cos(a) * R * 0.92, y = Math.sin(a) * R * 0.184 - 3; ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.fillRect(-3, -1, 6, 2); ctx.restore(); }
+      for (let i = 0; i < 9; i++) { const x = (i - 4) * 26 * u, h2 = (70 + 60 * hash1(i * 3.3)) * u + 1; const g2 = ctx.createLinearGradient(0, -h2, 0, 0); g2.addColorStop(0, 'rgba(255,190,130,0)'); g2.addColorStop(1, 'rgba(255,214,160,.55)'); ctx.globalAlpha = fade * (1 - q); ctx.fillStyle = g2; ctx.fillRect(x - 5, -h2, 10, h2); }
+      break;
+    }
+    case 'nicHalo': {   // her blessing: a halo over the head, small wings unfolding on it when it grows strong
+      ctx.globalCompositeOperation = 'lighter'; const k = h.up ? 1 : 0, w = h.up ? easeOut(clamp((h.age - h.upAt) / 0.35, 0, 1)) : 0;
+      ctx.translate(0, Math.sin(T * 2.4) * 2); glow(0, 0, 20 + 12 * k, '#ffc890', (0.35 + 0.2 * k) * fade);
+      ctx.globalAlpha = fade; ctx.strokeStyle = '#ffe2b0'; ctx.lineWidth = 2.6; ctx.beginPath(); ctx.ellipse(0, 0, 15, 4.6, 0, 0, 7); ctx.stroke(); ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1; ctx.stroke();
+      if (w > 0) for (const sg of [-1, 1]) { ctx.save(); ctx.translate(sg * 13, 0); drawFeatherWing(sg, 19 * w, 4, 0.9 + 0.12 * Math.sin(T * 5), '#fff4e0', '#ffb070', 0.9 * fade); ctx.restore(); }
+      break;
+    }
+    case 'nicPray': case 'nicVision': {   // her visions: a figure of light with folded wings (behind her side; then over the one it strikes)
+      ctx.globalCompositeOperation = 'lighter'; const v = h.show === 'nicVision', col = v ? h.col : '#ffc890', s0 = v ? 1.25 : 0.95, ca = v ? 1 : (h.cast || 0) * 1.5;
+      const al = v ? Math.min(1, age * 9) * (1 - clamp((age - 0.4) / 0.35, 0, 1)) : (0.34 + 0.4 * ca) * fade;
+      if (v) ctx.translate(0, -70 + 60 * easeOut(clamp((age - 0.08) / 0.18, 0, 1))); else ctx.translate(0, Math.sin(T * 1.8) * 4);
+      ctx.scale(s0, s0); glow(0, 0, 46, col, 0.5 * al);
+      for (const sg of [-1, 1]) { ctx.save(); ctx.translate(sg * 5, -8); drawFeatherWing(sg, 46, 6, v ? 0.5 + 0.7 * clamp(age * 4, 0, 1) : 0.85 + 0.1 * Math.sin(T * 2), '#ffffff', col, al * 0.85); ctx.restore(); }
+      ctx.globalAlpha = al; ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(0, -20, 6.5, 0, 7); ctx.fill(); ctx.beginPath(); ctx.moveTo(-7, -13); ctx.quadraticCurveTo(0, -17, 7, -13); ctx.lineTo(11, 34); ctx.quadraticCurveTo(0, 26, -11, 34); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(0, -31, 9, 2.8, 0, 0, 7); ctx.stroke();
+      if (!v) for (let i = 0; i < h.n; i++) { const a = -Math.PI / 2 + (i - (h.n - 1) / 2) * 0.42; ctx.globalAlpha = fade * 0.9; ctx.drawImage(glowSpr('#ffe0b0'), Math.cos(a) * 44 - 5, Math.sin(a) * 44 - 12, 10, 10); }   // how many strikes are left
+      break;
+    }
+    case 'nicStairs': {   // her burst: steps of light climbing into the sky one after another, a gate of rays at the top, the light falling
+      ctx.globalCompositeOperation = 'lighter';
+      const gy2 = -250; glow(0, gy2, 120, '#ffc890', 0.6 * fade * clamp(age * 3, 0, 1));
+      for (let i = 0; i < 14; i++) { const a = i / 14 * 6.283 + T * 0.3; ctx.save(); ctx.translate(0, gy2); ctx.rotate(a); ctx.globalAlpha = 0.28 * fade; const g3 = ctx.createLinearGradient(20, 0, 170, 0); g3.addColorStop(0, '#fff0d8'); g3.addColorStop(1, 'rgba(255,170,110,0)'); ctx.fillStyle = g3; ctx.beginPath(); ctx.moveTo(20, -2); ctx.lineTo(170, -9); ctx.lineTo(170, 9); ctx.lineTo(20, 2); ctx.closePath(); ctx.fill(); ctx.restore(); }
+      for (let i = 0; i < 12; i++) { const u = clamp(age * 5 - i * 0.28, 0, 1); if (u <= 0) continue; const y = -i * 20, w = 150 - i * 9.5, x = Math.sin(i * 0.55) * 26 * d; ctx.globalAlpha = u * fade * 0.8; ctx.fillStyle = i % 2 ? '#ffd8a8' : '#fff4e4'; ctx.fillRect(x - w / 2 * u, y - 3, w * u, 4.5); ctx.globalAlpha *= 0.3; ctx.fillStyle = '#ffb070'; ctx.fillRect(x - w / 2 * u, y + 1.5, w * u, 10); }
+      if (age > 0.28) { const k = clamp((age - 0.28) / 0.5, 0, 1), w = 190 * (1 - k * 0.4); const g4 = ctx.createLinearGradient(0, gy2, 0, 0); g4.addColorStop(0, 'rgba(255,240,216,.9)'); g4.addColorStop(1, 'rgba(255,170,100,.35)'); ctx.globalAlpha = 1 - k; ctx.fillStyle = g4; ctx.beginPath(); ctx.moveTo(-26, gy2); ctx.lineTo(26, gy2); ctx.lineTo(w, 0); ctx.lineTo(-w, 0); ctx.closePath(); ctx.fill(); }
+      break;
+    }
+    case 'xyCloud': {   // Xianyun's leap: a cloud springs open under her foot
+      const u = easeOut(clamp(age / 0.4, 0, 1)); ctx.globalCompositeOperation = 'source-over';
+      for (let i = 0; i < 7; i++) { const x = (i - 3) * 17 * (0.5 + 0.7 * u), r = (15 - Math.abs(i - 3) * 2.4) * (0.6 + 0.6 * u); ctx.globalAlpha = 0.75 * fade; ctx.fillStyle = i % 2 ? '#e8fff8' : '#b8f0e2'; ctx.beginPath(); ctx.arc(x, 2 - (i % 2) * 5, r, 0, 7); ctx.fill(); }
+      ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = '#8ff0dc'; ctx.lineWidth = 2.5; ctx.globalAlpha = (1 - q) * 0.9; for (let i = 0; i <= h.n; i++) { ctx.beginPath(); ctx.ellipse(0, 6, 40 * u + i * 16 * u, (40 * u + i * 16 * u) * 0.2, 0, 0, 7); ctx.stroke(); }
+      break;
+    }
+    case 'xyWings': {   // a crane's wings of jade light on her back while she is on the clouds
+      const on = game.fighters[o.idx]; if (on !== o) break; const open = o.onGround ? 0.45 : clamp(0.95 - o.vy / 2600, 0.5, 1.25);
+      ctx.globalCompositeOperation = 'lighter'; ctx.translate(-o.dir * 6, -6); glow(0, 0, 50, '#6fd8c4', 0.3 * fade);
+      for (const sg of [-1, 1]) drawFeatherWing(sg, 66 + h.n * 12, 7, open * (1 + 0.1 * Math.sin(T * 9)), '#e8fff8', '#2ab8a4', 0.72 * fade);
+      break;
+    }
+    case 'xyDive': {   // dropping: streaks of wind and folded wings over her
+      ctx.globalCompositeOperation = 'lighter'; for (const sg of [-1, 1]) { ctx.save(); ctx.translate(sg * 6, -20); ctx.rotate(sg * -0.9); drawFeatherWing(sg, 74, 6, 0.7, '#ffffff', '#4ad0b8', 0.8); ctx.restore(); }
+      ctx.strokeStyle = '#d8fff4'; for (let i = 0; i < 7; i++) { const x = (i - 3) * 11; ctx.globalAlpha = 0.7 - Math.abs(i - 3) * 0.14; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.moveTo(x, -30); ctx.lineTo(x * 0.7, -110 - 26 * hash1(i + Math.floor(T * 30))); ctx.stroke(); }
+      break;
+    }
+    case 'xyWave': {   // the shock of wind: rings running out over the ground, feathers thrown up
+      ctx.globalCompositeOperation = 'lighter'; const u = easeOut(clamp(age / 0.45, 0, 1)), R = (95 + 30 * h.n) * u;
+      for (let i = 0; i < 3; i++) { ctx.globalAlpha = (1 - q) * (0.95 - i * 0.25); ctx.strokeStyle = i ? '#6fe0c8' : '#f0fffa'; ctx.lineWidth = 6 - i * 1.6; ctx.beginPath(); ctx.ellipse(0, -4, R * (1 - i * 0.18), R * (1 - i * 0.18) * 0.24, 0, 0, 7); ctx.stroke(); }
+      glow(0, -20, R * 0.7, '#6fd8c4', 0.45 * (1 - q));
+      for (let i = 0; i < 12; i++) { const a = -Math.PI * (i + 0.5) / 12, r = R * (0.5 + 0.5 * hash1(i * 2.7)); ctx.save(); ctx.translate(Math.cos(a) * r, Math.sin(a) * r * 0.75 - 6); ctx.rotate(a + T * 4 + i); ctx.globalAlpha = 1 - q; ctx.fillStyle = i % 2 ? '#e8fff8' : '#58d0bc'; ctx.beginPath(); ctx.ellipse(0, 0, 10, 3, 0, 0, 7); ctx.fill(); ctx.restore(); }
+      break;
+    }
+    case 'xyGale': {   // her burst: great wings beat open behind her, the wind wheeling out
+      ctx.globalCompositeOperation = 'lighter'; const u = easeOut(clamp(age / 0.3, 0, 1)); glow(0, 0, 150 * u, '#6fd8c4', 0.4 * fade);
+      for (const sg of [-1, 1]) { ctx.save(); ctx.translate(sg * 8, 0); drawFeatherWing(sg, 215 * u, 9, 0.7 + 0.45 * u, '#f0fffa', '#1fa890', 0.7 * fade); ctx.restore(); }
+      ctx.strokeStyle = '#c8fff0'; ctx.lineWidth = 3; for (let i = 0; i < 4; i++) { const a = T * 5 + i * 1.57, r = 70 + 110 * q + i * 10; ctx.globalAlpha = 0.7 * (1 - q); ctx.beginPath(); ctx.ellipse(0, 20, r, r * 0.4, 0, a, a + 1.1); ctx.stroke(); }
+      break;
+    }
+    case 'xyBird': {   // Starwicker, and how many plumes it has left
+      ctx.translate(0, Math.sin(T * 2.6) * 4); ctx.scale(d, 1); drawCraneBot(0.95, T, fade, (h.cast || 0) * 2);
+      for (let i = 0; i < h.n; i++) { const a = -Math.PI / 2 + (i - (h.n - 1) / 2) * 0.33; ctx.globalAlpha = fade * 0.9; ctx.fillStyle = '#c8fff0'; ctx.beginPath(); ctx.ellipse(Math.cos(a) * 36, Math.sin(a) * 36, 4, 1.7, a, 0, 7); ctx.fill(); }
+      break;
+    }
+    case 'benCharge': {   // Bennett gathering fire on his blade: brighter at each step
+      ctx.globalCompositeOperation = 'lighter'; const lv = h.lv || 0, k = clamp((h.hold || 0) / BEN.t2, 0, 1), fl2 = 0.8 + 0.2 * Math.sin(T * 40);
+      glow(d * 8, 0, 26 + 34 * k, '#ff7a2a', (0.35 + 0.35 * k) * fl2); glow(d * 8, 0, 10 + 14 * k, '#fff0b0', 0.8 * fl2);
+      for (let i = 0; i < 6 + lv * 4; i++) { const u = (T * 2.4 + i * 0.17) % 1, a = i * 2.4, r = (1 - u) * (44 + 20 * lv); ctx.globalAlpha = u * 0.9; ctx.drawImage(glowSpr(i % 2 ? '#ffb04a' : '#ff6a2a'), d * 8 + Math.cos(a) * r - 6, Math.sin(a) * r - 6, 12, 12); }
+      break;
+    }
+    case 'benField': {   // the field of his burst: a sun emblem on the ground, a soft dome of warmth, embers going up
+      ctx.globalCompositeOperation = 'lighter'; const R = h.r, gy3 = 50; softField(R, '255,140,70', '#ff9a4a', fade * 0.75, t);
+      ctx.save(); ctx.translate(0, gy3); ctx.scale(1, 0.2); ctx.rotate(T * 0.25); ctx.globalAlpha = 0.85 * fade; ctx.strokeStyle = '#ffc070'; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(0, 0, R * 0.96, 0, 7); ctx.stroke(); ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(0, 0, R * 0.72, 0, 7); ctx.stroke();
+      ctx.fillStyle = '#ffdc9a'; for (let i = 0; i < 12; i++) { ctx.rotate(0.5236); ctx.beginPath(); ctx.moveTo(R * 0.3, -11); ctx.lineTo(R * (i % 2 ? 0.54 : 0.68), 0); ctx.lineTo(R * 0.3, 11); ctx.closePath(); ctx.fill(); } ctx.beginPath(); ctx.arc(0, 0, R * 0.24, 0, 7); ctx.fill(); ctx.restore();
+      for (let i = 0; i < 14; i++) { const u = (t * 0.5 + hash1(i * 1.7)) % 1, x = (hash1(i * 5.3) - 0.5) * R * 1.8; ctx.globalAlpha = fade * Math.sin(u * 3.14) * 0.9; ctx.drawImage(glowSpr(i % 3 ? '#ff9a4a' : '#ffe6a0'), x + Math.sin(t * 2 + i) * 8 - 5, gy3 - u * 130 - 5, 10, 10); }
+      break;
+    }
+    case 'kaDrill': {   // the drill: bouncing up before each blow, its cone turning; under her feet while she rides
+      const since = h.age - h.hitAt, wait = h.riding ? 1 : h.fire, up = wait < 0.45 ? Math.sin((1 - Math.max(0, wait) / 0.45) * Math.PI) * 46 : 0, sq = since < 0.16 ? 1 - since / 0.16 : 0;
+      ctx.scale(d * (1 + 0.18 * sq), 1 - 0.2 * sq); ctx.translate(0, -up); ctx.rotate(h.riding ? clamp((game.fighters[o.idx].vx || 0) * d / 2600, -0.14, 0.2) : Math.sin(T * 5) * 0.05);
+      glow(0, -26, 40, '#f5b83d', 0.25 * fade); drawDrill(1.05, T * (h.riding ? 3 : 1), Math.min(1, fade * 1.5));
+      break;
+    }
+    case 'kaCrack': {   // where it lands: the ground split, slabs jumping
+      ctx.globalCompositeOperation = 'lighter'; const u = easeOut(clamp(age / 0.25, 0, 1)), R = (h.big ? 130 : 92) * u; ctx.globalAlpha = (1 - q) * 0.9; ctx.strokeStyle = '#ffd86a'; ctx.lineWidth = 4; ctx.beginPath(); ctx.ellipse(0, -3, R, R * 0.2, 0, 0, 7); ctx.stroke();
+      ctx.globalCompositeOperation = 'source-over'; for (let i = 0; i < 7; i++) { const x = (i - 3) * R * 0.27, y = -Math.sin(Math.min(1, age / 0.42) * Math.PI) * (26 + 18 * hash1(i * 4.1)); ctx.save(); ctx.translate(x, y); ctx.rotate((i - 3) * 0.3 + age * 3); ctx.globalAlpha = 1 - q; ctx.fillStyle = i % 2 ? '#c08a3a' : '#f0c860'; ctx.beginPath(); ctx.moveTo(-7, 4); ctx.lineTo(-3, -7); ctx.lineTo(6, -4); ctx.lineTo(7, 5); ctx.closePath(); ctx.fill(); ctx.restore(); }
+      break;
+    }
+    case 'kaRocks': {   // her burst: great shards of rock thrust up all round, a warning sign of light flashing over them
+      ctx.globalCompositeOperation = 'source-over'; const u = easeOut(clamp((age - 0.12) / 0.2, 0, 1)), dn = clamp((age - 0.75) / 0.35, 0, 1);
+      for (let i = 0; i < 9; i++) { const x = (i - 4) * 44, H2 = (74 + 60 * hash1(i * 2.9)) * u * (1 - dn), w = 22; ctx.save(); ctx.translate(x, 4); ctx.rotate((i - 4) * 0.1); ctx.globalAlpha = 1 - dn * 0.6; ctx.fillStyle = i % 2 ? '#b0702a' : '#d89a3a'; ctx.beginPath(); ctx.moveTo(-w, 0); ctx.lineTo(-w * 0.2, -H2); ctx.lineTo(w * 0.35, -H2 * 0.8); ctx.lineTo(w, 0); ctx.closePath(); ctx.fill(); ctx.fillStyle = '#ffdc7a'; ctx.beginPath(); ctx.moveTo(-w * 0.2, -H2); ctx.lineTo(w * 0.35, -H2 * 0.8); ctx.lineTo(w * 0.1, 0); ctx.closePath(); ctx.fill(); ctx.restore(); }
+      ctx.globalCompositeOperation = 'lighter'; const sg = fade * (0.7 + 0.3 * Math.sin(T * 22)); ctx.translate(0, -165); ctx.scale(0.7 + 0.3 * u, 0.7 + 0.3 * u); glow(0, 8, 70, '#f5b83d', 0.5 * sg); ctx.globalAlpha = sg; ctx.strokeStyle = '#ffe27a'; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(0, -38); ctx.lineTo(42, 34); ctx.lineTo(-42, 34); ctx.closePath(); ctx.stroke(); ctx.fillStyle = '#fff0a0'; ctx.fillRect(-4, -14, 8, 27); ctx.fillRect(-4, 19, 8, 8);
+      break;
+    }
+    case 'kaZone': {   // the field: a square-toothed ring on the ground, gold dust
+      ctx.globalCompositeOperation = 'lighter'; const R = h.r * easeOut(clamp(age * 3, 0, 1)); ctx.save(); ctx.scale(1, 0.13); ctx.rotate(T * 0.3); ctx.globalAlpha = 0.8 * fade; ctx.strokeStyle = '#ffcf5a'; ctx.lineWidth = 7; ctx.beginPath(); ctx.arc(0, 0, R, 0, 7); ctx.stroke(); ctx.fillStyle = '#ffdc7a'; for (let i = 0; i < 18; i++) { ctx.rotate(0.349); ctx.fillRect(R * 0.86, -9, R * 0.09, 18); } ctx.restore();
+      for (let i = 0; i < 3; i++) glow((i - 1) * R * 0.55, -6, R * 0.42, '#f5b83d', 0.16 * fade);
+      for (let i = 0; i < 10; i++) { const u = (t * 0.4 + hash1(i * 2.1)) % 1; ctx.globalAlpha = fade * Math.sin(u * 3.14) * 0.8; ctx.drawImage(glowSpr('#ffd86a'), (hash1(i * 7.7) - 0.5) * R * 1.9 - 4, -u * 80 - 4, 8, 8); }
+      break;
+    }
+    case 'fiOz': { ctx.translate(0, Math.sin(T * 3) * 5); ctx.scale(d, 1); drawRaven(0.95, T, Math.min(1, fade * 1.5), (h.cast || 0) * 3); break; }
+    case 'fiRaven': {   // her burst: she is Oz, huge, wings of night trailing lightning
+      ctx.globalCompositeOperation = 'lighter'; glow(0, 0, 90, '#8a5cf0', 0.5);
+      ctx.strokeStyle = '#c8a8ff'; ctx.lineWidth = 2; for (let i = 0; i < 4; i++) { const n = Math.floor(T * 24) + i * 13; ctx.globalAlpha = 0.8; ctx.beginPath(); ctx.moveTo(0, 0); let px = 0, py = 0; for (let j = 0; j < 5; j++) { px -= d * (16 + 10 * hash1(n + j)); py += (hash1(n * 1.7 + j) - 0.5) * 34; ctx.lineTo(px, py); } ctx.stroke(); }
+      ctx.save(); ctx.scale(d, 1); ctx.rotate(clamp((o.vy || 0) / 1400, -0.4, 0.5)); drawRaven(2.5, T * 1.4, Math.min(1, age * 8), 0.6); ctx.restore();
+      break;
+    }
     case 'zbEnter': {   // Zibai into Lunar Phase Shift: a crescent swings in behind her, a jade ring runs out over the ground
       ctx.globalCompositeOperation = 'lighter';
       const u = easeOut(clamp(age / 0.35, 0, 1)), a = (1 - u) * -2.2;
@@ -17077,12 +17601,12 @@ function showOv(name) {
 
 // The roster is listed by region (as in Genshin; the Travelers and Skirk, who come from beyond Teyvat, go last), each under its heading.
 const REGIONS = [
-  ['mond', '몬드', '#7fe0c8', 'diluc jean mona venti eula klee albedo durin varka'],
-  ['liyue', '리월', '#f5c35a', 'ganyu zhongli hutao xingqiu keqing qiqi shenhe yelan xiao zibai'],
+  ['mond', '몬드', '#7fe0c8', 'diluc jean mona venti eula klee albedo durin varka bennett fischl nicole'],
+  ['liyue', '리월', '#f5c35a', 'ganyu zhongli hutao xingqiu keqing qiqi shenhe yelan xiao zibai xianyun'],
   ['inazuma', '이나즈마', '#c99aff', 'raiden kazuha yae ayaka ayato yoimiya kokomi itto chiori mizuki'],
   ['sumeru', '수메르', '#8fe06a', 'nahida tighnari wanderer nilou alhaitham cyno dehya'],
   ['fontaine', '폰타인', '#6cbcff', 'furina neuvillette lyney navia wriothesley clorinde sigewinne escoffier'],
-  ['natlan', '나타', '#ff8a5a', 'mavuika kinich mualani citlali xilonen varesa'],
+  ['natlan', '나타', '#ff8a5a', 'mavuika kinich mualani citlali xilonen varesa kachina'],
   ['nodkrai', '노드크라이', '#b8c4ff', 'lauma ineffa flins nefer linnea'],
   ['snezhnaya', '스네즈나야', '#9fe6ff', 'tartaglia arlecchino columbina sandrone odette vesna vodyanitsa mitya anastasia danika'],
   ['beyond', '그 밖', '#cdd5f7', 'aether lumine skirk'],
@@ -17194,7 +17718,7 @@ function renderPicks() {
       else if (id) { tk.style.setProperty('--c', EL[CHAR[id].el].color); tk.innerHTML = '<canvas aria-hidden="true"></canvas><i>' + CHAR[id].name + '</i>'; }
       else tk.innerHTML = '<span>' + (i + 1) + '</span><i>미선택</i>';
       grp.appendChild(tk);
-      if (id) drawPortrait(tk.querySelector('canvas'), CHAR[id]);
+      if (id) drawPortrait(tk.querySelector('canvas'), CHAR[id], true);
     }
     box.appendChild(grp);
   });
@@ -17213,7 +17737,7 @@ const PORTRAIT_SRC = { diluc: 'img/diluc.webp', mona: 'img/mona.webp', raiden: '
   yelan: 'img/yelan.webp', xiao: 'img/xiao.webp', ayaka: 'img/ayaka.webp', ayato: 'img/ayato.webp',
   yoimiya: 'img/yoimiya.webp', kokomi: 'img/kokomi.webp', itto: 'img/itto.webp', dehya: 'img/dehya.webp', chiori: 'img/chiori.webp', xilonen: 'img/xilonen.webp',
   mizuki: 'img/mizuki.webp', varesa: 'img/varesa.webp', ineffa: 'img/ineffa.webp', lauma: 'img/lauma.webp', escoffier: 'img/escoffier.webp',
-  jean: 'img/jean.webp', odette: 'img/odette.webp', vodyanitsa: 'img/vodyanitsa.webp', vesna: 'img/vesna.webp', linnea: 'img/linnea.webp', mitya: 'img/mitya.webp', anastasia: 'img/anastasia.webp', danika: 'img/danika.webp' };
+  jean: 'img/jean.webp', odette: 'img/odette.webp', vodyanitsa: 'img/vodyanitsa.webp', vesna: 'img/vesna.webp', linnea: 'img/linnea.webp', mitya: 'img/mitya.webp', anastasia: 'img/anastasia.webp', danika: 'img/danika.webp', nicole: 'img/nicole.webp', xianyun: 'img/xianyun.webp', kachina: 'img/kachina.webp', fischl: 'img/fischl.webp' };
 const PORTRAIT_IMG = {};
 function loadPortraits() {
   for (const id in PORTRAIT_SRC) {
@@ -17222,8 +17746,36 @@ function loadPortraits() {
     im.src = PORTRAIT_SRC[id];
   }
 }
-function drawPortrait(c, def) {
-  const dpr = Math.min(window.devicePixelRatio || 1, 2), w = 120, h = 72;
+// (V319) Where each face is, so no frame ever cuts it off. ART_FACE: in the full illustration (img/art), as shares of its width and height, and how far to
+// push in when the picture has to fill a narrow frame. CARD_FACE: the same in the small card (img/<id>.webp).
+const ART_FACE = { aether: [.57, .15], albedo: [.53, .33, 1.15], alhaitham: [.51, .16], anastasia: [.47, .25, 1.15], arlecchino: [.475, .275, 1.1], ayaka: [.515, .34, 1.15], ayato: [.455, .15], chiori: [.5, .22], citlali: [.52, .27, 1.05],
+  clorinde: [.52, .25, 1.05], columbina: [.52, .26], cyno: [.505, .27, 1.05], danika: [.63, .32, 1.2], dehya: [.535, .25, 1.05], diluc: [.575, .48, 1.4], durin: [.52, .26, 1.05], escoffier: [.56, .265], eula: [.485, .22], flins: [.515, .22],
+  furina: [.55, .41, 1.35], ganyu: [.505, .2], hilichurl: [.58, .4], hutao: [.63, .32, 1.15], ineffa: [.53, .21], itto: [.46, .17], jean: [.525, .25, 1.05], kazuha: [.475, .085], keqing: [.57, .245, 1.05], kinich: [.435, .42, 1.3], klee: [.505, .43, 1.15],
+  kokomi: [.44, .22], lauma: [.54, .265], linnea: [.55, .26], lumine: [.45, .12], lyney: [.52, .26, 1.1], mavuika: [.49, .3, 1.15], mitya: [.49, .28, 1.1], mizuki: [.545, .215], mona: [.49, .3, 1.15], mualani: [.545, .235], nahida: [.467, .38, 1.3],
+  navia: [.567, .24], nefer: [.56, .22], neuvillette: [.503, .3, 1.1], nilou: [.51, .285, 1.1], odette: [.445, .29, 1.1], qiqi: [.53, .355, 1.2], raiden: [.466, .235], sandrone: [.535, .27], shenhe: [.577, .265, 1.05], sigewinne: [.537, .455, 1.35],
+  skirk: [.51, .245], tartaglia: [.456, .38, 1.25], tighnari: [.51, .21], varesa: [.49, .205], varka: [.53, .18], venti: [.465, .31, 1.1], vesna: [.506, .205], vodyanitsa: [.567, .46, 1.45], wanderer: [.517, .255, 1.05], wriothesley: [.56, .27, 1.1],
+  xiao: [.48, .4, 1.3], xilonen: [.49, .205], xingqiu: [.55, .17], yae: [.53, .205], yelan: [.45, .255, 1.05], yoimiya: [.55, .275, 1.05], zhongli: [.45, .37, 1.2], zibai: [.49, .285],
+  nicole: [.507, .291, 1.15], xianyun: [.519, .235, 1.05], kachina: [.522, .306, 1.15], fischl: [.555, .316, 1.1], bennett: [.5, .3] };
+const CARD_FACE = { aether: [.52, .6], albedo: [.46, .52, 1.2], alhaitham: [.53, .42], anastasia: [.53, .4, 1.35], arlecchino: [.45, .57, 1.5], ayaka: [.55, .7, 1.1], ayato: [.53, .5], chiori: [.5, .32], citlali: [.5, .33], clorinde: [.47, .55], columbina: [.48, .53],
+  cyno: [.53, .5], danika: [.52, .4, 1.35], dehya: [.46, .62], diluc: [.53, .4, 1.25], durin: [.52, .42, 1.1], escoffier: [.3, .32], eula: [.49, .4], flins: [.48, .48], furina: [.45, .47], ganyu: [.5, .42, 1.15], hilichurl: [.58, .36], hutao: [.49, .32], ineffa: [.76, .42],
+  itto: [.15, .45], jean: [.45, .41], kazuha: [.55, .32, 1.15], keqing: [.51, .4, 1.15], kinich: [.39, .36], klee: [.51, .46], kokomi: [.67, .38], lauma: [.39, .43], linnea: [.49, .53], lumine: [.52, .5], lyney: [.56, .32], mavuika: [.44, .36], mitya: [.5, .37, 1.3],
+  mizuki: [.46, .23], mona: [.52, .52], mualani: [.59, .2, 1.1], nahida: [.49, .5], navia: [.49, .34], nefer: [.46, .5], neuvillette: [.5, .2, 1.25], nilou: [.49, .37], odette: [.45, .47], qiqi: [.52, .54], raiden: [.48, .27, 1.15], sandrone: [.51, .52], shenhe: [.53, .37],
+  sigewinne: [.62, .66, 1.1], skirk: [.4, .5], tartaglia: [.49, .39, 1.2], tighnari: [.68, .45], varesa: [.42, .45], varka: [.51, .5, 1.3], venti: [.57, .35], vesna: [.48, .5], vodyanitsa: [.65, .5, 1.3], wanderer: [.61, .44], wriothesley: [.6, .36], xiao: [.47, .5],
+  xilonen: [.42, .35], xingqiu: [.56, .37], yae: [.36, .42], yelan: [.52, .44], yoimiya: [.58, .55], zhongli: [.52, .4], zibai: [.51, .5], nicole: [.5, .46, 1.2], xianyun: [.5, .43, 1.1], kachina: [.5, .42], fischl: [.49, .36], bennett: [.5, .46] };
+function frameArt(im, id, ty = 0.3, z = 1) {   // an illustration filling its (positioned, clipping) parent with the face in the middle, ty of the way down
+  const p = im.parentElement, F = ART_FACE[id]; if (!p || !F) return;
+  const go = () => {
+    const w = p.clientWidth, h = p.clientHeight, iw = im.naturalWidth, ih = im.naturalHeight; if (!w || !h || !iw) return;
+    const k = Math.max(w / iw, h / ih) * (F[2] || 1) * z, dw = iw * k, dh = ih * k, x = clamp(w / 2 - F[0] * dw, w - dw, 0), y = clamp(h * ty - F[1] * dh, h - dh, 0);
+    const c = (v, of) => (v / of * 100).toFixed(2) + '%';
+    im.style.inset = 'auto'; im.style.left = c(x, w); im.style.top = c(y, h); im.style.width = c(dw, w); im.style.height = c(dh, h); im.style.maxWidth = 'none'; im.style.objectFit = 'fill';
+  };
+  im.addEventListener('load', go); go();
+  if (window.ResizeObserver) new ResizeObserver(go).observe(p);
+}
+const cardPos = id => { const F = CARD_FACE[id]; return F ? (clamp((F[0] * 5 / 3 - 0.5) / (2 / 3), 0, 1) * 100).toFixed(1) + '% 50%' : '50% 50%'; };   // object-position of a card cropped to a square
+function drawPortrait(c, def, sq) {   // sq: for a round token
+  const dpr = Math.min(window.devicePixelRatio || 1, 2), w = sq ? 72 : 120, h = 72;
   c.width = w * dpr; c.height = h * dpr;
   const main = ctx;
   ctx = c.getContext('2d');
@@ -17237,9 +17789,9 @@ function drawPortrait(c, def) {
   }
   const im = PORTRAIT_IMG[def.id];
   if (im) {   // player-supplied illustration, scaled to cover the frame
-    const k = Math.max(w / im.naturalWidth, h / im.naturalHeight), dw = im.naturalWidth * k, dh = im.naturalHeight * k;
-    ctx.drawImage(im, (w - dw) / 2, (h - dh) / 2, dw, dh);
-  } else drawFighter(mkFighter(0, def, 'p1'), 0.4, { x: 48, y: 148, sc: 2.3, pose: 'burst' });
+    const F = CARD_FACE[def.id] || [0.5, 0.5], k = Math.max(w / im.naturalWidth, h / im.naturalHeight) * Math.max(F[2] || 1, sq ? 1.15 : 1), dw = im.naturalWidth * k, dh = im.naturalHeight * k;
+    ctx.imageSmoothingQuality = 'high'; ctx.drawImage(im, clamp(w / 2 - F[0] * dw, w - dw, 0), clamp(h * 0.48 - F[1] * dh, h - dh, 0), dw, dh);   // (V319) the face in the middle
+  } else drawFighter(mkFighter(0, def, 'p1'), 0.4, { x: sq ? 36 : 48, y: 148, sc: 2.3, pose: 'burst' });
   ctx = main;
 }
 function drawPortraits() {
@@ -17438,7 +17990,8 @@ function showTour() {
   $('tourTitle').textContent = champ ? '토너먼트 종료' : '토너먼트 · ' + TOUR_ROUND[nx ? nx.r : 0];
   $('tourBracket').innerHTML = TOUR.rounds.map((rd, r) => '<div class="tour-col"><b>' + TOUR_ROUND[r] + '</b>' + rd.map((m, i) =>
     '<div class="tour-m' + (nx && nx.r === r && nx.i === i ? ' now' : '') + '">' + tourEntry(m.a, m) + tourEntry(m.b, m) + '</div>').join('') + '</div>').join('') +
-    '<div class="tour-col tour-champ"><b>우승</b>' + (champ ? '<img alt="" src="img/full/' + champ + '.webp"><b>' + CHAR[champ].name + '</b>' : '<div class="tour-e tbd">?</div>') + '</div>';
+    '<div class="tour-col tour-champ"><b>우승</b>' + (champ ? '<span class="tour-face"><img alt="" data-id="' + champ + '" src="img/art/' + champ + '.webp"></span><b>' + CHAR[champ].name + '</b>' : '<div class="tour-e tbd">?</div>') + '</div>';
+  document.querySelectorAll('.tour-face img').forEach(im => frameArt(im, im.dataset.id, 0.42, 1.7));   // (V319)
   const mine = nx && TOUR.human && (nx.m.a === TOUR.human || nx.m.b === TOUR.human);
   $('btnTourNext').hidden = !nx; $('btnTourQuick').hidden = !nx || mine;
   $('btnTourNext').textContent = mine ? '내 경기 시작' : '관전하기';
@@ -17607,7 +18160,12 @@ const KIT = {   // short on purpose: one or two plain sentences per move (the de
   odette: { cd: 8.0, skill: '회전하며 세 번 베고, 6초 동안 곁에서 함께 춤추며 공격하는 분신을 부릅니다.', burst: '얼음 파랑새 다섯 마리를 날린 뒤 앞을 크게 벱니다.' },
   mitya: { cd: 12.0, skill: '탐지 융합로를 띄웁니다(10초). 6초 안에 다시 누르면 안정↔과열 모드 전환. 번개 공격 2번마다 융합 비콘 1개(최대 5). 안정: 비콘으로 별 초전도 사격. 과열: 강공격이 비콘을 모두 터뜨리는 「융합 폭발」.', burst: '주변에 번개 폭발을 일으키고 융합 비콘 3개를 바로 얻습니다.' },
   anastasia: { cd: 10.0, skill: '짧게 누르면 서포터 모드: 10초 동안 얼음 왕관이 나와 아군 머리 위에도 뜨고, 그동안 아군이 상대를 때릴 때마다 상대 위 하늘에서 얼음이 떨어집니다(0.55초에 한 번까지). 길게 누르면 메인 딜 모드: 10초 동안 얼음 창을 들고 창 캐릭터처럼 가까이서 싸웁니다(평타 얼음, 사거리 증가).', burst: '메인 딜 모드면 하늘로 날아올라 거대한 얼음 창을 상대가 있는 자리에 내리꽂습니다. 그 밖에는 10초 동안 아군 전체가 주는 피해 +25%, 얼음 왕관도 다시 10초.' },
-  danika: { cd: 10.0, skill: '사슬 닻을 휘둘러 주변을 치고 15초 동안 「폭풍의 닻」을 불러냅니다. 닻은 나가 있는 캐릭터를 따라다니고, 근처의 상대는 번개·얼음 피해를 15% 더 받습니다. 교체로 쉬는 동안: 동료의 번개·얼음 공격이 맞으면 닻이 협공(1.5초에 한 번, 정화 의지 +50). 직접 싸울 때: 평타가 닻 휘두르기(번개, 정화 의지 +25, 강공격 없음). 의지 100이면 스킬 = 「정화의 의지」(큰 번개 폭발, 메이드: 청소부, 5번 쓰면 닻이 사라짐), 교체해 들어오면 「수호의 의지」(폭발+방어막+닻 시간 갱신, 메이드: 왕실 수호).', burst: '번개 아우라를 두르고 하늘로 뛰어올라, 사슬 닻을 크게 휘둘러 상대를 후려친 뒤 거대한 닻을 상대 자리에 내리꽂습니다. 왕실 수호면 12초 동안 파티 공격력 +15%, 청소부(또는 아직 형태 없음)면 정화 의지가 가득 차고 12초 동안 「정화의 의지」 피해 +50%.' },
+  danika: { cd: 10.0, skill: '사슬 닻을 휘둘러 주변을 치고 15초 동안 「폭풍의 닻」을 불러냅니다. 닻은 나가 있는 캐릭터를 따라다니고, 근처의 상대는 번개·얼음 피해를 15% 더 받습니다. 교체로 쉬는 동안: 동료의 번개·얼음 공격이 맞으면 닻이 협공(1.5초에 한 번, 정화 의지 +50). 직접 싸울 때: 평타가 닻 휘두르기(번개, 정화 의지 +20, 움직이면서 칠 수 있고 상대 높이를 따라감), 위+공격 = 닻 올려치기, 높은 곳에서 아래+공격 = 닻과 함께 내려찍기, 길게 누르기 = 닻을 앞으로 던져 맞은 상대를 끌어옴. 닻이 나와 있을 때 스킬을 다시 쓰면 시간이 새로 채워집니다. 의지 100이면 스킬 = 「정화의 의지」(큰 번개 폭발, 메이드: 청소부, 5번 쓰면 닻이 사라짐), 교체해 들어오면 「수호의 의지」(폭발+방어막+닻 시간 갱신, 메이드: 왕실 수호).', burst: '번개 아우라를 두르고 하늘로 뛰어올라, 사슬 닻을 크게 휘둘러 상대를 후려친 뒤 거대한 닻을 상대 자리에 내리꽂습니다. 왕실 수호면 12초 동안 파티 공격력 +15%, 청소부(또는 아직 형태 없음)면 정화 의지가 가득 차고 12초 동안 「정화의 의지」 피해 +50%.' },
+  nicole: { cd: 12.0, skill: '주변에 불 피해를 주고 보호막을 두릅니다. 12초 동안 파티 전체의 피해 +10%. 같은 캐릭터가 3초 이상 나가 있으면 후광에 날개가 돋으며 +20%가 됩니다.', burst: '하늘 계단이 열리며 큰 불 피해를 줍니다. 그 뒤 12초 동안 나가 있는 내 편이 때리면 비밀 환영이 그 캐릭터의 원소로 협공합니다(최대 5번).' },
+  xianyun: { cd: 8.0, skill: '학구름을 타고 뛰어오릅니다. 4초 안에 다시 누르면 최대 3번까지 연달아 뜁니다. 공중에서 공격하면 충격파로 내려찍고, 많이 뛸수록 넓고 강합니다.', burst: '주변에 바람 피해를 주고 파티를 회복시킵니다. 12초 동안 대나무별이 따라다니며 조금씩 회복시키고, 내 편의 낙하 공격에 넓은 바람 충격을 더합니다(8번).' },
+  bennett: { cd: 5.0, skill: '짧게 누르면 한 번 벱니다(5초). 0.3초 이상 누르면 상대를 띄우는 2연격(7.5초), 0.9초 이상 누르면 끝에 폭발하는 3연격(10초)입니다. 폭발은 자신도 뒤로 밀어냅니다.', burst: '큰 불 피해를 주고 8초 동안 불꽃 영역을 펼칩니다. 안에 있는 내 편은 0.5초마다 회복하고, 주는 피해가 20% 늘어납니다.' },
+  kachina: { cd: 9.0, skill: '드릴 「쌩쌩이」를 12초 동안 불러 2초마다 땅을 내리칩니다. 다시 누르면 올라타서 빨라지고, 공격이 드릴 찍기로 바뀝니다. 한 번 더 누르면 내립니다. 처음부터 길게 누르면 바로 탑니다.', burst: '바위를 솟구치게 해 큰 피해를 주고, 12초 동안 쌩쌩이의 공격이 더 넓고 35% 강해지는 영역을 펼칩니다.' },
+  fischl: { cd: 4.0, skill: '밤까마귀 오즈를 10초 동안 불러 번개 구슬을 쏘게 합니다. 화살이 맞으면 오즈가 함께 쏩니다. 오즈가 있을 때 다시 누르면 지금 위치로 부릅니다.', burst: '거대한 오즈로 변해 상대에게 날아가 번개를 내리꽂습니다. 변신한 동안은 맞지 않고, 끝난 자리에 오즈가 남습니다.' },
   vodyanitsa: { cd: 9.0, skill: '8초 동안 노래하는 물방울이 따라다니며 물 구슬을 쏘고, 쏠 때마다 조금 회복합니다.', burst: '큰 물결을 일으킵니다. 물방울이 있으면 더 강합니다.' },
   vesna: { cd: 9.0, skill: '정령 검이 주변을 베고 12초 「무장 태세」(검의 정수 2개, 최대 3). 태세 중 평타는 바람이 되고, 맞힐 때마다 바람 깃이 함께 치며 두 번마다 정수 +1. 태세 중 스킬 = 「바람의 검」(정수 1개): 상대를 꿰뚫고 지나가는 돌진 베기, 쓸수록 1→2(정령 검 1자루)→3단계(큰 베기 + 정령 검 연속 베기). 3단계를 세 번 쓰면 태세가 끝나고 재사용 9초.', burst: '정령 검 여덟 자루가 차례로 상대에게 떨어집니다. 태세 중이면 검의 정수 +1.' },
   linnea: { cd: 9.0, skill: '루미가 나와 결정을 쏩니다. 다시 누를 때마다 루미가 커지며 내려찍고, 세 번째가 가장 셉니다.', burst: '루미가 앞을 크게 내려치고, 회복한 뒤 6초 동안 계속 회복합니다.' },
@@ -17656,6 +18214,9 @@ function fighterStatus(f) {
   if (f.buff && f.buff.spear) s.push('얼음 창');
   if (game.hits && anaCrownOf(f)) s.push('얼음 왕관');
   if ((f.anaBoostUntil || 0) > game.time) s.push('여제의 축복');
+  { const n = liveHit(f, 'nicHalo'), p = liveHit(f, 'nicPray'), b = liveHit(f, 'xyBird'), z = liveHit(f, 'kaZone');   // (V319)
+    if (n) s.push(n.up && n.who === f ? '묵시의 축복 (강화)' : '묵시의 축복'); if (p) s.push('비밀 환영 ' + p.n); if (b) s.push('대나무별 ' + b.n);
+    if (benField(f)) s.push('격려의 영역'); if (z) s.push('슈퍼 드릴 영역'); if (f.buff && f.buff.ride) s.push('쌩쌩이 탑승'); if (f.buff && f.buff.cloud) s.push('학구름 ' + f.buff.n + '/3'); if (liveHit(f, 'fiOz', true)) s.push('오즈'); }
   if (f.def.id === 'danika' && danAnchor(f, true)) s.push('폭풍의 닻');
   if (f.def.id === 'danika') { s.push('정화 의지 ' + Math.round(f.danWill || 0)); if (f.danForm) s.push(f.danForm === 'guard' ? '메이드: 왕실 수호' : '메이드: 청소부'); }
   if (f.buff && f.buff.vesna) s.push('무장 태세 · 검의 정수 ' + (f.buff.ess || 0) + (f.buff.lv ? ' · 바람의 검 ' + f.buff.lv + '단계' : ''));
@@ -17807,6 +18368,7 @@ function showLineup(mapId) {
       return '<div class="lu-card" data-id="' + cid + '" style="--c:' + EL[c.el].color + '"><img alt="" decoding="sync" src="img/art/' + cid + '.webp">' + elIcon(c.el, 'lu-emb') +
         '<div class="lu-name"><span>' + elIcon(c.el) + EL[c.el].name + '</span><b>' + c.name + '</b></div></div>';
     }).join('') + '</div>' + resoLine(ids.map(cid => fieldDef(side, cid).el));
+    if (ids.length > 1) box.querySelectorAll('.lu-card > img:not(.lu-emb)').forEach(im => frameArt(im, im.parentElement.dataset.id, 0.32));   // (V319)
     box.querySelectorAll('.lu-card > img:not(.lu-emb)').forEach(im => im.addEventListener('error', () => {   // no illustration: the small portrait instead
       const cv2 = document.createElement('canvas'); im.replaceWith(cv2); drawPortrait(cv2, CHAR[cv2.parentElement.dataset.id]);
     }));
@@ -17912,6 +18474,7 @@ function showVictory() {
   box.querySelectorAll('img').forEach(im => im.addEventListener('error', () => {   // no illustration: the small portrait instead
     const c2 = document.createElement('canvas'); im.replaceWith(c2); drawPortrait(c2, CHAR[c2.parentElement.dataset.id]);
   }));
+  if (team.length > 1) box.querySelectorAll('img').forEach(im => frameArt(im, im.parentElement.dataset.id, 0.3));   // (V319)
   winDecor(g.winner.def.el);   // (V311)
   const ovw = $('ovWin'), wd = team.length * 0.45 + 0.25;
   ovw.style.setProperty('--wc', EL[g.winner.def.el].color); ovw.style.setProperty('--wd', wd + 's');
@@ -18024,9 +18587,9 @@ function recRender() {   // the records window: account line, my numbers, my mos
     cell('생존 최고', (r.surv || 0) + '명') + cell('아케이드', (r.arcade || 0) + ' / ' + ARC_STAGES + (r.arcadeClears ? ' · 클리어 ' + r.arcadeClears : '')) +
     cell('보스 격파', (r.bossWins || 0) + '회') + cell('토너먼트 우승', (r.tourWins || 0) + '회') + cell('훈련장 최고 콤보', (r.trainBest || 0) + '%') + '</dl>';
   const top = Object.entries(r.chars || {}).filter(([id]) => CHAR[id]).sort((a, b) => b[1].n - a[1].n).slice(0, 6);
-  $('recChars').innerHTML = top.length ? top.map(([id, c]) => '<span class="rec-ch" data-id="' + id + '">' + (PORTRAIT_SRC[id] ? '<img alt="" src="' + PORTRAIT_SRC[id] + '">' : '<canvas width="52" height="52"></canvas>') +
+  $('recChars').innerHTML = top.length ? top.map(([id, c]) => '<span class="rec-ch" data-id="' + id + '">' + (PORTRAIT_SRC[id] ? '<img alt="" style="object-position:' + cardPos(id) + '" src="' + PORTRAIT_SRC[id] + '">' : '<canvas width="52" height="52"></canvas>') +
     CHAR[id].name + ' · ' + c.w + '승 ' + (c.n - c.w) + '패</span>').join('') : '<span class="set-note">아직 플레이 기록이 없습니다.</span>';
-  $('recChars').querySelectorAll('canvas').forEach(c => drawPortrait(c, CHAR[c.closest('.rec-ch').dataset.id]));
+  $('recChars').querySelectorAll('canvas').forEach(c => drawPortrait(c, CHAR[c.closest('.rec-ch').dataset.id], true));
   $('recRankSec').hidden = !CLOUD.ok;
 }
 async function recLoadRank() {
@@ -18084,6 +18647,7 @@ function showResult() {
       '<dt>최대 콤보</dt><dd>' + f.stat.maxCombo + '히트</dd><dt>주력 기술</dt><dd>' + topMove(f) + '</dd>' +
       (humanSide(side) && rec.chars && rec.chars[d.id] ? '<dt>통산</dt><dd>' + rec.chars[d.id].w + '승 ' + (rec.chars[d.id].n - rec.chars[d.id].w) + '패</dd>' : '') + '</dl></div>';
   }).join('') + '</div>').join('');
+  $('resStats').querySelectorAll('.res-art img').forEach(im => frameArt(im, im.closest('.res-card').dataset.id, 0.3));   // (V319)
   $('resStats').querySelectorAll('img').forEach(im => im.addEventListener('error', () => {   // no illustration: the small portrait instead
     const c2 = document.createElement('canvas'); im.replaceWith(c2); drawPortrait(c2, CHAR[c2.closest('.res-card').dataset.id]);
   }));
